@@ -334,31 +334,21 @@
 
 (defn- instance-type [q] (ffi/read (object-class q) :size_t abi/class-type))
 
-(defn- check-value
-  "Throws :tapi/bad-property-value, naming what was expected, when `x` cannot
-  be a value of property `n` (ParamSpec `ps`, kind `k`). Enums and flags are
-  checked by their tables, and any value is a boolean (truthiness, as in
-  generated functions)."
-  [p n ps k x]
-  (let [t    (pspec-value-type ps)
-        tn   (type-name t)
-        bad  (fn [expected & [data got]]
-               (let [o (type-name-from-instance p)]
-                 (throw (ex-info (str "Cannot set " o ":" n ": expected " expected
-                                      ", got " (or got (pr-str x)))
-                                 (merge {:type :tapi/bad-property-value :value x :value-type tn}
-                                        data
-                                        {:property (keyword n) :object o})))))]
+(defn- check-kind
+  "Throws through `bad`, (bad expected & [data got]), when `x` cannot be a
+  value of GType `t`, marshalled as `k`, `range` being [min max] for a
+  number. Enums and flags are checked by their tables, and any value is a
+  boolean (truthiness, as in generated functions)."
+  [t k [lo hi] x bad]
+  (let [tn (type-name t)]
     (case k
       (:char :uchar :int :uint :long :ulong :int64 :uint64)
-      (let [[lo hi] (value-range ps k)]
-        (cond (not (integer? x)) (bad (str "an integer (" tn ")"))
-              (not (<= lo x hi)) (bad (str "an integer from " lo " to " hi) {:min lo :max hi})))
+      (cond (not (integer? x)) (bad (str "an integer (" tn ")"))
+            (not (<= lo x hi)) (bad (str "an integer from " lo " to " hi) {:min lo :max hi}))
 
       (:float :double)
-      (let [[lo hi] (value-range ps k)]
-        (cond (not (number? x)) (bad (str "a number (" tn ")"))
-              (and lo (not (<= lo x hi))) (bad (str "a number from " lo " to " hi) {:min lo :max hi})))
+      (cond (not (number? x)) (bad (str "a number (" tn ")"))
+            (and lo (not (<= lo x hi))) (bad (str "a number from " lo " to " hi) {:min lo :max hi}))
 
       :string  (when-not (or (nil? x) (string? x)) (bad "a string or nil"))
       :pointer (when-not (or (nil? x) (integer? x)) (bad "a raw pointer or nil"))
@@ -377,6 +367,36 @@
                  (zero? (type-is-a (boxed/gtype x) t))
                  (bad (str "a " tn) nil (str "a " (boxed/type-name x))))
       nil)))
+
+(defn- check-value
+  "Throws :tapi/bad-property-value, naming what was expected, when `x` cannot
+  be a value of property `n` (ParamSpec `ps`, kind `k`); numbers are checked
+  against the ParamSpec's own range."
+  [p n ps k x]
+  (let [t   (pspec-value-type ps)
+        bad (fn [expected & [data got]]
+              (let [o (type-name-from-instance p)]
+                (throw (ex-info (str "Cannot set " o ":" n ": expected " expected
+                                     ", got " (or got (pr-str x)))
+                                (merge {:type :tapi/bad-property-value :value x
+                                        :value-type (type-name t)}
+                                       data
+                                       {:property (keyword n) :object o})))))]
+    (check-kind t k (value-range ps k) x bad)))
+
+(defn convertible?
+  "Whether values of GType `t` convert to and from Clojure (read-value,
+  write-value!). Public for tapi.signal."
+  [t]
+  (not (#{:param :unknown} (kind t))))
+
+(defn check-type!
+  "Throws through `bad`, (bad expected & [data got]), when `x` cannot be
+  stored in a GValue of GType `t`; numbers are checked against the range of
+  their C type. Public for tapi.signal, which checks a signal's arguments."
+  [t x bad]
+  (let [k (kind t)]
+    (check-kind t k (type-ranges k) x bad)))
 
 (defn- pointer-of [x]
   (or (obj/ptr x)

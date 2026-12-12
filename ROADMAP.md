@@ -1,6 +1,6 @@
 # Tapi roadmap
 
-Status as of templates. What is left comes
+Status as of signals of a class's own. What is left comes
 first; what is done is summed up at the end, with the details (how, what
 was measured, what was rejected) in [DONE.md](DONE.md). Coverage numbers
 are in [SUPPORT.md](SUPPORT.md).
@@ -12,13 +12,14 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 129 tests, 6919 assertions | no |
+| `jolt -A:dev run -m runner` | 129 tests, 6920 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 40 | yes |
 | `jolt -A:dev run -m it.gtk-classes` | 33 | yes |
-| `jolt -A:dev run -m it.editor` | 29 | yes |
-| `jolt -A:dev run -m it.gtk-templates` | 42 | yes |
+| `jolt -A:dev run -m it.editor` | 30 | yes |
+| `jolt -A:dev run -m it.gtk-templates` | 43 | yes |
+| `jolt -A:dev run -m it.gtk-signals` | 27 | yes |
 | `jolt -A:dev run -m it.gtk-vfuncs` | 20 | yes |
 | `jolt -A:dev run -m it.gtk-actions` | 87 | yes |
 | `jolt -A:dev run -m it.gtk-structs` | 28 | yes |
@@ -89,7 +90,8 @@ to calls, handles or signals.
     all Gio's), take arrays or lists, or answer a string, record, variant
     or list; each generated file lists its own. SUPPORT.md does not count
     virtual functions yet
-  - signals of their own
+  - default handlers for their signals (Vala's `virtual signal`), and
+    detailed ones of their own
   - implementing interfaces (a Gio.ListModel of your own)
   - enum, flags and boxed properties; read-only and construct-only
     properties
@@ -371,6 +373,8 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
 - A widget class unparents its instances' children on dispose.
 - Class actions (`tapi.action/install-class!`, `:actions` in
   `defclass`).
+- Signals of their own (`tapi.signal/new!`, `:signals` in `defclass`);
+  any signal connected and emitted by name (`connect!`, `emit!`).
 - Actions declared as data (`tapi.action/install!`) on an application, a
   window, a widget, or a group another object owns.
 

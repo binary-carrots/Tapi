@@ -184,6 +184,14 @@
 (def closure-size "sizeof (GClosure)" 32)
 (def closure-data "GClosure.data, a :pointer" 16)
 
+;; struct GSignalQuery { guint signal_id; const gchar *signal_name; GType itype;
+;;   GSignalFlags signal_flags; GType return_type; guint n_params;
+;;   const GType *param_types; }
+(def signal-query
+  (ffi/layout [:struct [[:signal-id :uint32] [:signal-name :pointer] [:itype :size_t]
+                        [:signal-flags :uint32] [:return-type :size_t] [:n-params :uint32]
+                        [:param-types :pointer]]]))
+
 ;; struct GInterfaceInfo { interface_init; interface_finalize; gpointer interface_data; }
 (def interface-info (ffi/layout [:struct [[:init :pointer] [:finalize :pointer] [:data :pointer]]]))
 

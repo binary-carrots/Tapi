@@ -762,6 +762,32 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   `add-controller!`, is held by the widget without Tapi knowing, so a
   handler of it that captures the widget keeps the widget (since
   covered: see Objects a widget holds).
+- Signals of a class's own (`tapi.signal/new!`, `:signals` in `defclass`).
+  `new!` is g_signal_newv, called in `:class-init` with the class
+  structure as C calls g_signal_new in class_init; `:signals` is a
+  shortcut that calls it before `:actions` and `:class-init`, as
+  `:actions` is for `install-class!`. Argument and result types are the
+  property keywords (:boolean :int :uint :int64 :double :string :object),
+  or a GType (enums and boxed types included) or a defclass class.
+  G_SIGNAL_RUN_LAST; a :boolean result gets
+  g_signal_accumulator_true_handled (the first true stops the emission,
+  as GTK's own boolean signals do). `connect!` with three arguments and
+  `emit!` (g_signal_emitv) work by name on any signal, a detailed one
+  included: the handler is a GClosure whose one marshaller reads the
+  GValues (`prop/read-value`) and checks the result against the return
+  type, so nothing about the signal is needed at compile time, unlike the
+  generated `connect-x!` functions and their per-signature callables. The
+  closure carries the handler id, as connect_data's user_data does, and
+  its finalize notifier is the same destroy notify, so these handlers are
+  owned by the handle like the rest. `emit!` checks the argument count and
+  each value against the signal's types before C (`prop/check-type!`, the
+  property checks split from their ParamSpec). Tested: it.gtk-signals
+  (both ways of declaring, objects, numbers, an enum, a defclass type, the
+  true-handled and last-answer results, refused arguments and unknown
+  names, inheritance, a throwing handler and a bad result, a library's
+  signal and a detailed one, three refused declarations, a handler
+  capturing its instance freed with it, disconnect; 27 checks), a UI file
+  connecting to one (it.gtk-templates), and a `signals` stress section.
 - Constructors are `new` (`button/new`, `button/new-from-icon-name`), and
   so are `class/new` and `variant/new`; they were `make`, because `new` is
   a special form. It is one only unqualified: `button/new` is an ordinary

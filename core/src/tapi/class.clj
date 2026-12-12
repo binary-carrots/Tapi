@@ -17,7 +17,8 @@
   them. Wrap one in a subclass of GtkBox or GtkWidget instead. Its
   instances are instances of the parent too, so the parent's functions
   take them. `:class-init` runs with the class structure, as class_init
-  does in C, for whatever is set on a class (tapi.action/install-class!).
+  does in C, for whatever is set on a class (tapi.action/install-class!,
+  tapi.signal/new!). `:signals` and `:actions` are shortcuts for those two.
 
   A widget class unparents the children its instances still have when they
   are disposed, after the parent class has let go of its own, as C code
@@ -81,6 +82,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.property :as prop]
+            [tapi.signal :as signal]
             [tapi.template :as template]
             [tapi.vfunc :as vfunc]))
 
@@ -409,6 +411,7 @@
 
 (defn- same-shape? [a b]
   (and (= (:parent a) (:parent b))
+       (= (:signals a) (:signals b))
        (= (map #(dissoc % :pspec) (:properties a)) (map #(dissoc % :pspec) (:properties b)))))
 
 ;; GTypeFlags
@@ -455,14 +458,17 @@
                                (type-name-of parent) " is not a GtkWidget"))))))
 
 (defn- class-init-fn
-  "The class's :class-init, after installing its :actions through
+  "The class's :class-init, after making its :signals through
+  tapi.signal/new! and installing its :actions through
   tapi.action/install-class!. A plain reference, not a lookup by name at
   run time: `jolt build --closed-world` can only drop unused code when it
   can see every call."
-  [{:keys [actions class-init]}]
-  (if (empty? actions)
+  [{:keys [signals actions class-init]}]
+  (if (and (empty? signals) (empty? actions))
     class-init
     (fn [klass]
+      (doseq [[nm spec] signals]
+        (signal/new! klass nm spec))
       (doseq [[prefix as] actions]
         (action/install-class! klass prefix as))
       (when class-init (class-init klass)))))
@@ -502,9 +508,13 @@
   [type-name {:keys [properties parent] :as opts}]
   (when-not (re-matches #"[A-Za-z_][A-Za-z0-9_+-]{2,}" type-name)
     (bad-declaration! type-name "not a GType name (letters, digits, _ + -, at least 3)"))
-  (when-let [bad (seq (remove #{:properties :parent :class-init :actions :type-name :doc
+  (when-let [bad (seq (remove #{:properties :parent :class-init :signals :actions :type-name :doc
                                    :template :children :callbacks} (keys opts)))]
     (bad-declaration! type-name (str "unknown options " (str/join " " bad))))
+  (when-let [s (:signals opts)]
+    (when-not (and (map? s) (every? map? (vals s)))
+      (bad-declaration! type-name (str ":signals must be a map of name -> spec,"
+                                       " {:saved {:args [:string]}}, got " (pr-str s)))))
   (when-not (or (nil? (:class-init opts)) (fn? (:class-init opts)))
     (bad-declaration! type-name (str ":class-init must be a function of the class, got "
                                      (pr-str (:class-init opts)))))
@@ -515,7 +525,7 @@
   (let [props (mapv #(assoc (property type-name (key %) (val %)) :pspec (atom nil))
                     properties)
         want  {:type-name type-name :properties props
-               :parent (parent-type type-name parent)}
+               :parent (parent-type type-name parent) :signals (:signals opts)}
         templ (template-options type-name opts)
         g     (type-from-name type-name)]
     (check-widget-only! type-name (:parent want) opts)
@@ -525,7 +535,7 @@
           (nil? c) (bad-declaration! type-name "a GType of that name exists already, not made here")
           (same-shape? c want) (do (reset! (:callbacks c) (:callbacks templ)) c)
           :else (bad-declaration! type-name
-                                  "registered already with another parent or other properties; GLib cannot change a type, restart to redefine it")))
+                                  "registered already with another parent, other properties or other signals; GLib cannot change a type, restart to redefine it")))
       (let [parent (:parent want)
             q      (ffi/alloc abi/type-query)
             _      (type-query parent q)
@@ -557,6 +567,10 @@
       :class-init  (fn [klass] ...), run once with a pointer to the class
                    structure, when GLib first needs the class (C's
                    class_init), after the properties are installed
+      :signals     {name spec}: signals of the class, made before :actions
+                   and :class-init. A shortcut for
+                   (tapi.signal/new! klass name spec), which says what a
+                   spec may be: {:saved {:args [:string]}}
       :actions     {prefix actions}: class actions of a widget class,
                    installed before :class-init runs; refused here when
                    :parent is not a GtkWidget. A shortcut for

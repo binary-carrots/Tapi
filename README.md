@@ -31,7 +31,7 @@ core/                     the runtime, and GLib, GObject and Gio
   src/tapi/core.clj            runtime: booleans, strings, GError, enums and flags       (done)
   src/tapi/object.clj          GIObject: canonical handle, owns a toggle reference and its handlers (done)
   src/tapi/ownership.clj       adopt/acquire, toggle-ref ownership, main-thread release  (done)
-  src/tapi/signal.clj          connect!/disconnect!; handlers owned by the handle; exceptions never reach C (done)
+  src/tapi/signal.clj          connect!/emit!/disconnect!, new! for a class's own signals; handlers owned by the handle; exceptions never reach C (done)
   src/tapi/callback.clj        Clojure functions as C callbacks, lifetime by GIR scope    (done)
   src/tapi/class.clj           GObject classes defined in Clojure, state in an atom        (done)
   src/tapi/template.clj        templates: UI files for widget classes                      (done)
@@ -120,8 +120,9 @@ xvfb-run -a jolt -A:dev run -m it.gtk-smoke        # 158 checks against real GTK
 xvfb-run -a jolt -A:dev run -m it.gtk-leaks        # object lifetime with real widgets, also inside an Application (41 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-callbacks    # callbacks: sort, bind-model!, tick, async Gio, timeouts (26 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-classes      # classes defined in Clojure: binding, list store, lifetime (11 checks)
-xvfb-run -a jolt -A:dev run -m it.editor           # the editor example, driven step by step (29 checks)
-xvfb-run -a jolt -A:dev run -m it.gtk-templates    # widget classes with a UI file (42 checks)
+xvfb-run -a jolt -A:dev run -m it.editor           # the editor example, driven step by step (30 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-templates    # widget classes with a UI file (43 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-signals      # signals of a class's own; connect!/emit! by name (27 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-vfuncs       # virtual functions: measuring, drawing, layout managers (20 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-actions      # actions declared as data (49 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-structs      # structs: text iterators, bounds, colours, maps (26 checks)
@@ -528,6 +529,40 @@ A class can derive from a widget, and carry actions every instance has
 `:actions` is a shortcut for `(action/install-class! klass :todo {...})`
 in `:class-init`, which runs once with the class structure, as C's
 class_init does.
+
+A class can have signals of its own, made in `:class-init` as C makes them
+in class_init (Vala's `public signal void saved (string path)`):
+
+```clojure
+(require '[tapi.signal :as signal])
+
+(class/defclass Editor
+  {:parent     (box/gtype)
+   :class-init (fn [klass]
+                 (signal/new! klass :saved {:args [:string]})           ; g_signal_new
+                 (signal/new! klass :close-attempt {:args [:int] :ret :boolean}))})
+
+;; the same, with the shortcut
+(class/defclass Editor
+  {:parent  (box/gtype)
+   :signals {:saved         {:args [:string]}
+             :close-attempt {:args [:int] :ret :boolean}}})
+
+(signal/connect! ed :saved (fn [ed path] (println "saved" path)))   ; g_signal_connect
+(signal/emit! ed :saved "/tmp/notes.txt")                       ; => nil
+(signal/emit! ed :close-attempt 3)                              ; => what the handlers answered
+```
+
+A type is :boolean, :int, :uint, :int64, :double, :string or :object, or a
+GType (an object's, an enum's, a boxed type's) or a class made here. `:ret`
+is the type of what handlers answer the emitter; without it they answer
+nothing. With `:ret :boolean` the first handler answering true stops the
+emission, as GTK's own boolean signals do. `emit!` checks its arguments
+before C sees them. `connect!` and `emit!` by name work on any signal, a
+library's too (`(signal/connect! b :clicked f)`, `"notify::label"`); the
+generated `connect-x!` functions are the faster way to a library's. A UI
+file can connect to the signal like to any other:
+`<signal name="saved" handler="on-saved"/>`.
 
 A widget can measure, place and draw itself. Each virtual function of a
 type has an `override-x!` in its namespace, for `:class-init` (C's

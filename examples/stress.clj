@@ -8,7 +8,7 @@
       xvfb-run -a jolt -A:dev run -m stress 120 rows   # only some sections
 
   Sections are named after the seconds: windows, rows, boxes, callbacks,
-  classes, widgets, variants, structs, arrays, templates,
+  classes, widgets, variants, structs, arrays, templates, signals,
   or none (the tick loop and the samples alone, a control). Default: all.
 
   Work runs in ticks on GTK's thread (a g_timeout_add every 2 ms), in
@@ -76,6 +76,12 @@
              refers back to them, clicks a button whose handler the file
              names, and past 40 removes the four oldest. The template's
              closures are counted with the rest.
+    signals  makes four instances of a GtkBox subclass with signals of its
+             own (tapi.signal/new!), connects two handlers by name to each,
+             capturing the instance, and emits with a Note as an argument
+             and a boolean result that stops at the first true; connects to
+             a button's clicked by name and emits it by name. Past 40
+             removes the four oldest. Each emission's result is checked.
 
   Properties change along the way (window titles, label texts, a button's
   label), and notify handlers count the changes.
@@ -554,6 +560,41 @@
       (dotimes [_ 4] (box/remove! panels (widget/first-child panels))))))
 
 ;; ---------------------------------------------------------------------------
+;; Section: signals
+
+(class/defclass Pager
+  {:parent  (box/gtype)
+   :signals {:turned        {:args [Note :int]}
+             :close-attempt {:args [:string] :ret :boolean}}})
+
+(defn- signals-tick! [_]
+  (let [{:keys [pagers]} @ui]
+    (dotimes [_ 4]
+      (let [p    (tracked (class/new Pager))
+            b    (tracked (button/new-with-label "page"))
+            note (tracked (class/new Note {:text "turned"}))
+            seen (atom [])]
+        (box/append! p b)
+        ;; handlers capture their instance: freed with it
+        (signal/connect! p :turned (fn [self n page]
+                                     (when (identical? self p)
+                                       (swap! seen conj [(:text @(class/state n)) page]))))
+        (signal/connect! p :close-attempt (fn [self why] (= why (str (count (str self))))))
+        (signal/connect! p :close-attempt (fn [_ _] (swap! seen conj :late) false))
+        (signal/connect! b :clicked (fn [_] (swap! seen conj [:clicked (identical? p (widget/parent b))])))
+        (count! :expected-signals)
+        (signal/emit! p :turned note 3)
+        (signal/emit! b :clicked)
+        (let [stopped (signal/emit! p :close-attempt (str (count (str p))))
+              carried (signal/emit! p :close-attempt "no")]
+          (when (and stopped (not carried)
+                     (= [["turned" 3] [:clicked true] :late] @seen))
+            (count! :signals)))
+        (box/append! pagers p)))
+    (when (> (count (children pagers)) max-cards)
+      (dotimes [_ 4] (box/remove! pagers (widget/first-child pagers))))))
+
+;; ---------------------------------------------------------------------------
 ;; Section: structs
 
 (defn- structs-tick! [_]
@@ -667,6 +708,7 @@
   (doseq [c (children (:bound @ui))] (box/remove! (:bound @ui) c))
   (doseq [c (children (:cards @ui))] (box/remove! (:cards @ui) c))
   (doseq [c (children (:panels @ui))] (box/remove! (:panels @ui) c))
+  (doseq [c (children (:pagers @ui))] (box/remove! (:pagers @ui) c))
   (window/destroy! (:window @ui))
   (reset! ui nil))
 
@@ -681,6 +723,7 @@
         bound   (tracked (box/new :vertical 0))
         cards   (tracked (box/new :horizontal 2))
         panels  (tracked (box/new :horizontal 2))
+        pagers  (tracked (box/new :horizontal 2))
         store   (tracked (list-store/new (string-object/gtype)))
         notes   (tracked (list-store/new (class/gtype Note)))
         [counter say] (map tracked (variant-actions))
@@ -705,6 +748,7 @@
                            (box/append! bound)
                            (box/append! cards)
                            (box/append! panels)
+                           (box/append! pagers)
                            (box/append! target)
                            (box/append! text)
                            (box/append! slabel)
@@ -712,7 +756,7 @@
     (window/set-application! w app)
     (window/present! w)
     (reset! ui {:window w :list lst :work work :parked parked :shuttle shuttle
-                :bound bound :cards cards :panels panels :store store :notes notes
+                :bound bound :cards cards :panels panels :pagers pagers :store store :notes notes
                 :counter counter :say say :target target
                 :text text :edits edits :struct-label slabel :highlight hl})))
 
@@ -766,6 +810,8 @@
            (= toggles expected-toggles) [toggles expected-toggles])
     (check (format "every template's handler found its children (%d)" (:expected-panels @counts 0))
            (= (:expected-panels @counts 0) (:panels @counts 0) (:panel-clicks @counts 0)))
+    (check (format "every signal of our own reached its handlers and answered (%d)" (:expected-signals @counts 0))
+           (= (:expected-signals @counts 0) (:signals @counts 0)))
     (check (format "every array came back as it went (%d)" (:expected-arrays @counts 0))
            (= (:expected-arrays @counts 0) (:arrays @counts 0)))
     (check (format "every virtual function found its widget's state (%d)" (:expected-vfuncs @counts 0))
@@ -797,6 +843,7 @@
                         (when (sections :variants) (variants-tick! tick))
                         (when (sections :arrays) (arrays-tick! tick))
                         (when (sections :templates) (templates-tick! tick))
+                        (when (sections :signals) (signals-tick! tick))
                         (when (sections :structs) (structs-tick! tick)))
                       (swap! state update :ticks inc)
                       (cond
@@ -831,7 +878,7 @@
     ;; runs while tick returns true; GLib then drops it (destroy notify)
     (main/timeout-add tick-ms tick)))
 
-(def ^:private all-sections #{:windows :rows :boxes :callbacks :classes :widgets :variants :structs :arrays :templates})
+(def ^:private all-sections #{:windows :rows :boxes :callbacks :classes :widgets :variants :structs :arrays :templates :signals})
 
 (defn -main [& [seconds & names]]
   (let [seconds  (or (some-> seconds parse-long) 600)
@@ -839,7 +886,7 @@
         _        (when (sections :templates) (register-panel-ui!))
         _        (when-let [bad (seq (remove (conj all-sections :none) (map keyword names)))]
                    (println "unknown sections:" (str/join " " (map name bad))
-                            "- choose from windows rows boxes callbacks classes widgets variants structs arrays templates none")
+                            "- choose from windows rows boxes callbacks classes widgets variants structs arrays templates signals none")
                    (System/exit 2))
         app     (gtk-app/new "org.cljgi.Stress" #{:non-unique})]
     (gio-app/connect-activate!

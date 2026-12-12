@@ -12,6 +12,7 @@
             [tapi.ownership :as own]
             [tapi.property :as prop]
             [tapi.resource :as resource]
+            [tapi.signal :as signal]
             [tapi.template :as template]
             [gtk.box :as box]
             [gtk.button :as button]
@@ -64,7 +65,8 @@
             (child-xml "GtkTextView" ""
                        (str "<property name=\"buffer\"><object class=\"GtkTextBuffer\" id=\"buffer\">"
                             "<signal name=\"insert-text\" handler=\"on-insert\"/></object></property>"))
-            (child-xml "TplRow" "id=\"row\"" "<property name=\"title\">from outside</property>")
+            (child-xml "TplRow" "id=\"row\"" (str "<property name=\"title\">from outside</property>"
+                                                "<signal name=\"picked\" handler=\"on-picked\"/>"))
             (child-xml "GtkLabel" "id=\"bound\""
                        (str "<binding name=\"label\"><closure type=\"gchararray\" function=\"shout\">"
                             "<lookup name=\"mood\">TplGreet</lookup></closure></binding>"))))
@@ -95,6 +97,7 @@
 (class/defclass Row
   {:parent (box/gtype) :type-name "TplRow" :template "/org/tapi/test/row.ui"
    :properties {:title :string}
+   :signals {:picked {:args [:string] :ret :boolean}}
    :children {:label (label/gtype)}})
 
 (defn on-greet [button self]
@@ -110,6 +113,7 @@
                 :on-state  (fn [self on? toggle] (swap! calls conj [:state (obj/type-name self) on? (obj/type-name toggle)]) true)
                 :on-notify (fn [_ property self] (swap! calls conj [:notify property (obj/type-name self)]))
                 :on-insert (fn [_ _iter text n self] (swap! calls conj [:insert text n (obj/type-name self)]))
+                :on-picked (fn [row text self] (swap! calls conj [:picked (obj/type-name row) text (obj/type-name self)]) true)
                 :shout     (fn [_this mood _self] (str (some-> mood str/upper-case) "!"))}})
 (def Greet (class/register! "TplGreet" greet-options))
 (class/defclass SubGreet {:parent Greet :type-name "TplSubGreet" :properties {:extra {:type :int :default 3}}})
@@ -140,6 +144,11 @@
     (reset! calls [])
     (buffer/set-text! (:buffer g) "hey" -1)
     (check "a boxed and a string argument" (= [[:insert "hey" 3 "TplGreet"]] @calls) @calls)
+    (reset! calls [])
+    (check "a signal of a class made here, its handler's answer returned"
+           (and (true? (signal/emit! (:row g) :picked "two"))
+                (= [[:picked "TplRow" "two" "TplGreet"]] @calls))
+           @calls)
     (swap! (class/state g) assoc :mood "fine")
     (check "a closure in a binding" (= "FINE!" (label/label (:bound g))) (label/label (:bound g)))
     (check "a name that is no child throws, naming them"
