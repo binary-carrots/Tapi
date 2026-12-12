@@ -31,26 +31,26 @@
 
 (obj/final-type! :AdwPropertyAnimationTarget)
 
-(defn make
+(defn new
   "adw_property_animation_target_new
 
   (object: GObject.Object, property_name: utf8) -> AnimationTarget"
   [object property-name]
   (let [object-ptr (obj/checked-ptr object tc-g-object)]
     (when (nil? object-ptr)
-      (tapi/bad-argument! "adw.property-animation-target/make" "object" :type "GObject" object))
+      (tapi/bad-argument! "adw.property-animation-target/new" "object" :type "GObject" object))
     (own/adopt (obj/keep-alive (c-adw-property-animation-target-new object-ptr (tapi/->name property-name)) object))))
 
-(defn make-for-pspec
+(defn new-for-pspec
   "adw_property_animation_target_new_for_pspec
 
   (object: GObject.Object, pspec: GObject.ParamSpec) -> AnimationTarget"
   [object pspec]
   (let [object-ptr (obj/checked-ptr object tc-g-object)]
     (when (nil? object-ptr)
-      (tapi/bad-argument! "adw.property-animation-target/make-for-pspec" "object" :type "GObject" object))
+      (tapi/bad-argument! "adw.property-animation-target/new-for-pspec" "object" :type "GObject" object))
     (when (nil? pspec)
-      (tapi/bad-argument! "adw.property-animation-target/make-for-pspec" "pspec" :not-nil "GObject.ParamSpec" pspec))
+      (tapi/bad-argument! "adw.property-animation-target/new-for-pspec" "pspec" :not-nil "GObject.ParamSpec" pspec))
     (own/adopt (obj/keep-alive (c-adw-property-animation-target-new-for-pspec object-ptr pspec) object))))
 
 (defn object

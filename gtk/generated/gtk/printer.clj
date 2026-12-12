@@ -52,15 +52,15 @@
 
 (obj/final-type! :GtkPrinter)
 
-(defn make
+(defn new
   "gtk_printer_new
 
   (name: utf8, backend: PrintBackend, virtual_: gboolean) -> Printer"
   [name backend virtual-]
   (when-not (string? name)
-    (tapi/bad-argument! "gtk.printer/make" "name" :string "utf8" name))
+    (tapi/bad-argument! "gtk.printer/new" "name" :string "utf8" name))
   (when (nil? backend)
-    (tapi/bad-argument! "gtk.printer/make" "backend" :not-nil "Gtk.PrintBackend" backend))
+    (tapi/bad-argument! "gtk.printer/new" "backend" :not-nil "Gtk.PrintBackend" backend))
   (own/adopt (obj/keep-alive (c-gtk-printer-new name (boxed/ptr backend) (tapi/->gboolean virtual-)) backend)))
 
 (defn accepts-pdf

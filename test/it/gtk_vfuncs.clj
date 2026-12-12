@@ -108,21 +108,21 @@
 ;; ---------------------------------------------------------------------------
 ;; Measuring: out parameters, state, calling the parent's version
 
-(let [g (class/make Gauge {:size 30})]
+(let [g (class/new Gauge {:size 30})]
   (check "measure: the vector reaches C's out parameters" (= [30 60 -1 -1] (widget/measure g :horizontal -1))
          (widget/measure g :horizontal -1))
   (check "its enum arrives as a keyword" (= [:measure :horizontal -1] (first @calls)) (first @calls)))
 
 (reset! calls [])
-(let [b (class/make BigGauge {:size 30})]
+(let [b (class/new BigGauge {:size 30})]
   (check "a subclass's override calls its parent's, made here too, once"
          (= [[130 160 -1 -1] 1 1] [(widget/measure b :horizontal -1)
                                    (count (calls-of :big-measure)) (count (calls-of :measure))])
          @calls))
 (check "a subclass without an override has its parent's"
-       (= [7 14 -1 -1] (widget/measure (class/make Plain {:size 7}) :vertical -1)))
+       (= [7 14 -1 -1] (widget/measure (class/new Plain {:size 7}) :vertical -1)))
 
-(let [b (class/make Bad)]
+(let [b (class/new Bad)]
   (check "one that throws: C gets zeros, on-error the exception"
          (and (= [0 0] (subvec (widget/measure b :horizontal -1) 0 2))
               (= ["Gtk.Widget.measure" "oops"] (first @errors)))
@@ -145,9 +145,9 @@
 (reset! calls [])
 (let [slots (atom nil)]
   ((fn []
-     (let [w (window/make)
-           g (class/make Gauge {:size 33})
-           l (label/make "inside")]
+     (let [w (window/new)
+           g (class/new Gauge {:size 33})
+           l (label/new "inside")]
        (widget/set-parent! l g)
        (window/set-child! w g)
        (window/present! w)
@@ -165,7 +165,7 @@
   (check "then all of it is freed" (= [false false false] (mapv alive? @slots)) (mapv alive? @slots)))
 
 (reset! calls [])
-(let [w (window/make) g (class/make Gauge {:size 21})]
+(let [w (window/new) g (class/new Gauge {:size 21})]
   (window/set-child! w g)
   (window/set-child! w nil)
   (check "taken out of its window, unroot runs with its state" (= [[:unroot 21]] (calls-of :unroot))
@@ -175,7 +175,7 @@
 ;; Disposed after its handle was collected: no function may make a new one
 (let [slots (atom nil)]
   ((fn []
-     (let [o (class/make Gauge) i (class/make Gauge)]
+     (let [o (class/new Gauge) i (class/new Gauge)]
        (widget/set-parent! i o)
        (reset! slots (mapv (comp track obj/ptr) [o i])))))
   (settle!)
@@ -187,7 +187,7 @@
 (reset! calls [])
 (let [slots (atom nil)]
   ((fn []
-     (let [w (window/make) a (class/make Laid) l (label/make "x") m (class/make Halves)]
+     (let [w (window/new) a (class/new Laid) l (label/new "x") m (class/new Halves)]
        (widget/set-layout-manager! a m)
        (widget/set-parent! l a)
        (window/set-child! w a)

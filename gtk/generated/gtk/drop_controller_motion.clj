@@ -29,7 +29,7 @@
   []
   (c-gtk-drop-controller-motion-get-type))
 
-(defn make
+(defn new
   "gtk_drop_controller_motion_new
 
   () -> EventController"

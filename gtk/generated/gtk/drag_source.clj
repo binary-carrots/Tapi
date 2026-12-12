@@ -36,7 +36,7 @@
   []
   (c-gtk-drag-source-get-type))
 
-(defn make
+(defn new
   "gtk_drag_source_new
 
   () -> DragSource"

@@ -85,7 +85,7 @@
   []
   (c-g-socket-get-type))
 
-(defn make
+(defn new
   "g_socket_new
 
   (family: SocketFamily, type: SocketType, protocol: SocketProtocol) -> Socket"
@@ -98,13 +98,13 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-fd
+(defn new-from-fd
   "g_socket_new_from_fd
 
   (fd: gint) -> Socket"
   [fd]
   (when-not (and (integer? fd) (<= -2147483648 fd 2147483647))
-    (tapi/bad-argument! "gio.socket/make-from-fd" "fd" :integer "gint" fd -2147483648 2147483647))
+    (tapi/bad-argument! "gio.socket/new-from-fd" "fd" :integer "gint" fd -2147483648 2147483647))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-socket-new-from-fd fd err)]

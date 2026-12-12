@@ -24,7 +24,7 @@
 
 (obj/final-type! :AdwNoneAnimationTarget)
 
-(defn make
+(defn new
   "adw_none_animation_target_new
 
   () -> AnimationTarget"

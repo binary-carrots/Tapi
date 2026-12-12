@@ -26,13 +26,13 @@
   []
   (c-gtk-string-object-get-type))
 
-(defn make
+(defn new
   "gtk_string_object_new
 
   (string: utf8) -> StringObject"
   [string]
   (when-not (string? string)
-    (tapi/bad-argument! "gtk.string-object/make" "string" :string "utf8" string))
+    (tapi/bad-argument! "gtk.string-object/new" "string" :string "utf8" string))
   (own/adopt (c-gtk-string-object-new string)))
 
 (defn string

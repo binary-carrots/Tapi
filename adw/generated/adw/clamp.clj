@@ -40,7 +40,7 @@
 
 (obj/final-type! :AdwClamp)
 
-(defn make
+(defn new
   "adw_clamp_new
 
   () -> Gtk.Widget"

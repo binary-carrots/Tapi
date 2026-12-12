@@ -28,13 +28,13 @@
   []
   (c-gtk-text-tag-get-type))
 
-(defn make
+(defn new
   "gtk_text_tag_new
 
   (name: utf8) -> TextTag"
   [name]
   (when-not (or (nil? name) (string? name))
-    (tapi/bad-argument! "gtk.text-tag/make" "name" :string-or-nil "utf8" name))
+    (tapi/bad-argument! "gtk.text-tag/new" "name" :string-or-nil "utf8" name))
   (own/adopt (tapi/call-with-cstring name (fn [name-p] (c-gtk-text-tag-new name-p)))))
 
 (defn changed!

@@ -11,7 +11,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
 - GIR parsing (`tapi.xml`, `tapi.gir`) verified on 18 system GIR files.
 - Naming rules (`tapi.names`): `x?` for boolean getters (`is_x` keeps its
   prefix: `is-x?`), `x` for other getters,
-  `verb!` for commands, `make` for constructors, plain kebab-case otherwise.
+  `verb!` for commands, `new` for constructors (once `make`: `new` is a special form only unqualified), plain kebab-case otherwise.
 - Type descriptors and FFI signatures (`tapi.types`): 99%+ of Gtk, Adw and Gio
   callables are expressible. "Expressible" is not "marshalled".
 - Generator (`tapi.gen`) for one type per namespace; Button, Window and Widget
@@ -226,7 +226,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   non-nullable object and record arguments are not nil. Only a failed test
   calls `tapi/bad-argument!`, which builds `{:type :tapi/bad-argument :function
   :param :expected :value}` and a message that says what was given
-  (`gtk.box/make: spacing must be an integer (gint), got the string "6"`);
+  (`gtk.box/new: spacing must be an integer (gint), got the string "6"`);
   the range is mentioned, with `:min`/`:max`, only when an integer breaks
   it (`margin must be at most 2147483647 (gint), got 2147483648`). Measured on
   `widget/set-margin-top!`: about 10 ns on a 58 ns call. Catching the FFI's
@@ -288,7 +288,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   `notified` callbacks have no owner and are held until GLib's destroy
   notify. `jolt -A:dev run -m generate GLib functions` writes every group,
   `functions.main` one. Every type namespace gets a public `gtype` (from
-  GIR's `glib:get-type`), e.g. `(list-store/make (string-object/gtype))`.
+  GIR's `glib:get-type`), e.g. `(list-store/new (string-object/gtype))`.
   The stress application's timer is now `main/timeout-add`, with no
   hand-written FFI; `it.gtk-callbacks` checks timeouts, idles and
   `source-remove` against real GLib (25 checks).
@@ -486,7 +486,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
 - GVariant values (`tapi.variant`). A GIVariant handle owns one reference
   (g_variant_unref when collected; thread-safe, so no main-thread
   dispatch); `@v` is the Clojure value, `=` is g_variant_equal, and it
-  prints in GVariant text format. `make` takes a type string, or infers
+  prints in GVariant text format. `new` takes a type string, or infers
   one (integers are int64, maps a{sv}, homogeneous vectors a<T>, else av;
   nil and empty collections need a type), and `parse` reads text format.
   Each type converts both ways: basic types, v, m, arrays (a{..} as maps),
@@ -545,7 +545,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
     --closed-world works. Callbacks are found at each call, so reloading a
     namespace replaces them in live widgets.
   - GTK only warns about a template it cannot build, so the UI file is
-    checked against the class in class_init and `make` throws. What only
+    checked against the class in class_init and `new` throws. What only
     GTK can tell (a wrong property) shows as missing children; a class
     without :children gets GTK's warning alone.
   - In a parent's instance_init an object is still of the parent's type;
@@ -596,7 +596,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   an empty collection are NULL, GLib's empty list. Each object is checked
   against the element type as the list is built, so a wrong element is
   refused before C sees it. New: `gio.app-info` (`launch-uris`, `launch`,
-  `all`, ...) and `gdk.file-list` (`make-from-list`, `files`, for
+  `all`, ...) and `gdk.file-list` (`new-from-list`, `files`, for
   dragging files). Tested in `it.gtk-containers`: a file list there and
   back, a wrong element refused, `touch %F` launched with two URIs makes
   both files, and `app-info/all` (elements with transfer=full).
@@ -638,8 +638,8 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   `:class-init (fn [klass] ...)` runs once, inside class_init, after the
   properties are installed: the place for anything set on a class
   (class actions, templates, CSS names). A property the parent has
-  already, or a `:class-init` that throws, makes every `make` throw (GLib
-  has made the class by then; the error is kept on the class). `make`
+  already, or a `:class-init` that throws, makes every `new` throw (GLib
+  has made the class by then; the error is kept on the class). `new`
   puts the class's own keys into the state and sets any other through
   `prop/set!`, so a Box subclass takes `:spacing`. A class derived from a
   class made here has both classes' properties in one atom. Tested in
@@ -664,7 +664,7 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
     only when it is freed (plain C too), so unroot came after both handles
     were gone and saw the default state. Instances are marked with qdata
     on the C object, and one that had a handle and has none is left to C.
-  - `class/make` takes a floating object with `acquire`: adopt would drop
+  - `class/new` takes a floating object with `acquire`: adopt would drop
     the reference if a function C called during construction had already
     made its handle.
   - Tested in it.gtk-vfuncs (20 checks), in the stress application's widgets
@@ -762,6 +762,10 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   `add-controller!`, is held by the widget without Tapi knowing, so a
   handler of it that captures the widget keeps the widget (since
   covered: see Objects a widget holds).
+- Constructors are `new` (`button/new`, `button/new-from-icon-name`), and
+  so are `class/new` and `variant/new`; they were `make`, because `new` is
+  a special form. It is one only unqualified: `button/new` is an ordinary
+  call, and nothing in a generated namespace calls its own constructor.
 
 ## Applications and libraries
 

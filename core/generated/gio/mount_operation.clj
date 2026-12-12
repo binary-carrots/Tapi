@@ -50,7 +50,7 @@
   []
   (c-g-mount-operation-get-type))
 
-(defn make
+(defn new
   "g_mount_operation_new
 
   () -> MountOperation"

@@ -42,13 +42,13 @@
   []
   (c-gtk-uri-launcher-get-type))
 
-(defn make
+(defn new
   "gtk_uri_launcher_new
 
   (uri: utf8) -> UriLauncher"
   [uri]
   (when-not (or (nil? uri) (string? uri))
-    (tapi/bad-argument! "gtk.uri-launcher/make" "uri" :string-or-nil "utf8" uri))
+    (tapi/bad-argument! "gtk.uri-launcher/new" "uri" :string-or-nil "utf8" uri))
   (own/adopt (tapi/call-with-cstring uri (fn [uri-p] (c-gtk-uri-launcher-new uri-p)))))
 
 (defn can-launch?

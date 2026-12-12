@@ -47,22 +47,22 @@
 
 (obj/final-type! :GtkLevelBar)
 
-(defn make
+(defn new
   "gtk_level_bar_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-level-bar-new)))
 
-(defn make-for-interval
+(defn new-for-interval
   "gtk_level_bar_new_for_interval
 
   (min_value: gdouble, max_value: gdouble) -> Widget"
   [min-value max-value]
   (when-not (number? min-value)
-    (tapi/bad-argument! "gtk.level-bar/make-for-interval" "min-value" :number "gdouble" min-value))
+    (tapi/bad-argument! "gtk.level-bar/new-for-interval" "min-value" :number "gdouble" min-value))
   (when-not (number? max-value)
-    (tapi/bad-argument! "gtk.level-bar/make-for-interval" "max-value" :number "gdouble" max-value))
+    (tapi/bad-argument! "gtk.level-bar/new-for-interval" "max-value" :number "gdouble" max-value))
   (own/acquire (c-gtk-level-bar-new-for-interval (double min-value) (double max-value))))
 
 (defn add-offset-value!

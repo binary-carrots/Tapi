@@ -28,21 +28,21 @@
   []
   (c-gsk-component-transfer-node-get-type))
 
-(defn make
+(defn new
   "gsk_component_transfer_node_new
 
   (child: RenderNode, r: ComponentTransfer, g: ComponentTransfer, b: ComponentTransfer, a: ComponentTransfer) -> ComponentTransferNode"
   [child r g b a]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.component-transfer-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.component-transfer-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? r)
-    (tapi/bad-argument! "gsk.component-transfer-node/make" "r" :not-nil "Gsk.ComponentTransfer" r))
+    (tapi/bad-argument! "gsk.component-transfer-node/new" "r" :not-nil "Gsk.ComponentTransfer" r))
   (when (nil? g)
-    (tapi/bad-argument! "gsk.component-transfer-node/make" "g" :not-nil "Gsk.ComponentTransfer" g))
+    (tapi/bad-argument! "gsk.component-transfer-node/new" "g" :not-nil "Gsk.ComponentTransfer" g))
   (when (nil? b)
-    (tapi/bad-argument! "gsk.component-transfer-node/make" "b" :not-nil "Gsk.ComponentTransfer" b))
+    (tapi/bad-argument! "gsk.component-transfer-node/new" "b" :not-nil "Gsk.ComponentTransfer" b))
   (when (nil? a)
-    (tapi/bad-argument! "gsk.component-transfer-node/make" "a" :not-nil "Gsk.ComponentTransfer" a))
+    (tapi/bad-argument! "gsk.component-transfer-node/new" "a" :not-nil "Gsk.ComponentTransfer" a))
   (obj/keep-alive (c-gsk-component-transfer-node-new child (boxed/ptr r) (boxed/ptr g) (boxed/ptr b) (boxed/ptr a)) r g b a))
 
 (defn child

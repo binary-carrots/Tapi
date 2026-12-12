@@ -42,15 +42,15 @@
 
 (obj/final-type! :AdwAvatar)
 
-(defn make
+(defn new
   "adw_avatar_new
 
   (size: gint, text: utf8, show_initials: gboolean) -> Gtk.Widget"
   [size text show-initials]
   (when-not (and (integer? size) (<= -2147483648 size 2147483647))
-    (tapi/bad-argument! "adw.avatar/make" "size" :integer "gint" size -2147483648 2147483647))
+    (tapi/bad-argument! "adw.avatar/new" "size" :integer "gint" size -2147483648 2147483647))
   (when-not (or (nil? text) (string? text))
-    (tapi/bad-argument! "adw.avatar/make" "text" :string-or-nil "utf8" text))
+    (tapi/bad-argument! "adw.avatar/new" "text" :string-or-nil "utf8" text))
   (own/acquire (tapi/call-with-cstring text (fn [text-p] (c-adw-avatar-new size text-p (tapi/->gboolean show-initials))))))
 
 (defn draw-to-texture

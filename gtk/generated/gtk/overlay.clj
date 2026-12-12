@@ -39,7 +39,7 @@
 
 (obj/final-type! :GtkOverlay)
 
-(defn make
+(defn new
   "gtk_overlay_new
 
   () -> Widget"

@@ -37,7 +37,7 @@
 
 (obj/final-type! :GtkSizeGroup)
 
-(defn make
+(defn new
   "gtk_size_group_new
 
   (mode: SizeGroupMode) -> SizeGroup"

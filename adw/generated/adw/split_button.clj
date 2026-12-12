@@ -55,7 +55,7 @@
 
 (obj/final-type! :AdwSplitButton)
 
-(defn make
+(defn new
   "adw_split_button_new
 
   () -> Gtk.Widget"

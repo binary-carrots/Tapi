@@ -56,15 +56,15 @@
   []
   (c-g-io-channel-get-type))
 
-(defn make-file
+(defn new-file
   "g_io_channel_new_file
 
   (filename: filename, mode: utf8) -> IOChannel"
   [filename mode]
   (when-not (string? filename)
-    (tapi/bad-argument! "glib.io-channel/make-file" "filename" :string "filename" filename))
+    (tapi/bad-argument! "glib.io-channel/new-file" "filename" :string "filename" filename))
   (when-not (string? mode)
-    (tapi/bad-argument! "glib.io-channel/make-file" "mode" :string "utf8" mode))
+    (tapi/bad-argument! "glib.io-channel/new-file" "mode" :string "utf8" mode))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-io-channel-new-file filename mode err)]

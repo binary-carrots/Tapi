@@ -58,7 +58,7 @@
   []
   (c-g-cancellable-get-type))
 
-(defn make
+(defn new
   "g_cancellable_new
 
   () -> Cancellable"

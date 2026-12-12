@@ -43,13 +43,13 @@
   []
   (c-gtk-box-get-type))
 
-(defn make
+(defn new
   "gtk_box_new
 
   (orientation: Orientation, spacing: gint) -> Widget"
   [orientation spacing]
   (when-not (and (integer? spacing) (<= -2147483648 spacing 2147483647))
-    (tapi/bad-argument! "gtk.box/make" "spacing" :integer "gint" spacing -2147483648 2147483647))
+    (tapi/bad-argument! "gtk.box/new" "spacing" :integer "gint" spacing -2147483648 2147483647))
   (own/acquire (c-gtk-box-new (tapi/->enum gtk.enums/orientation orientation) spacing)))
 
 (defn append!

@@ -30,7 +30,7 @@
 
 (obj/final-type! :PangoCoverage)
 
-(defn make
+(defn new
   "pango_coverage_new
 
   () -> Coverage"

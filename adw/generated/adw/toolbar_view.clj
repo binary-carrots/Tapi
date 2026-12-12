@@ -51,7 +51,7 @@
 
 (obj/final-type! :AdwToolbarView)
 
-(defn make
+(defn new
   "adw_toolbar_view_new
 
   () -> Gtk.Widget"

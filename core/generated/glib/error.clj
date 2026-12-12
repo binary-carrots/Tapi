@@ -37,17 +37,17 @@
   [m]
   (boxed/from-map rec-g-lib-error m))
 
-(defn make-literal
+(defn new-literal
   "g_error_new_literal
 
   (domain: Quark, code: gint, message: utf8) -> Error"
   [domain code message]
   (when-not (and (integer? domain) (<= 0 domain 4294967295))
-    (tapi/bad-argument! "glib.error/make-literal" "domain" :integer "Quark" domain 0 4294967295))
+    (tapi/bad-argument! "glib.error/new-literal" "domain" :integer "Quark" domain 0 4294967295))
   (when-not (and (integer? code) (<= -2147483648 code 2147483647))
-    (tapi/bad-argument! "glib.error/make-literal" "code" :integer "gint" code -2147483648 2147483647))
+    (tapi/bad-argument! "glib.error/new-literal" "code" :integer "gint" code -2147483648 2147483647))
   (when-not (string? message)
-    (tapi/bad-argument! "glib.error/make-literal" "message" :string "utf8" message))
+    (tapi/bad-argument! "glib.error/new-literal" "message" :string "utf8" message))
   (boxed/adopt rec-g-lib-error (c-g-error-new-literal domain code message)))
 
 (defn copy

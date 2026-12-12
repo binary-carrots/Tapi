@@ -20,14 +20,14 @@
 
 (defn -main [& _]
   (check "GTK is not loaded by core" (not (gtk-loaded?)))
-  (check "a GObject works without it" (some? (simple-action/make "x" nil)))
+  (check "a GObject works without it" (some? (simple-action/new "x" nil)))
   (check "nor does tapi.class know widgets yet" (nil? (#'class/widget-type)))
   (require 'gtk.box 'gtk.button)
   (check "requiring gtk.box loads GTK" (gtk-loaded?))
   ((ffi/foreign-fn "gtk_init" [] :void))
   (own/claim-main-thread!)
-  (let [box    ((resolve 'gtk.box/make) :vertical 0)
-        button ((resolve 'gtk.button/make-with-label) "x")]
+  (let [box    ((resolve 'gtk.box/new) :vertical 0)
+        button ((resolve 'gtk.button/new-with-label) "x")]
     ((resolve 'gtk.box/append!) box button)
     (check "a child's handle is rooted in its parent's, not globally"
            (not (contains? @@#'own/strong (obj/ptr button)))))

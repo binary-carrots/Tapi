@@ -40,7 +40,7 @@
 
 (obj/final-type! :AdwInlineViewSwitcher)
 
-(defn make
+(defn new
   "adw_inline_view_switcher_new
 
   () -> Gtk.Widget"

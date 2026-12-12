@@ -22,7 +22,7 @@
   []
   (c-gtk-signal-list-item-factory-get-type))
 
-(defn make
+(defn new
   "gtk_signal_list_item_factory_new
 
   () -> ListItemFactory"

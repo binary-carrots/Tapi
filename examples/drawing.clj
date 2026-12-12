@@ -88,27 +88,27 @@
       (cr/stroke!))))
 
 (defn- activate [app]
-  (let [chart  (doto (area/make)
+  (let [chart  (doto (area/new)
                  (area/set-content-width! 480)
                  (area/set-content-height! 260)
                  (widget/set-vexpand! true)
                  (area/set-draw-func! draw))
-        slider (doto (scale/make-with-range :horizontal 3 24 1)
+        slider (doto (scale/new-with-range :horizontal 3 24 1)
                  (range/set-value! (:bars @state))
                  (range/connect-value-changed!
                   (fn [self]
                     (swap! state assoc :bars (int (range/value self)))
                     (widget/queue-draw! chart))))
-        root   (doto (box/make :vertical 6)
+        root   (doto (box/new :vertical 6)
                  (box/append! chart)
                  (box/append! slider))]
-    (doto (window/make)
+    (doto (window/new)
       (window/set-application! app)
       (window/set-title! "Drawing")
       (window/set-child! root)
       (window/present!))))
 
 (defn -main [& args]
-  (let [app (doto (gtk-app/make "org.cljgi.Drawing" #{})
+  (let [app (doto (gtk-app/new "org.cljgi.Drawing" #{})
               (gio-app/connect-activate! activate))]
     (System/exit (gio-app/run app (cons "drawing" args)))))

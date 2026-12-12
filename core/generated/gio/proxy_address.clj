@@ -35,26 +35,26 @@
   []
   (c-g-proxy-address-get-type))
 
-(defn make
+(defn new
   "g_proxy_address_new
 
   (inetaddr: InetAddress, port: guint16, protocol: utf8, dest_hostname: utf8, dest_port: guint16, username: utf8, password: utf8) -> SocketAddress"
   [inetaddr port protocol dest-hostname dest-port username password]
   (let [inetaddr-ptr (obj/checked-ptr inetaddr tc-g-inet-address)]
     (when (nil? inetaddr-ptr)
-      (tapi/bad-argument! "gio.proxy-address/make" "inetaddr" :type "GInetAddress" inetaddr))
+      (tapi/bad-argument! "gio.proxy-address/new" "inetaddr" :type "GInetAddress" inetaddr))
     (when-not (and (integer? port) (<= 0 port 65535))
-      (tapi/bad-argument! "gio.proxy-address/make" "port" :integer "guint16" port 0 65535))
+      (tapi/bad-argument! "gio.proxy-address/new" "port" :integer "guint16" port 0 65535))
     (when-not (string? protocol)
-      (tapi/bad-argument! "gio.proxy-address/make" "protocol" :string "utf8" protocol))
+      (tapi/bad-argument! "gio.proxy-address/new" "protocol" :string "utf8" protocol))
     (when-not (string? dest-hostname)
-      (tapi/bad-argument! "gio.proxy-address/make" "dest-hostname" :string "utf8" dest-hostname))
+      (tapi/bad-argument! "gio.proxy-address/new" "dest-hostname" :string "utf8" dest-hostname))
     (when-not (and (integer? dest-port) (<= 0 dest-port 65535))
-      (tapi/bad-argument! "gio.proxy-address/make" "dest-port" :integer "guint16" dest-port 0 65535))
+      (tapi/bad-argument! "gio.proxy-address/new" "dest-port" :integer "guint16" dest-port 0 65535))
     (when-not (or (nil? username) (string? username))
-      (tapi/bad-argument! "gio.proxy-address/make" "username" :string-or-nil "utf8" username))
+      (tapi/bad-argument! "gio.proxy-address/new" "username" :string-or-nil "utf8" username))
     (when-not (or (nil? password) (string? password))
-      (tapi/bad-argument! "gio.proxy-address/make" "password" :string-or-nil "utf8" password))
+      (tapi/bad-argument! "gio.proxy-address/new" "password" :string-or-nil "utf8" password))
     (own/adopt (obj/keep-alive (tapi/call-with-cstring username (fn [username-p] (tapi/call-with-cstring password (fn [password-p] (c-g-proxy-address-new inetaddr-ptr port protocol dest-hostname dest-port username-p password-p))))) inetaddr))))
 
 (defn destination-hostname

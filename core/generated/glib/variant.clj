@@ -98,206 +98,206 @@
                       :code {:kind :number :ffi :int :path :code :writable? true}
                       :message {:kind :string :ffi :pointer :path :message :writable? false}}))
 
-(defn make-boolean
+(defn new-boolean
   "g_variant_new_boolean
 
   (value: gboolean) -> Variant"
   [value]
   (variant/borrow (c-g-variant-new-boolean (tapi/->gboolean value))))
 
-(defn make-byte
+(defn new-byte
   "g_variant_new_byte
 
   (value: guint8) -> Variant"
   [value]
   (when-not (and (integer? value) (<= 0 value 255))
-    (tapi/bad-argument! "glib.variant/make-byte" "value" :integer "guint8" value 0 255))
+    (tapi/bad-argument! "glib.variant/new-byte" "value" :integer "guint8" value 0 255))
   (variant/borrow (c-g-variant-new-byte value)))
 
-(defn make-bytestring
+(defn new-bytestring
   "g_variant_new_bytestring
 
   (string: guint8[]) -> Variant"
   [string]
   (when-not (tapi/bytes-like? string)
-    (tapi/bad-argument! "glib.variant/make-bytestring" "string" :bytes "guint8[]" string))
+    (tapi/bad-argument! "glib.variant/new-bytestring" "string" :bytes "guint8[]" string))
   (variant/borrow (tapi/call-with-bytes string (fn [string-p string-n] (c-g-variant-new-bytestring string-p)))))
 
-(defn make-bytestring-array
+(defn new-bytestring-array
   "g_variant_new_bytestring_array
 
   (strv: utf8[], length: gssize) -> Variant"
   [strv]
   (when-not (tapi/strings? strv)
-    (tapi/bad-argument! "glib.variant/make-bytestring-array" "strv" :strings "utf8[]" strv))
+    (tapi/bad-argument! "glib.variant/new-bytestring-array" "strv" :strings "utf8[]" strv))
   (variant/borrow (tapi/call-with-strv strv (fn [strv-p] (c-g-variant-new-bytestring-array strv-p (count strv))))))
 
-(defn make-dict-entry
+(defn new-dict-entry
   "g_variant_new_dict_entry
 
   (key: Variant, value: Variant) -> Variant"
   [key value]
   (when (nil? key)
-    (tapi/bad-argument! "glib.variant/make-dict-entry" "key" :not-nil "GLib.Variant" key))
+    (tapi/bad-argument! "glib.variant/new-dict-entry" "key" :not-nil "GLib.Variant" key))
   (when (nil? value)
-    (tapi/bad-argument! "glib.variant/make-dict-entry" "value" :not-nil "GLib.Variant" value))
+    (tapi/bad-argument! "glib.variant/new-dict-entry" "value" :not-nil "GLib.Variant" value))
   (variant/borrow (variant/call-with key (fn [key-p] (variant/call-with value (fn [value-p] (c-g-variant-new-dict-entry key-p value-p)))))))
 
-(defn make-double
+(defn new-double
   "g_variant_new_double
 
   (value: gdouble) -> Variant"
   [value]
   (when-not (number? value)
-    (tapi/bad-argument! "glib.variant/make-double" "value" :number "gdouble" value))
+    (tapi/bad-argument! "glib.variant/new-double" "value" :number "gdouble" value))
   (variant/borrow (c-g-variant-new-double (clojure.core/double value))))
 
-(defn make-fixed-array
+(defn new-fixed-array
   "g_variant_new_fixed_array
 
   (element_type: VariantType, elements: gpointer, n_elements: gsize, element_size: gsize) -> Variant"
   [element-type elements n-elements element-size]
   (when (nil? element-type)
-    (tapi/bad-argument! "glib.variant/make-fixed-array" "element-type" :not-nil "GLib.VariantType" element-type))
+    (tapi/bad-argument! "glib.variant/new-fixed-array" "element-type" :not-nil "GLib.VariantType" element-type))
   (when-not (and (integer? n-elements) (<= 0 n-elements 18446744073709551615))
-    (tapi/bad-argument! "glib.variant/make-fixed-array" "n-elements" :integer "gsize" n-elements 0 18446744073709551615))
+    (tapi/bad-argument! "glib.variant/new-fixed-array" "n-elements" :integer "gsize" n-elements 0 18446744073709551615))
   (when-not (and (integer? element-size) (<= 0 element-size 18446744073709551615))
-    (tapi/bad-argument! "glib.variant/make-fixed-array" "element-size" :integer "gsize" element-size 0 18446744073709551615))
+    (tapi/bad-argument! "glib.variant/new-fixed-array" "element-size" :integer "gsize" element-size 0 18446744073709551615))
   (variant/borrow (obj/keep-alive (c-g-variant-new-fixed-array (boxed/ptr element-type) elements n-elements element-size) element-type)))
 
-(defn make-from-bytes
+(defn new-from-bytes
   "g_variant_new_from_bytes
 
   (type: VariantType, bytes: Bytes, trusted: gboolean) -> Variant"
   [type bytes trusted]
   (when (nil? type)
-    (tapi/bad-argument! "glib.variant/make-from-bytes" "type" :not-nil "GLib.VariantType" type))
+    (tapi/bad-argument! "glib.variant/new-from-bytes" "type" :not-nil "GLib.VariantType" type))
   (when (nil? bytes)
-    (tapi/bad-argument! "glib.variant/make-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "glib.variant/new-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
   (variant/borrow (obj/keep-alive (c-g-variant-new-from-bytes (boxed/ptr type) (boxed/ptr bytes) (tapi/->gboolean trusted)) type bytes)))
 
-(defn make-handle
+(defn new-handle
   "g_variant_new_handle
 
   (value: gint32) -> Variant"
   [value]
   (when-not (and (integer? value) (<= -2147483648 value 2147483647))
-    (tapi/bad-argument! "glib.variant/make-handle" "value" :integer "gint32" value -2147483648 2147483647))
+    (tapi/bad-argument! "glib.variant/new-handle" "value" :integer "gint32" value -2147483648 2147483647))
   (variant/borrow (c-g-variant-new-handle value)))
 
-(defn make-int16
+(defn new-int16
   "g_variant_new_int16
 
   (value: gint16) -> Variant"
   [value]
   (when-not (and (integer? value) (<= -32768 value 32767))
-    (tapi/bad-argument! "glib.variant/make-int16" "value" :integer "gint16" value -32768 32767))
+    (tapi/bad-argument! "glib.variant/new-int16" "value" :integer "gint16" value -32768 32767))
   (variant/borrow (c-g-variant-new-int16 value)))
 
-(defn make-int32
+(defn new-int32
   "g_variant_new_int32
 
   (value: gint32) -> Variant"
   [value]
   (when-not (and (integer? value) (<= -2147483648 value 2147483647))
-    (tapi/bad-argument! "glib.variant/make-int32" "value" :integer "gint32" value -2147483648 2147483647))
+    (tapi/bad-argument! "glib.variant/new-int32" "value" :integer "gint32" value -2147483648 2147483647))
   (variant/borrow (c-g-variant-new-int32 value)))
 
-(defn make-int64
+(defn new-int64
   "g_variant_new_int64
 
   (value: gint64) -> Variant"
   [value]
   (when-not (and (integer? value) (<= -9223372036854775808 value 9223372036854775807))
-    (tapi/bad-argument! "glib.variant/make-int64" "value" :integer "gint64" value -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "glib.variant/new-int64" "value" :integer "gint64" value -9223372036854775808 9223372036854775807))
   (variant/borrow (c-g-variant-new-int64 value)))
 
-(defn make-maybe
+(defn new-maybe
   "g_variant_new_maybe
 
   (child_type: VariantType, child: Variant) -> Variant"
   [child-type child]
   (variant/borrow (obj/keep-alive (variant/call-with child (fn [child-p] (c-g-variant-new-maybe (tapi/->ptr (boxed/ptr child-type)) child-p))) child-type)))
 
-(defn make-object-path
+(defn new-object-path
   "g_variant_new_object_path
 
   (object_path: utf8) -> Variant"
   [object-path]
   (when-not (string? object-path)
-    (tapi/bad-argument! "glib.variant/make-object-path" "object-path" :string "utf8" object-path))
+    (tapi/bad-argument! "glib.variant/new-object-path" "object-path" :string "utf8" object-path))
   (variant/borrow (c-g-variant-new-object-path object-path)))
 
-(defn make-objv
+(defn new-objv
   "g_variant_new_objv
 
   (strv: utf8[], length: gssize) -> Variant"
   [strv]
   (when-not (tapi/strings? strv)
-    (tapi/bad-argument! "glib.variant/make-objv" "strv" :strings "utf8[]" strv))
+    (tapi/bad-argument! "glib.variant/new-objv" "strv" :strings "utf8[]" strv))
   (variant/borrow (tapi/call-with-strv strv (fn [strv-p] (c-g-variant-new-objv strv-p (count strv))))))
 
-(defn make-signature
+(defn new-signature
   "g_variant_new_signature
 
   (signature: utf8) -> Variant"
   [signature]
   (when-not (string? signature)
-    (tapi/bad-argument! "glib.variant/make-signature" "signature" :string "utf8" signature))
+    (tapi/bad-argument! "glib.variant/new-signature" "signature" :string "utf8" signature))
   (variant/borrow (c-g-variant-new-signature signature)))
 
-(defn make-string
+(defn new-string
   "g_variant_new_string
 
   (string: utf8) -> Variant"
   [string]
   (when-not (string? string)
-    (tapi/bad-argument! "glib.variant/make-string" "string" :string "utf8" string))
+    (tapi/bad-argument! "glib.variant/new-string" "string" :string "utf8" string))
   (variant/borrow (c-g-variant-new-string string)))
 
-(defn make-strv
+(defn new-strv
   "g_variant_new_strv
 
   (strv: utf8[], length: gssize) -> Variant"
   [strv]
   (when-not (tapi/strings? strv)
-    (tapi/bad-argument! "glib.variant/make-strv" "strv" :strings "utf8[]" strv))
+    (tapi/bad-argument! "glib.variant/new-strv" "strv" :strings "utf8[]" strv))
   (variant/borrow (tapi/call-with-strv strv (fn [strv-p] (c-g-variant-new-strv strv-p (count strv))))))
 
-(defn make-uint16
+(defn new-uint16
   "g_variant_new_uint16
 
   (value: guint16) -> Variant"
   [value]
   (when-not (and (integer? value) (<= 0 value 65535))
-    (tapi/bad-argument! "glib.variant/make-uint16" "value" :integer "guint16" value 0 65535))
+    (tapi/bad-argument! "glib.variant/new-uint16" "value" :integer "guint16" value 0 65535))
   (variant/borrow (c-g-variant-new-uint16 value)))
 
-(defn make-uint32
+(defn new-uint32
   "g_variant_new_uint32
 
   (value: guint32) -> Variant"
   [value]
   (when-not (and (integer? value) (<= 0 value 4294967295))
-    (tapi/bad-argument! "glib.variant/make-uint32" "value" :integer "guint32" value 0 4294967295))
+    (tapi/bad-argument! "glib.variant/new-uint32" "value" :integer "guint32" value 0 4294967295))
   (variant/borrow (c-g-variant-new-uint32 value)))
 
-(defn make-uint64
+(defn new-uint64
   "g_variant_new_uint64
 
   (value: guint64) -> Variant"
   [value]
   (when-not (and (integer? value) (<= 0 value 18446744073709551615))
-    (tapi/bad-argument! "glib.variant/make-uint64" "value" :integer "guint64" value 0 18446744073709551615))
+    (tapi/bad-argument! "glib.variant/new-uint64" "value" :integer "guint64" value 0 18446744073709551615))
   (variant/borrow (c-g-variant-new-uint64 value)))
 
-(defn make-variant
+(defn new-variant
   "g_variant_new_variant
 
   (value: Variant) -> Variant"
   [value]
   (when (nil? value)
-    (tapi/bad-argument! "glib.variant/make-variant" "value" :not-nil "GLib.Variant" value))
+    (tapi/bad-argument! "glib.variant/new-variant" "value" :not-nil "GLib.Variant" value))
   (variant/borrow (variant/call-with value (fn [value-p] (c-g-variant-new-variant value-p)))))
 
 (defn byteswap

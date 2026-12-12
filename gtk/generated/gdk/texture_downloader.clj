@@ -33,14 +33,14 @@
   []
   (c-gdk-texture-downloader-get-type))
 
-(defn make
+(defn new
   "gdk_texture_downloader_new
 
   (texture: Texture) -> TextureDownloader"
   [texture]
   (let [texture-ptr (obj/checked-ptr texture tc-gdk-texture)]
     (when (nil? texture-ptr)
-      (tapi/bad-argument! "gdk.texture-downloader/make" "texture" :type "GdkTexture" texture))
+      (tapi/bad-argument! "gdk.texture-downloader/new" "texture" :type "GdkTexture" texture))
     (boxed/adopt (c-gdk-texture-downloader-get-type) (obj/keep-alive (c-gdk-texture-downloader-new texture-ptr) texture))))
 
 (defn copy

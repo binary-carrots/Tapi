@@ -36,7 +36,7 @@
 
 (obj/final-type! :AdwViewSwitcher)
 
-(defn make
+(defn new
   "adw_view_switcher_new
 
   () -> Gtk.Widget"

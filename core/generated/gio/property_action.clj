@@ -29,15 +29,15 @@
 
 (obj/final-type! :GPropertyAction)
 
-(defn make
+(defn new
   "g_property_action_new
 
   (name: utf8, object: GObject.Object, property_name: utf8) -> PropertyAction"
   [name object property-name]
   (let [object-ptr (obj/checked-ptr object tc-g-object)]
     (when-not (string? name)
-      (tapi/bad-argument! "gio.property-action/make" "name" :string "utf8" name))
+      (tapi/bad-argument! "gio.property-action/new" "name" :string "utf8" name))
     (when (nil? object-ptr)
-      (tapi/bad-argument! "gio.property-action/make" "object" :type "GObject" object))
+      (tapi/bad-argument! "gio.property-action/new" "object" :type "GObject" object))
     (own/adopt (obj/keep-alive (c-g-property-action-new name object-ptr (tapi/->name property-name)) object))))
 

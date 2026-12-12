@@ -50,7 +50,7 @@
 ;; ---------------------------------------------------------------------------
 ;; Iterators
 
-(let [buf (doto (buffer/make nil) (buffer/set-text! "one two three\nfour five" -1))
+(let [buf (doto (buffer/new nil) (buffer/set-text! "one two three\nfour five" -1))
       s   (buffer/get-start-iter buf)
       e   (buffer/get-end-iter buf)]
   (check "a caller-allocated iterator is a handle of its own"
@@ -69,7 +69,7 @@
   (check "a line past the end: false, and the iterator at the end"
          (let [[found? it] (buffer/get-iter-at-line buf 9)] (and (false? found?) (iter/is-end? it))))
   (check "the example counts words by moving one iterator" (= 5 (example/word-count buf)) (example/word-count buf))
-  (check "no word in an empty buffer" (zero? (example/word-count (buffer/make nil))))
+  (check "no word in an empty buffer" (zero? (example/word-count (buffer/new nil))))
   (buffer/select-range! buf (buffer/get-iter-at-offset buf 4) (buffer/get-iter-at-offset buf 7))
   (let [[sel? a b] (buffer/get-selection-bounds buf)]
     (check "selection bounds: a gboolean and two iterators" (and sel? (= [4 7] [(iter/offset a) (iter/offset b)]))
@@ -81,7 +81,7 @@
     (check "and selects it again" (and sel? (= [4 7] [(iter/offset a) (iter/offset b)])))))
 
 (let [moved (atom [])
-      buf   (buffer/make nil)]
+      buf   (buffer/new nil)]
   (buffer/connect-mark-set! buf (fn [_ location _mark] (swap! moved conj (iter/offset location))))
   (buffer/set-text! buf "hello" -1)
   (buffer/place-cursor! buf (buffer/get-iter-at-offset buf 3))
@@ -91,9 +91,9 @@
 ;; ---------------------------------------------------------------------------
 ;; A tag whose colour is a struct property, set from a map-built handle
 
-(let [t   (doto (tag/make "highlight")
+(let [t   (doto (tag/new "highlight")
             (prop/set! :background-rgba (rgba/from-map {:red 1 :green 0.85 :blue 0.3 :alpha 1})))
-      buf (doto (buffer/make (doto (tag-table/make) (tag-table/add t)))
+      buf (doto (buffer/new (doto (tag-table/new) (tag-table/add t)))
             (buffer/set-text! "mark this" -1))]
   (check "the property reads back as an RGBA handle with its fields (C floats)"
          (let [c (boxed/fields (prop/get t :background-rgba))]
@@ -109,11 +109,11 @@
 ;; ---------------------------------------------------------------------------
 ;; Widgets: structs GTK fills in
 
-(let [v   (doto (view/make-with-buffer (doto (buffer/make nil) (buffer/set-text! "abc\ndef" -1)))
+(let [v   (doto (view/new-with-buffer (doto (buffer/new nil) (buffer/set-text! "abc\ndef" -1)))
             (widget/set-size-request! 200 100))
-      l   (label/make "A label")
-      b   (doto (box/make :vertical 0) (box/append! v) (box/append! l))
-      w   (doto (window/make) (window/set-child! b) (window/present!))]
+      l   (label/new "A label")
+      b   (doto (box/new :vertical 0) (box/append! v) (box/append! l))
+      w   (doto (window/new) (window/set-child! b) (window/present!))]
   (check "the window is mapped" (spin-until #(and (widget/mapped? v) (pos? (widget/width v))))
          (widget/width v))
   (let [color (widget/get-color l)]
@@ -148,12 +148,12 @@
 
 (doseq [[label f pred]
         [["a struct argument that is a string"
-          #(buffer/get-text (buffer/make nil) "start" (buffer/get-end-iter (buffer/make nil)) false)
+          #(buffer/get-text (buffer/new nil) "start" (buffer/get-end-iter (buffer/new nil)) false)
           #(= :tapi/not-a-boxed (:type %))]
          ["a map where the struct takes none (GtkTextIter's fields are private)"
           #(iter/offset {:offset 3}) #(= :tapi/not-a-boxed (:type %))]
          ["a misspelt field in a map"
-          #(widget/compute-point (label/make "") (label/make "") {:x 1 :yy 2})
+          #(widget/compute-point (label/new "") (label/new "") {:x 1 :yy 2})
           #(re-find #"has no writable field :yy" (:message %))]]]
   (let [e (thrown f)]
     (check (str "refused: " label) (and e (pred e)) e)))
@@ -161,7 +161,7 @@
 ;; ---------------------------------------------------------------------------
 ;; Lifetime: iterators and rectangles collected in bulk
 
-(let [buf (doto (buffer/make nil) (buffer/set-text! (str/join " " (repeat 200 "word")) -1))]
+(let [buf (doto (buffer/new nil) (buffer/set-text! (str/join " " (repeat 200 "word")) -1))]
   (dotimes [_ 200] (example/word-count buf))
   (dotimes [_ 20000] (buffer/get-start-iter buf) (buffer/get-selection-bounds buf))
   (System/gc)
@@ -172,12 +172,12 @@
 ;; Functions that consume their instance (gsk_transform_translate): C gets a
 ;; reference of its own. Without one the transform was freed under its handle.
 
-(let [a (transform/translate (transform/make) {:x 1 :y 2})]
+(let [a (transform/translate (transform/new) {:x 1 :y 2})]
   (dotimes [_ 200] (transform/translate a {:x 3 :y 4}))
   (own/collect!)
   (check "a transform built upon 200 times is unchanged" (= "translate(1, 2)" (transform/to-string a))
          (transform/to-string a)))
-(let [f (content-formats/make ["text/plain"])]
+(let [f (content-formats/new ["text/plain"])]
   (dotimes [_ 200] (content-formats/union-serialize-gtypes f))
   (own/collect!)
   (check "content formats too" (= "text/plain" (content-formats/to-string f)) (content-formats/to-string f)))

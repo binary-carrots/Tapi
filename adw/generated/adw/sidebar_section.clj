@@ -56,7 +56,7 @@
 
 (obj/final-type! :AdwSidebarSection)
 
-(defn make
+(defn new
   "adw_sidebar_section_new
 
   () -> SidebarSection"

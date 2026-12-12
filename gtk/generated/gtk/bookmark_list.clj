@@ -34,15 +34,15 @@
   []
   (c-gtk-bookmark-list-get-type))
 
-(defn make
+(defn new
   "gtk_bookmark_list_new
 
   (filename: filename, attributes: utf8) -> BookmarkList"
   [filename attributes]
   (when-not (or (nil? filename) (string? filename))
-    (tapi/bad-argument! "gtk.bookmark-list/make" "filename" :string-or-nil "filename" filename))
+    (tapi/bad-argument! "gtk.bookmark-list/new" "filename" :string-or-nil "filename" filename))
   (when-not (or (nil? attributes) (string? attributes))
-    (tapi/bad-argument! "gtk.bookmark-list/make" "attributes" :string-or-nil "utf8" attributes))
+    (tapi/bad-argument! "gtk.bookmark-list/new" "attributes" :string-or-nil "utf8" attributes))
   (own/adopt (tapi/call-with-cstring filename (fn [filename-p] (tapi/call-with-cstring attributes (fn [attributes-p] (c-gtk-bookmark-list-new filename-p attributes-p)))))))
 
 (defn attributes

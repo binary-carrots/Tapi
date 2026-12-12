@@ -22,15 +22,15 @@
   []
   (c-pango-script-iter-get-type))
 
-(defn make
+(defn new
   "pango_script_iter_new
 
   (text: utf8, length: gint) -> ScriptIter"
   [text length]
   (when-not (string? text)
-    (tapi/bad-argument! "pango.script-iter/make" "text" :string "utf8" text))
+    (tapi/bad-argument! "pango.script-iter/new" "text" :string "utf8" text))
   (when-not (and (integer? length) (<= -2147483648 length 2147483647))
-    (tapi/bad-argument! "pango.script-iter/make" "length" :integer "gint" length -2147483648 2147483647))
+    (tapi/bad-argument! "pango.script-iter/new" "length" :integer "gint" length -2147483648 2147483647))
   (boxed/adopt (c-pango-script-iter-get-type) (c-pango-script-iter-new text length)))
 
 (defn get-range

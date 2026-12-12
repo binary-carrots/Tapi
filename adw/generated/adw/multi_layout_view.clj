@@ -41,7 +41,7 @@
 
 (obj/final-type! :AdwMultiLayoutView)
 
-(defn make
+(defn new
   "adw_multi_layout_view_new
 
   () -> Gtk.Widget"

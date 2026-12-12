@@ -6,7 +6,7 @@
   Jolt opens libraries privately (dlopen without RTLD_GLOBAL). GtkBuilder
   finds a type that is not registered yet by looking its `_get_type`
   function up among the process's global symbols, so a template or a .ui
-  file naming such a type would fail: adw.entry-row/make crashed, its
+  file naming such a type would fail: adw.entry-row/new crashed, its
   template using a GSignalGroup."
   (:require [jolt.ffi :as ffi]))
 

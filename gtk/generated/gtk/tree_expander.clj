@@ -41,7 +41,7 @@
   []
   (c-gtk-tree-expander-get-type))
 
-(defn make
+(defn new
   "gtk_tree_expander_new
 
   () -> Widget"

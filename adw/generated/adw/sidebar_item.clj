@@ -52,13 +52,13 @@
   []
   (c-adw-sidebar-item-get-type))
 
-(defn make
+(defn new
   "adw_sidebar_item_new
 
   (title: utf8) -> SidebarItem"
   [title]
   (when-not (string? title)
-    (tapi/bad-argument! "adw.sidebar-item/make" "title" :string "utf8" title))
+    (tapi/bad-argument! "adw.sidebar-item/new" "title" :string "utf8" title))
   (own/adopt (c-adw-sidebar-item-new title)))
 
 (defn drag-motion-activate?

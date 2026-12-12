@@ -36,24 +36,24 @@
 
 (obj/final-type! :GSimpleAction)
 
-(defn make
+(defn new
   "g_simple_action_new
 
   (name: utf8, parameter_type: GLib.VariantType) -> SimpleAction"
   [name parameter-type]
   (when-not (string? name)
-    (tapi/bad-argument! "gio.simple-action/make" "name" :string "utf8" name))
+    (tapi/bad-argument! "gio.simple-action/new" "name" :string "utf8" name))
   (own/adopt (obj/keep-alive (c-g-simple-action-new name (tapi/->ptr (boxed/ptr parameter-type))) parameter-type)))
 
-(defn make-stateful
+(defn new-stateful
   "g_simple_action_new_stateful
 
   (name: utf8, parameter_type: GLib.VariantType, state: GLib.Variant) -> SimpleAction"
   [name parameter-type state]
   (when-not (string? name)
-    (tapi/bad-argument! "gio.simple-action/make-stateful" "name" :string "utf8" name))
+    (tapi/bad-argument! "gio.simple-action/new-stateful" "name" :string "utf8" name))
   (when (nil? state)
-    (tapi/bad-argument! "gio.simple-action/make-stateful" "state" :not-nil "GLib.Variant" state))
+    (tapi/bad-argument! "gio.simple-action/new-stateful" "state" :not-nil "GLib.Variant" state))
   (own/adopt (obj/keep-alive (variant/call-with state (fn [state-p] (c-g-simple-action-new-stateful name (tapi/->ptr (boxed/ptr parameter-type)) state-p))) parameter-type)))
 
 (defn set-enabled!

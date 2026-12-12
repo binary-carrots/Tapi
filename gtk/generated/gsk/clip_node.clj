@@ -34,15 +34,15 @@
   []
   (c-gsk-clip-node-get-type))
 
-(defn make
+(defn new
   "gsk_clip_node_new
 
   (child: RenderNode, clip: Graphene.Rect) -> ClipNode"
   [child clip]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.clip-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.clip-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? clip)
-    (tapi/bad-argument! "gsk.clip-node/make" "clip" :not-nil "Graphene.Rect" clip))
+    (tapi/bad-argument! "gsk.clip-node/new" "clip" :not-nil "Graphene.Rect" clip))
   (obj/keep-alive (boxed/call-with rec-graphene-rect clip (fn [clip-p] (c-gsk-clip-node-new child clip-p))) clip))
 
 (defn child

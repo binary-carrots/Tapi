@@ -42,7 +42,7 @@
 
 (obj/final-type! :AdwStatusPage)
 
-(defn make
+(defn new
   "adw_status_page_new
 
   () -> Gtk.Widget"

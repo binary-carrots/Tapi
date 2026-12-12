@@ -30,7 +30,7 @@
   []
   (c-g-converter-input-stream-get-type))
 
-(defn make
+(defn new
   "g_converter_input_stream_new
 
   (base_stream: InputStream, converter: Converter) -> InputStream"
@@ -38,9 +38,9 @@
   (let [base-stream-ptr (obj/checked-ptr base-stream tc-g-input-stream)
         converter-ptr (obj/checked-ptr converter tc-g-converter)]
     (when (nil? base-stream-ptr)
-      (tapi/bad-argument! "gio.converter-input-stream/make" "base-stream" :type "GInputStream" base-stream))
+      (tapi/bad-argument! "gio.converter-input-stream/new" "base-stream" :type "GInputStream" base-stream))
     (when (nil? converter-ptr)
-      (tapi/bad-argument! "gio.converter-input-stream/make" "converter" :type "GConverter" converter))
+      (tapi/bad-argument! "gio.converter-input-stream/new" "converter" :type "GConverter" converter))
     (own/adopt (obj/keep-alive (c-g-converter-input-stream-new base-stream-ptr converter-ptr) base-stream converter))))
 
 (defn converter

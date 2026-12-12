@@ -69,7 +69,7 @@
 
 (obj/final-type! :GtkMenuButton)
 
-(defn make
+(defn new
   "gtk_menu_button_new
 
   () -> Widget"

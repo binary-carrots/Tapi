@@ -27,14 +27,14 @@
   []
   (c-gtk-object-expression-get-type))
 
-(defn make
+(defn new
   "gtk_object_expression_new
 
   (object: GObject.Object) -> ObjectExpression"
   [object]
   (let [object-ptr (obj/checked-ptr object tc-g-object)]
     (when (nil? object-ptr)
-      (tapi/bad-argument! "gtk.object-expression/make" "object" :type "GObject" object))
+      (tapi/bad-argument! "gtk.object-expression/new" "object" :type "GObject" object))
     (obj/keep-alive (c-gtk-object-expression-new object-ptr) object)))
 
 (defn object

@@ -24,7 +24,7 @@
   []
   (c-gtk-builder-cscope-get-type))
 
-(defn make
+(defn new
   "gtk_builder_cscope_new
 
   () -> BuilderCScope"

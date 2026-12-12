@@ -38,7 +38,7 @@
 
 (obj/final-type! :GtkActionBar)
 
-(defn make
+(defn new
   "gtk_action_bar_new
 
   () -> Widget"

@@ -40,7 +40,7 @@
 
 (obj/final-type! :GBindingGroup)
 
-(defn make
+(defn new
   "g_binding_group_new
 
   () -> BindingGroup"

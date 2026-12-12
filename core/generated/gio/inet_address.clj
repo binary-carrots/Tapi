@@ -45,23 +45,23 @@
   []
   (c-g-inet-address-get-type))
 
-(defn make-any
+(defn new-any
   "g_inet_address_new_any
 
   (family: SocketFamily) -> InetAddress"
   [family]
   (own/adopt (c-g-inet-address-new-any (tapi/->enum gio.enums/socket-family family))))
 
-(defn make-from-string
+(defn new-from-string
   "g_inet_address_new_from_string
 
   (string: utf8) -> InetAddress"
   [string]
   (when-not (string? string)
-    (tapi/bad-argument! "gio.inet-address/make-from-string" "string" :string "utf8" string))
+    (tapi/bad-argument! "gio.inet-address/new-from-string" "string" :string "utf8" string))
   (own/adopt (c-g-inet-address-new-from-string string)))
 
-(defn make-loopback
+(defn new-loopback
   "g_inet_address_new_loopback
 
   (family: SocketFamily) -> InetAddress"

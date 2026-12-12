@@ -49,13 +49,13 @@
 
 (obj/final-type! :AdwToast)
 
-(defn make
+(defn new
   "adw_toast_new
 
   (title: utf8) -> Toast"
   [title]
   (when-not (string? title)
-    (tapi/bad-argument! "adw.toast/make" "title" :string "utf8" title))
+    (tapi/bad-argument! "adw.toast/new" "title" :string "utf8" title))
   (own/adopt (c-adw-toast-new title)))
 
 (defn dismiss!

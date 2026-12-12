@@ -55,27 +55,27 @@
   []
   (c-gtk-scale-get-type))
 
-(defn make
+(defn new
   "gtk_scale_new
 
   (orientation: Orientation, adjustment: Adjustment) -> Widget"
   [orientation adjustment]
   (let [adjustment-ptr (obj/checked-ptr adjustment tc-gtk-adjustment)]
     (when (and (some? adjustment) (nil? adjustment-ptr))
-      (tapi/bad-argument! "gtk.scale/make" "adjustment" :type "GtkAdjustment" adjustment))
+      (tapi/bad-argument! "gtk.scale/new" "adjustment" :type "GtkAdjustment" adjustment))
     (own/acquire (obj/keep-alive (c-gtk-scale-new (tapi/->enum gtk.enums/orientation orientation) (tapi/->ptr adjustment-ptr)) adjustment))))
 
-(defn make-with-range
+(defn new-with-range
   "gtk_scale_new_with_range
 
   (orientation: Orientation, min: gdouble, max: gdouble, step: gdouble) -> Widget"
   [orientation min max step]
   (when-not (number? min)
-    (tapi/bad-argument! "gtk.scale/make-with-range" "min" :number "gdouble" min))
+    (tapi/bad-argument! "gtk.scale/new-with-range" "min" :number "gdouble" min))
   (when-not (number? max)
-    (tapi/bad-argument! "gtk.scale/make-with-range" "max" :number "gdouble" max))
+    (tapi/bad-argument! "gtk.scale/new-with-range" "max" :number "gdouble" max))
   (when-not (number? step)
-    (tapi/bad-argument! "gtk.scale/make-with-range" "step" :number "gdouble" step))
+    (tapi/bad-argument! "gtk.scale/new-with-range" "step" :number "gdouble" step))
   (own/acquire (c-gtk-scale-new-with-range (tapi/->enum gtk.enums/orientation orientation) (double min) (double max) (double step))))
 
 (defn add-mark!

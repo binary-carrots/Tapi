@@ -36,14 +36,14 @@
 
 (obj/final-type! :GtkPopoverMenuBar)
 
-(defn make-from-model
+(defn new-from-model
   "gtk_popover_menu_bar_new_from_model
 
   (model: Gio.MenuModel) -> Widget"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-g-menu-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.popover-menu-bar/make-from-model" "model" :type "GMenuModel" model))
+      (tapi/bad-argument! "gtk.popover-menu-bar/new-from-model" "model" :type "GMenuModel" model))
     (own/acquire (obj/keep-alive (c-gtk-popover-menu-bar-new-from-model (tapi/->ptr model-ptr)) model))))
 
 (defn add-child

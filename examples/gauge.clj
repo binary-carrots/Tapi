@@ -80,8 +80,8 @@
 (defn gauge
   "A new gauge showing `value`."
   [value]
-  (let [self     (class/make Gauge {:value value})
-        text     (label/make (percent value))
+  (let [self     (class/new Gauge {:value value})
+        text     (label/new (percent value))
         refresh! (fn [_self _property]
                    (label/set-label! text (percent (:value @(class/state self))))
                    (widget/queue-draw! self))]
@@ -92,19 +92,19 @@
 
 (defn- activate [app]
   (let [dial   (doto (gauge 0.4) (widget/set-vexpand! true))
-        slider (doto (scale/make-with-range :horizontal 0 1 0.01)
+        slider (doto (scale/new-with-range :horizontal 0 1 0.01)
                  (range/set-value! 0.4)
                  (range/connect-value-changed!
                   (fn [self] (swap! (class/state dial) assoc :value (range/value self)))))]
-    (doto (window/make)
+    (doto (window/new)
       (window/set-application! app)
       (window/set-title! "Gauge")
-      (window/set-child! (doto (box/make :vertical 6)
+      (window/set-child! (doto (box/new :vertical 6)
                            (box/append! dial)
                            (box/append! slider)))
       (window/present!))))
 
 (defn -main [& args]
-  (let [app (doto (gtk-app/make "org.cljgi.Gauge" #{})
+  (let [app (doto (gtk-app/new "org.cljgi.Gauge" #{})
               (gio-app/connect-activate! activate))]
     (System/exit (gio-app/run app (cons "gauge" args)))))

@@ -29,7 +29,7 @@
   []
   (c-gtk-pad-controller-get-type))
 
-(defn make
+(defn new
   "gtk_pad_controller_new
 
   (group: Gio.ActionGroup, pad: Gdk.Device) -> PadController
@@ -40,9 +40,9 @@
   (let [group-ptr (obj/checked-ptr group tc-g-action-group)
         pad-ptr (obj/checked-ptr pad tc-gdk-device)]
     (when (nil? group-ptr)
-      (tapi/bad-argument! "gtk.pad-controller/make" "group" :type "GActionGroup" group))
+      (tapi/bad-argument! "gtk.pad-controller/new" "group" :type "GActionGroup" group))
     (when (and (some? pad) (nil? pad-ptr))
-      (tapi/bad-argument! "gtk.pad-controller/make" "pad" :type "GdkDevice" pad))
+      (tapi/bad-argument! "gtk.pad-controller/new" "pad" :type "GdkDevice" pad))
     (let [held-by (own/adopt (obj/keep-alive (c-gtk-pad-controller-new group-ptr (tapi/->ptr pad-ptr)) group pad))] (own/hold-after! held-by group held-by))))
 
 (defn set-action!

@@ -223,10 +223,10 @@
   "Opens a window and renames it; answers its Close button's raw pointer."
   [app]
   (let [n      (swap! serial inc)
-        text   (tracked (label/make (str "window " n)))
-        rename (tracked (button/make-with-label "Rename"))
-        close  (tracked (button/make-with-label "Close"))
-        w      (tracked (window/make))]
+        text   (tracked (label/new (str "window " n)))
+        rename (tracked (button/new-with-label "Rename"))
+        close  (tracked (button/new-with-label "Close"))
+        w      (tracked (window/new))]
     (gobject/connect-notify! w "title" (fn [_ _] (count! :notifies)))
     (button/connect-clicked!
      rename (fn [_]
@@ -236,7 +236,7 @@
               (label/set-text! text (str "renamed " n))))
     (button/connect-clicked!
      close (fn [_] (clicked! :window-close) (window/destroy! w)))
-    (window/set-child! w (doto (tracked (box/make :vertical 6))
+    (window/set-child! w (doto (tracked (box/new :vertical 6))
                            (box/append! text)
                            (box/append! rename)
                            (box/append! close)))
@@ -259,9 +259,9 @@
   "Appends a row to `lst`; answers its Delete button's raw pointer."
   [lst]
   (let [n    (swap! serial inc)
-        text (tracked (label/make (str "row " n)))
-        del  (tracked (button/make-with-label "Delete"))
-        row  (tracked (list-box-row/make))]
+        text (tracked (label/new (str "row " n)))
+        del  (tracked (button/new-with-label "Delete"))
+        row  (tracked (list-box-row/new))]
     (gobject/connect-notify! text "label" (fn [_ _] (count! :notifies)))
     (button/connect-clicked!
      del (fn [_]
@@ -269,7 +269,7 @@
            (count! :expected-notifies)
            (label/set-text! text "deleting")
            (list-box/remove! lst row)))
-    (list-box-row/set-child! row (doto (tracked (box/make :horizontal 6))
+    (list-box-row/set-child! row (doto (tracked (box/new :horizontal 6))
                                    (box/append! text)
                                    (box/append! del)))
     (list-box/append! lst row)
@@ -310,7 +310,7 @@
       (box/remove! work shuttle))
     ;; new buttons capturing their first box; half move to the parked box
     (let [bs (vec (for [i (range 8)]
-                    (doto (tracked (button/make-with-label (str "b" i)))
+                    (doto (tracked (button/new-with-label (str "b" i)))
                       (button/connect-clicked!
                        (fn [self]
                          (count! :clicks)
@@ -331,17 +331,17 @@
   (let [{:keys [bound store]} @ui
         n (swap! serial inc)]
     ;; call: a new item at the front, sorted into place, the last one dropped
-    (list-store/insert! store 0 (tracked (string-object/make (str "item " (mod (* n 7919) 1000)))))
+    (list-store/insert! store 0 (tracked (string-object/new (str "item " (mod (* n 7919) 1000)))))
     (list-store/sort! store (fn [a b]
                               (count! :compares)
                               (compare (string-object/string a) (string-object/string b))))
     (list-store/remove! store (dec (list-model/n-items store)))
     ;; notified: a new list box bound to the store, its factory capturing it
-    (let [lst (tracked (list-box/make))]
+    (let [lst (tracked (list-box/new))]
       (list-box/bind-model! lst store (fn [item]
                                         (count! :made)
                                         (widget/set-tooltip-text! lst "bound")
-                                        (tracked (label/make (string-object/string item)))))
+                                        (tracked (label/new (string-object/string item)))))
       ;; unbind before dropping it: between the collection of its handle and
       ;; the release that runs later, GTK would still call the collected
       ;; factory on store changes and get NULL (see tapi.callback)
@@ -365,7 +365,7 @@
 (defn- classes-tick! [_]
   (let [{:keys [notes]} @ui]
     (dotimes [_ 4]
-      (let [n (tracked (class/make Note {:text (str "note " (swap! serial inc))}))]
+      (let [n (tracked (class/new Note {:text (str "note " (swap! serial inc))}))]
         (swap! (class/state n) assoc :self n :store notes)   ; refers back
         (prop/set! n :seen 1)
         (swap! (class/state n) update :seen inc)
@@ -410,12 +410,12 @@
 (defn- widgets-tick! [tick]
   (let [{:keys [cards]} @ui]
     (dotimes [i 4]
-      (let [c (tracked (class/make Card {:spacing 2}))
-            b (tracked (button/make-with-label "Remove"))]
+      (let [c (tracked (class/new Card {:spacing 2}))
+            b (tracked (button/new-with-label "Remove"))]
         (swap! (class/state c) assoc :self c :cards cards)   ; refers back
         (box/append! c b)
-        (let [h (tracked (class/make Holder))]
-          (widget/set-parent! (tracked (label/make "held")) h)
+        (let [h (tracked (class/new Holder))]
+          (widget/set-parent! (tracked (label/new "held")) h)
           (swap! (class/state h) assoc :self h :card c)
           (box/append! c h)
           ;; asked for here: in this section GTK itself never measures them
@@ -423,11 +423,11 @@
           (count! :asked-vfuncs))
         (tapi-action/set-action! b c :card :remove)
         (tapi-action/install! c :extra {:ping #(when (class/state c) (count! :class-actions))})
-        (let [g (tracked (tapi-action/install! (simple-action-group/make)
+        (let [g (tracked (tapi-action/install! (simple-action-group/new)
                            {:poke #(count! :class-actions)}))]
           (swap! (class/state c) assoc :doc g)
           (widget/insert-action-group! c "doc" g))
-        (let [click (tracked (gesture-click/make))]
+        (let [click (tracked (gesture-click/new))]
           (gobject/connect-notify! click :button
                                    (fn [& _] (when (class/state c) (count! :class-actions))))
           (widget/add-controller! c click)
@@ -457,7 +457,7 @@
 (defn- variants-tick! [_]
   (let [{:keys [counter say target]} @ui
         n (swap! serial inc)]
-    (action/change-state! counter (variant/make "(si)" [(str "n" n) (mod n 1000)]))
+    (action/change-state! counter (variant/new "(si)" [(str "n" n) (mod n 1000)]))
     (count! :expected-states)
     (count! :expected-activations)
     (action/activate! say (str "hello " n))
@@ -465,18 +465,18 @@
     (let [v (actionable/action-target-value target)]
       (when (and (= {"n" n "tags" ["a" "b"]} @v) (= v (prop/get target :action-target)))
         (count! :targets)))
-    (prop/set! target :action-target (variant/make "u" n))
+    (prop/set! target :action-target (variant/new "u" n))
     (count! :expected-targets)))
 
 (defn- variant-actions
   "The stateful and the parameterized action the variants section uses."
   []
-  (let [counter (doto (simple-action/make-stateful "counter" nil (variant/make "(si)" ["n0" 0]))
+  (let [counter (doto (simple-action/new-stateful "counter" nil (variant/new "(si)" ["n0" 0]))
                   (simple-action/connect-change-state!
                    (fn [self v]
                      (when (= "(si)" (variant/type-string v)) (count! :states))
                      (simple-action/set-state! self v))))
-        say     (doto (simple-action/make "say" (boxed/adopt (variant-type-gtype) (variant-type-new "s")))
+        say     (doto (simple-action/new "say" (boxed/adopt (variant-type-gtype) (variant-type-new "s")))
                   (simple-action/connect-activate!
                    (fn [_ p] (when (str/starts-with? @p "hello") (count! :activations)))))]
     [counter say]))
@@ -491,10 +491,10 @@
 (defn- arrays-tick! [tick]
   (let [n  (swap! serial inc)
         xs [n (- n) 0]
-        k  (key-file/make)]
+        k  (key-file/new)]
     (key-file/set-integer-list! k "g" "k" xs)
     (count! :expected-arrays)
-    (when (and (java.util.Arrays/equals ^bytes block ^bytes (bytes/data (bytes/make block)))
+    (when (and (java.util.Arrays/equals ^bytes block ^bytes (bytes/data (bytes/new block)))
                (= xs (key-file/get-integer-list k "g" "k")))
       (count! :arrays))
     (when (zero? (mod tick 20))
@@ -543,7 +543,7 @@
 (defn- templates-tick! [_]
   (let [{:keys [panels]} @ui]
     (dotimes [_ 4]
-      (let [p    (tracked (class/make Panel))
+      (let [p    (tracked (class/new Panel))
             text (str "panel " (swap! serial inc))]
         (swap! (class/state p) assoc :self p :text text)
         (box/append! panels p)
@@ -674,32 +674,32 @@
 ;; The run
 
 (defn- build-ui! [app]
-  (let [lst     (tracked (list-box/make))
-        work    (tracked (box/make :horizontal 4))
-        parked  (tracked (box/make :horizontal 4))
-        shuttle (tracked (button/make-with-label "shuttle"))
-        bound   (tracked (box/make :vertical 0))
-        cards   (tracked (box/make :horizontal 2))
-        panels  (tracked (box/make :horizontal 2))
-        store   (tracked (list-store/make (string-object/gtype)))
-        notes   (tracked (list-store/make (class/gtype Note)))
+  (let [lst     (tracked (list-box/new))
+        work    (tracked (box/new :horizontal 4))
+        parked  (tracked (box/new :horizontal 4))
+        shuttle (tracked (button/new-with-label "shuttle"))
+        bound   (tracked (box/new :vertical 0))
+        cards   (tracked (box/new :horizontal 2))
+        panels  (tracked (box/new :horizontal 2))
+        store   (tracked (list-store/new (string-object/gtype)))
+        notes   (tracked (list-store/new (class/gtype Note)))
         [counter say] (map tracked (variant-actions))
-        target  (tracked (button/make-with-label "target"))
-        hl      (tracked (tag/make "highlight"))
+        target  (tracked (button/new-with-label "target"))
+        hl      (tracked (tag/new "highlight"))
         ;; the edits go to a buffer no view shows: a shown text view lays
         ;; its text out in idle callbacks, which a tick timer that is always
         ;; due never lets run, so replacing its text each tick grows memory
         ;; (plain C does the same)
-        edits   (tracked (buffer/make (doto (tracked (tag-table/make)) (tag-table/add hl))))
-        text    (tracked (view/make-with-buffer
-                          (doto (tracked (buffer/make nil)) (buffer/set-text! "first line\nsecond line" -1))))
-        slabel  (tracked (label/make "struct"))
-        w       (tracked (window/make))]
-    (dotimes [i 5] (list-store/append! store (tracked (string-object/make (str "item " i)))))
+        edits   (tracked (buffer/new (doto (tracked (tag-table/new)) (tag-table/add hl))))
+        text    (tracked (view/new-with-buffer
+                          (doto (tracked (buffer/new nil)) (buffer/set-text! "first line\nsecond line" -1))))
+        slabel  (tracked (label/new "struct"))
+        w       (tracked (window/new))]
+    (dotimes [i 5] (list-store/append! store (tracked (string-object/new (str "item " i)))))
     (gobject/connect-notify! shuttle "label" (fn [_ _] (count! :notifies)))
     (window/set-title! w "Tapi stress")
     (window/set-default-size! w 480 640)
-    (window/set-child! w (doto (tracked (box/make :vertical 6))
+    (window/set-child! w (doto (tracked (box/new :vertical 6))
                            (box/append! work)
                            (box/append! parked)
                            (box/append! bound)
@@ -841,7 +841,7 @@
                    (println "unknown sections:" (str/join " " (map name bad))
                             "- choose from windows rows boxes callbacks classes widgets variants structs arrays templates none")
                    (System/exit 2))
-        app     (gtk-app/make "org.cljgi.Stress" #{:non-unique})]
+        app     (gtk-app/new "org.cljgi.Stress" #{:non-unique})]
     (gio-app/connect-activate!
      app (fn [a]
            ;; the baseline is taken before the main window exists

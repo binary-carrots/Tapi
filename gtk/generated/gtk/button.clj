@@ -48,38 +48,38 @@
   []
   (c-gtk-button-get-type))
 
-(defn make
+(defn new
   "gtk_button_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-button-new)))
 
-(defn make-from-icon-name
+(defn new-from-icon-name
   "gtk_button_new_from_icon_name
 
   (icon_name: utf8) -> Widget"
   [icon-name]
   (when-not (string? icon-name)
-    (tapi/bad-argument! "gtk.button/make-from-icon-name" "icon-name" :string "utf8" icon-name))
+    (tapi/bad-argument! "gtk.button/new-from-icon-name" "icon-name" :string "utf8" icon-name))
   (own/acquire (c-gtk-button-new-from-icon-name icon-name)))
 
-(defn make-with-label
+(defn new-with-label
   "gtk_button_new_with_label
 
   (label: utf8) -> Widget"
   [label]
   (when-not (string? label)
-    (tapi/bad-argument! "gtk.button/make-with-label" "label" :string "utf8" label))
+    (tapi/bad-argument! "gtk.button/new-with-label" "label" :string "utf8" label))
   (own/acquire (c-gtk-button-new-with-label label)))
 
-(defn make-with-mnemonic
+(defn new-with-mnemonic
   "gtk_button_new_with_mnemonic
 
   (label: utf8) -> Widget"
   [label]
   (when-not (string? label)
-    (tapi/bad-argument! "gtk.button/make-with-mnemonic" "label" :string "utf8" label))
+    (tapi/bad-argument! "gtk.button/new-with-mnemonic" "label" :string "utf8" label))
   (own/acquire (c-gtk-button-new-with-mnemonic label)))
 
 (defn can-shrink?

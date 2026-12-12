@@ -75,7 +75,7 @@
 
 (obj/final-type! :AdwTabView)
 
-(defn make
+(defn new
   "adw_tab_view_new
 
   () -> TabView"

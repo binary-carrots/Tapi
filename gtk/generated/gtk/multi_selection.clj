@@ -31,14 +31,14 @@
   []
   (c-gtk-multi-selection-get-type))
 
-(defn make
+(defn new
   "gtk_multi_selection_new
 
   (model: Gio.ListModel) -> MultiSelection"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.multi-selection/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.multi-selection/new" "model" :type "GListModel" model))
     (own/adopt (obj/keep-alive (c-gtk-multi-selection-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
 
 (defn model

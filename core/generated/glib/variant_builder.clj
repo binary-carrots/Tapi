@@ -25,13 +25,13 @@
   []
   (c-g-variant-builder-get-type))
 
-(defn make
+(defn new
   "g_variant_builder_new
 
   (type: VariantType) -> VariantBuilder"
   [type]
   (when (nil? type)
-    (tapi/bad-argument! "glib.variant-builder/make" "type" :not-nil "GLib.VariantType" type))
+    (tapi/bad-argument! "glib.variant-builder/new" "type" :not-nil "GLib.VariantType" type))
   (boxed/adopt (c-g-variant-builder-get-type) (obj/keep-alive (c-g-variant-builder-new (boxed/ptr type)) type)))
 
 (defn add-value!

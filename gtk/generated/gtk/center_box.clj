@@ -40,7 +40,7 @@
   []
   (c-gtk-center-box-get-type))
 
-(defn make
+(defn new
   "gtk_center_box_new
 
   () -> Widget"

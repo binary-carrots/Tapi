@@ -128,14 +128,14 @@
 
 (obj/final-type! :GDBusConnection)
 
-(defn make-finish
+(defn new-finish
   "g_dbus_connection_new_finish
 
   (res: AsyncResult) -> DBusConnection"
   [res]
   (let [res-ptr (obj/checked-ptr res tc-g-async-result)]
     (when (nil? res-ptr)
-      (tapi/bad-argument! "gio.dbus-connection/make-finish" "res" :type "GAsyncResult" res))
+      (tapi/bad-argument! "gio.dbus-connection/new-finish" "res" :type "GAsyncResult" res))
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-g-dbus-connection-new-finish res-ptr err) res)]
@@ -144,14 +144,14 @@
         (finally
           (ffi/free err))))))
 
-(defn make-for-address-finish
+(defn new-for-address-finish
   "g_dbus_connection_new_for_address_finish
 
   (res: AsyncResult) -> DBusConnection"
   [res]
   (let [res-ptr (obj/checked-ptr res tc-g-async-result)]
     (when (nil? res-ptr)
-      (tapi/bad-argument! "gio.dbus-connection/make-for-address-finish" "res" :type "GAsyncResult" res))
+      (tapi/bad-argument! "gio.dbus-connection/new-for-address-finish" "res" :type "GAsyncResult" res))
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-g-dbus-connection-new-for-address-finish res-ptr err) res)]
@@ -160,7 +160,7 @@
         (finally
           (ffi/free err))))))
 
-(defn make-for-address-sync
+(defn new-for-address-sync
   "g_dbus_connection_new_for_address_sync
 
   (address: utf8, flags: DBusConnectionFlags, observer: DBusAuthObserver, cancellable: Cancellable) -> DBusConnection
@@ -168,19 +168,19 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([address flags observer]
-   (make-for-address-sync address flags observer nil))
+   (new-for-address-sync address flags observer nil))
   ([address flags observer opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.dbus-connection/make-for-address-sync" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.dbus-connection/new-for-address-sync" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [observer-ptr (obj/checked-ptr observer tc-g-dbus-auth-observer)
            cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when-not (string? address)
-         (tapi/bad-argument! "gio.dbus-connection/make-for-address-sync" "address" :string "utf8" address))
+         (tapi/bad-argument! "gio.dbus-connection/new-for-address-sync" "address" :string "utf8" address))
        (when (and (some? observer) (nil? observer-ptr))
-         (tapi/bad-argument! "gio.dbus-connection/make-for-address-sync" "observer" :type "GDBusAuthObserver" observer))
+         (tapi/bad-argument! "gio.dbus-connection/new-for-address-sync" "observer" :type "GDBusAuthObserver" observer))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.dbus-connection/make-for-address-sync" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.dbus-connection/new-for-address-sync" "cancellable" :type "GCancellable" cancellable))
        (let [err (ffi/alloc :pointer)]
          (try
            (let [ret (obj/keep-alive (c-g-dbus-connection-new-for-address-sync address (tapi/->flags gio.enums/dbus-connection-flags flags) (tapi/->ptr observer-ptr) (tapi/->ptr cancellable-ptr) err) observer cancellable)]
@@ -189,7 +189,7 @@
            (finally
              (ffi/free err))))))))
 
-(defn make-sync
+(defn new-sync
   "g_dbus_connection_new_sync
 
   (stream: IOStream, guid: utf8, flags: DBusConnectionFlags, observer: DBusAuthObserver, cancellable: Cancellable) -> DBusConnection
@@ -197,22 +197,22 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([stream guid flags observer]
-   (make-sync stream guid flags observer nil))
+   (new-sync stream guid flags observer nil))
   ([stream guid flags observer opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.dbus-connection/make-sync" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.dbus-connection/new-sync" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [stream-ptr (obj/checked-ptr stream tc-gio-stream)
            observer-ptr (obj/checked-ptr observer tc-g-dbus-auth-observer)
            cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when (nil? stream-ptr)
-         (tapi/bad-argument! "gio.dbus-connection/make-sync" "stream" :type "GIOStream" stream))
+         (tapi/bad-argument! "gio.dbus-connection/new-sync" "stream" :type "GIOStream" stream))
        (when-not (or (nil? guid) (string? guid))
-         (tapi/bad-argument! "gio.dbus-connection/make-sync" "guid" :string-or-nil "utf8" guid))
+         (tapi/bad-argument! "gio.dbus-connection/new-sync" "guid" :string-or-nil "utf8" guid))
        (when (and (some? observer) (nil? observer-ptr))
-         (tapi/bad-argument! "gio.dbus-connection/make-sync" "observer" :type "GDBusAuthObserver" observer))
+         (tapi/bad-argument! "gio.dbus-connection/new-sync" "observer" :type "GDBusAuthObserver" observer))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.dbus-connection/make-sync" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.dbus-connection/new-sync" "cancellable" :type "GCancellable" cancellable))
        (let [err (ffi/alloc :pointer)]
          (try
            (let [ret (obj/keep-alive (tapi/call-with-cstring guid (fn [guid-p] (c-g-dbus-connection-new-sync stream-ptr guid-p (tapi/->flags gio.enums/dbus-connection-flags flags) (tapi/->ptr observer-ptr) (tapi/->ptr cancellable-ptr) err))) stream observer cancellable)]

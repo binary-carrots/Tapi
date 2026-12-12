@@ -52,23 +52,23 @@
   []
   (c-gtk-drop-down-get-type))
 
-(defn make
+(defn new
   "gtk_drop_down_new
 
   (model: Gio.ListModel, expression: Expression) -> Widget"
   [model expression]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.drop-down/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.drop-down/new" "model" :type "GListModel" model))
     (own/acquire (obj/keep-alive (c-gtk-drop-down-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr expression)) model))))
 
-(defn make-from-strings
+(defn new-from-strings
   "gtk_drop_down_new_from_strings
 
   (strings: utf8[]) -> Widget"
   [strings]
   (when-not (tapi/strings? strings)
-    (tapi/bad-argument! "gtk.drop-down/make-from-strings" "strings" :strings "utf8[]" strings))
+    (tapi/bad-argument! "gtk.drop-down/new-from-strings" "strings" :strings "utf8[]" strings))
   (own/acquire (tapi/call-with-strv strings (fn [strings-p] (c-gtk-drop-down-new-from-strings strings-p)))))
 
 (defn enable-search?

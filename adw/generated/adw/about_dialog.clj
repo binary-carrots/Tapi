@@ -82,22 +82,22 @@
 
 (obj/final-type! :AdwAboutDialog)
 
-(defn make
+(defn new
   "adw_about_dialog_new
 
   () -> Dialog"
   []
   (own/acquire (c-adw-about-dialog-new)))
 
-(defn make-from-appdata
+(defn new-from-appdata
   "adw_about_dialog_new_from_appdata
 
   (resource_path: utf8, release_notes_version: utf8) -> Dialog"
   [resource-path release-notes-version]
   (when-not (string? resource-path)
-    (tapi/bad-argument! "adw.about-dialog/make-from-appdata" "resource-path" :string "utf8" resource-path))
+    (tapi/bad-argument! "adw.about-dialog/new-from-appdata" "resource-path" :string "utf8" resource-path))
   (when-not (or (nil? release-notes-version) (string? release-notes-version))
-    (tapi/bad-argument! "adw.about-dialog/make-from-appdata" "release-notes-version" :string-or-nil "utf8" release-notes-version))
+    (tapi/bad-argument! "adw.about-dialog/new-from-appdata" "release-notes-version" :string-or-nil "utf8" release-notes-version))
   (own/acquire (tapi/call-with-cstring release-notes-version (fn [release-notes-version-p] (c-adw-about-dialog-new-from-appdata resource-path release-notes-version-p)))))
 
 (defn add-acknowledgement-section!

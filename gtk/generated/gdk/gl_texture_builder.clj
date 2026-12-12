@@ -50,7 +50,7 @@
   []
   (c-gdk-gl-texture-builder-get-type))
 
-(defn make
+(defn new
   "gdk_gl_texture_builder_new
 
   () -> GLTextureBuilder"

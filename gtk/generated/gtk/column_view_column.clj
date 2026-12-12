@@ -47,7 +47,7 @@
   []
   (c-gtk-column-view-column-get-type))
 
-(defn make
+(defn new
   "gtk_column_view_column_new
 
   (title: utf8, factory: ListItemFactory) -> ColumnViewColumn
@@ -57,9 +57,9 @@
   [title factory]
   (let [factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
     (when-not (or (nil? title) (string? title))
-      (tapi/bad-argument! "gtk.column-view-column/make" "title" :string-or-nil "utf8" title))
+      (tapi/bad-argument! "gtk.column-view-column/new" "title" :string-or-nil "utf8" title))
     (when (and (some? factory) (nil? factory-ptr))
-      (tapi/bad-argument! "gtk.column-view-column/make" "factory" :type "GtkListItemFactory" factory))
+      (tapi/bad-argument! "gtk.column-view-column/new" "factory" :type "GtkListItemFactory" factory))
     (let [held-by (own/adopt (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-column-view-column-new title-p (tapi/->ptr (some-> factory-ptr own/ref!))))) factory))] (own/hold-after! held-by factory held-by))))
 
 (defn column-view

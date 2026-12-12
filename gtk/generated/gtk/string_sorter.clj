@@ -32,7 +32,7 @@
   []
   (c-gtk-string-sorter-get-type))
 
-(defn make
+(defn new
   "gtk_string_sorter_new
 
   (expression: Expression) -> StringSorter"

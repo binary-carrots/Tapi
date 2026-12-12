@@ -28,13 +28,13 @@
   []
   (c-gtk-keyval-trigger-get-type))
 
-(defn make
+(defn new
   "gtk_keyval_trigger_new
 
   (keyval: guint, modifiers: Gdk.ModifierType) -> ShortcutTrigger"
   [keyval modifiers]
   (when-not (and (integer? keyval) (<= 0 keyval 4294967295))
-    (tapi/bad-argument! "gtk.keyval-trigger/make" "keyval" :integer "guint" keyval 0 4294967295))
+    (tapi/bad-argument! "gtk.keyval-trigger/new" "keyval" :integer "guint" keyval 0 4294967295))
   (own/adopt (c-gtk-keyval-trigger-new keyval (tapi/->flags gdk.enums/modifier-type modifiers))))
 
 (defn keyval

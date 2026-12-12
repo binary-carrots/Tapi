@@ -1527,7 +1527,7 @@
                 (concat
                  [(str "(defn gtype")
                   (str "  \"The GType of " (:c-type t) " (" g "),")
-                  "  for functions that take one, e.g. gio.list-store/make.\""
+                  "  for functions that take one, e.g. gio.list-store/new.\""
                   "  []"
                   (str "  (" (cfn-name g) "))")]
                  (when (and (final-class? t) (:type-name t))

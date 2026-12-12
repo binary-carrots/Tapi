@@ -35,14 +35,14 @@
 
 (obj/final-type! :GtkScrollbar)
 
-(defn make
+(defn new
   "gtk_scrollbar_new
 
   (orientation: Orientation, adjustment: Adjustment) -> Widget"
   [orientation adjustment]
   (let [adjustment-ptr (obj/checked-ptr adjustment tc-gtk-adjustment)]
     (when (and (some? adjustment) (nil? adjustment-ptr))
-      (tapi/bad-argument! "gtk.scrollbar/make" "adjustment" :type "GtkAdjustment" adjustment))
+      (tapi/bad-argument! "gtk.scrollbar/new" "adjustment" :type "GtkAdjustment" adjustment))
     (own/acquire (obj/keep-alive (c-gtk-scrollbar-new (tapi/->enum gtk.enums/orientation orientation) (tapi/->ptr adjustment-ptr)) adjustment))))
 
 (defn adjustment

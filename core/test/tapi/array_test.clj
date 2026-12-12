@@ -32,15 +32,15 @@
 
 (deftest bytes-both-ways
   (testing "every byte, zero included, comes back as it went"
-    (is (= (seq every-byte) (seq (bytes/data (bytes/make every-byte)))))
-    (is (bytes? (bytes/data (bytes/make every-byte)))))
+    (is (= (seq every-byte) (seq (bytes/data (bytes/new every-byte)))))
+    (is (bytes? (bytes/data (bytes/new every-byte)))))
   (testing "a string goes in as UTF-8, its length in bytes"
-    (is (= 6 (bytes/size (bytes/make "héllo"))))
-    (is (= "héllo" (String. (bytes/data (bytes/make "héllo")) "UTF-8"))))
+    (is (= 6 (bytes/size (bytes/new "héllo"))))
+    (is (= "héllo" (String. (bytes/data (bytes/new "héllo")) "UTF-8"))))
   (testing "no bytes are an empty array, not nil"
-    (is (= [0 0] [(count (bytes/data (bytes/make ""))) (count (bytes/data (bytes/make nil)))])))
+    (is (= [0 0] [(count (bytes/data (bytes/new ""))) (count (bytes/data (bytes/new nil)))])))
   (testing "a function that consumes its instance gets a reference of its own"
-    (let [b (bytes/make "kept")]
+    (let [b (bytes/new "kept")]
       (dotimes [_ 20] (is (= 4 (count (bytes/unref-to-data b)))))
       (is (= "kept" (String. (bytes/data b) "UTF-8")))))
   (testing "anything else is refused before C"
@@ -73,7 +73,7 @@
         (file/replace-contents-async! f big nil false #{}
                                       (fn [source result]
                                         (reset! done (file/replace-contents-finish source result))))
-        (dotimes [_ 50] (bytes/make (byte-array 300000)))
+        (dotimes [_ 50] (bytes/new (byte-array 300000)))
         (System/gc)
         (is (wait! #(some? @done)))
         (is (true? (first @done)))
@@ -92,10 +92,10 @@
       (let [in (file/read f)]
         (is (= "first sec" (String. (bytes/data (input/read-bytes in 9)) "UTF-8"))))
       (finally (file/delete f))))
-  (is (= "ab" (String. (bytes/data (input/read-bytes (memory-input/make-from-bytes (bytes/make "abc")) 2)) "UTF-8"))))
+  (is (= "ab" (String. (bytes/data (input/read-bytes (memory-input/new-from-bytes (bytes/new "abc")) 2)) "UTF-8"))))
 
 (deftest numbers-booleans-strings
-  (let [k (key-file/make)]
+  (let [k (key-file/new)]
     (key-file/set-integer-list! k "g" "ints" [1 -2 3])
     (key-file/set-double-list! k "g" "doubles" [1 2.5])
     (key-file/set-boolean-list! k "g" "flags" [true false nil])

@@ -26,13 +26,13 @@
   []
   (c-gsk-isolation-node-get-type))
 
-(defn make
+(defn new
   "gsk_isolation_node_new
 
   (child: RenderNode, isolations: Isolation) -> IsolationNode"
   [child isolations]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.isolation-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.isolation-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (c-gsk-isolation-node-new child (tapi/->flags gsk.enums/isolation isolations)))
 
 (defn child

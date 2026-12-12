@@ -60,14 +60,14 @@
   []
   (c-gtk-column-view-get-type))
 
-(defn make
+(defn new
   "gtk_column_view_new
 
   (model: SelectionModel) -> Widget"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-gtk-selection-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.column-view/make" "model" :type "GtkSelectionModel" model))
+      (tapi/bad-argument! "gtk.column-view/new" "model" :type "GtkSelectionModel" model))
     (own/acquire (obj/keep-alive (c-gtk-column-view-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
 
 (defn append-column!

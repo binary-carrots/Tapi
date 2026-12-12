@@ -140,14 +140,14 @@
   []
   (c-gtk-text-view-get-type))
 
-(defn make
+(defn new
   "gtk_text_view_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-text-view-new)))
 
-(defn make-with-buffer
+(defn new-with-buffer
   "gtk_text_view_new_with_buffer
 
   (buffer: TextBuffer) -> Widget
@@ -157,7 +157,7 @@
   [buffer]
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-text-buffer)]
     (when (nil? buffer-ptr)
-      (tapi/bad-argument! "gtk.text-view/make-with-buffer" "buffer" :type "GtkTextBuffer" buffer))
+      (tapi/bad-argument! "gtk.text-view/new-with-buffer" "buffer" :type "GtkTextBuffer" buffer))
     (let [held-by (own/acquire (obj/keep-alive (c-gtk-text-view-new-with-buffer buffer-ptr) buffer))] (own/hold-after! held-by buffer held-by))))
 
 (defn add-child-at-anchor!

@@ -65,7 +65,7 @@
 
 (obj/final-type! :GtkScrolledWindow)
 
-(defn make
+(defn new
   "gtk_scrolled_window_new
 
   () -> Widget"

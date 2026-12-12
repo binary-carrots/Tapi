@@ -64,14 +64,14 @@
   []
   (c-g-dbus-object-manager-client-get-type))
 
-(defn make-finish
+(defn new-finish
   "g_dbus_object_manager_client_new_finish
 
   (res: AsyncResult) -> DBusObjectManagerClient"
   [res]
   (let [res-ptr (obj/checked-ptr res tc-g-async-result)]
     (when (nil? res-ptr)
-      (tapi/bad-argument! "gio.dbus-object-manager-client/make-finish" "res" :type "GAsyncResult" res))
+      (tapi/bad-argument! "gio.dbus-object-manager-client/new-finish" "res" :type "GAsyncResult" res))
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-g-dbus-object-manager-client-new-finish res-ptr err) res)]
@@ -80,14 +80,14 @@
         (finally
           (ffi/free err))))))
 
-(defn make-for-bus-finish
+(defn new-for-bus-finish
   "g_dbus_object_manager_client_new_for_bus_finish
 
   (res: AsyncResult) -> DBusObjectManagerClient"
   [res]
   (let [res-ptr (obj/checked-ptr res tc-g-async-result)]
     (when (nil? res-ptr)
-      (tapi/bad-argument! "gio.dbus-object-manager-client/make-for-bus-finish" "res" :type "GAsyncResult" res))
+      (tapi/bad-argument! "gio.dbus-object-manager-client/new-for-bus-finish" "res" :type "GAsyncResult" res))
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-g-dbus-object-manager-client-new-for-bus-finish res-ptr err) res)]
@@ -96,7 +96,7 @@
         (finally
           (ffi/free err))))))
 
-(defn make-for-bus-sync
+(defn new-for-bus-sync
   "g_dbus_object_manager_client_new_for_bus_sync
 
   (bus_type: BusType, flags: DBusObjectManagerClientFlags, name: utf8, object_path: utf8, get_proxy_type_func: DBusProxyTypeFunc, get_proxy_type_user_data: gpointer, get_proxy_type_destroy_notify: GLib.DestroyNotify, cancellable: Cancellable) -> DBusObjectManagerClient
@@ -104,20 +104,20 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([bus-type flags name object-path get-proxy-type-func]
-   (make-for-bus-sync bus-type flags name object-path get-proxy-type-func nil))
+   (new-for-bus-sync bus-type flags name object-path get-proxy-type-func nil))
   ([bus-type flags name object-path get-proxy-type-func opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.dbus-object-manager-client/make-for-bus-sync" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.dbus-object-manager-client/new-for-bus-sync" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when-not (string? name)
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-for-bus-sync" "name" :string "utf8" name))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-for-bus-sync" "name" :string "utf8" name))
        (when-not (string? object-path)
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-for-bus-sync" "object-path" :string "utf8" object-path))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-for-bus-sync" "object-path" :string "utf8" object-path))
        (when-not (or (nil? get-proxy-type-func) (fn? get-proxy-type-func))
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-for-bus-sync" "get-proxy-type-func" :function-or-nil "DBusProxyTypeFunc" get-proxy-type-func))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-for-bus-sync" "get-proxy-type-func" :function-or-nil "DBusProxyTypeFunc" get-proxy-type-func))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-for-bus-sync" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-for-bus-sync" "cancellable" :type "GCancellable" cancellable))
        (let [err (ffi/alloc :pointer)]
          (try
            (let [ret (obj/keep-alive (callback/with-callback cb-gio-dbus-proxy-type-func :notified get-proxy-type-func nil (fn [get-proxy-type-func-id] (c-g-dbus-object-manager-client-new-for-bus-sync (tapi/->enum gio.enums/bus-type bus-type) (tapi/->flags gio.enums/dbus-object-manager-client-flags flags) name object-path (callback/pointer cb-gio-dbus-proxy-type-func get-proxy-type-func) get-proxy-type-func-id (callback/destroy get-proxy-type-func) (tapi/->ptr cancellable-ptr) err))) cancellable)]
@@ -126,7 +126,7 @@
            (finally
              (ffi/free err))))))))
 
-(defn make-sync
+(defn new-sync
   "g_dbus_object_manager_client_new_sync
 
   (connection: DBusConnection, flags: DBusObjectManagerClientFlags, name: utf8, object_path: utf8, get_proxy_type_func: DBusProxyTypeFunc, get_proxy_type_user_data: gpointer, get_proxy_type_destroy_notify: GLib.DestroyNotify, cancellable: Cancellable) -> DBusObjectManagerClient
@@ -134,23 +134,23 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([connection flags name object-path get-proxy-type-func]
-   (make-sync connection flags name object-path get-proxy-type-func nil))
+   (new-sync connection flags name object-path get-proxy-type-func nil))
   ([connection flags name object-path get-proxy-type-func opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.dbus-object-manager-client/make-sync" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.dbus-object-manager-client/new-sync" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [connection-ptr (obj/checked-ptr connection tc-g-dbus-connection)
            cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when (nil? connection-ptr)
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-sync" "connection" :type "GDBusConnection" connection))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-sync" "connection" :type "GDBusConnection" connection))
        (when-not (or (nil? name) (string? name))
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-sync" "name" :string-or-nil "utf8" name))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-sync" "name" :string-or-nil "utf8" name))
        (when-not (string? object-path)
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-sync" "object-path" :string "utf8" object-path))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-sync" "object-path" :string "utf8" object-path))
        (when-not (or (nil? get-proxy-type-func) (fn? get-proxy-type-func))
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-sync" "get-proxy-type-func" :function-or-nil "DBusProxyTypeFunc" get-proxy-type-func))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-sync" "get-proxy-type-func" :function-or-nil "DBusProxyTypeFunc" get-proxy-type-func))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.dbus-object-manager-client/make-sync" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.dbus-object-manager-client/new-sync" "cancellable" :type "GCancellable" cancellable))
        (let [err (ffi/alloc :pointer)]
          (try
            (let [ret (obj/keep-alive (callback/with-callback cb-gio-dbus-proxy-type-func :notified get-proxy-type-func nil (fn [get-proxy-type-func-id] (tapi/call-with-cstring name (fn [name-p] (c-g-dbus-object-manager-client-new-sync connection-ptr (tapi/->flags gio.enums/dbus-object-manager-client-flags flags) name-p object-path (callback/pointer cb-gio-dbus-proxy-type-func get-proxy-type-func) get-proxy-type-func-id (callback/destroy get-proxy-type-func) (tapi/->ptr cancellable-ptr) err))))) connection cancellable)]

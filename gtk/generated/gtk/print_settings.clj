@@ -113,20 +113,20 @@
 
 (obj/final-type! :GtkPrintSettings)
 
-(defn make
+(defn new
   "gtk_print_settings_new
 
   () -> PrintSettings"
   []
   (own/adopt (c-gtk-print-settings-new)))
 
-(defn make-from-file
+(defn new-from-file
   "gtk_print_settings_new_from_file
 
   (file_name: filename) -> PrintSettings"
   [file-name]
   (when-not (string? file-name)
-    (tapi/bad-argument! "gtk.print-settings/make-from-file" "file-name" :string "filename" file-name))
+    (tapi/bad-argument! "gtk.print-settings/new-from-file" "file-name" :string "filename" file-name))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-gtk-print-settings-new-from-file file-name err)]
@@ -135,24 +135,24 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-gvariant
+(defn new-from-gvariant
   "gtk_print_settings_new_from_gvariant
 
   (variant: GLib.Variant) -> PrintSettings"
   [variant]
   (when (nil? variant)
-    (tapi/bad-argument! "gtk.print-settings/make-from-gvariant" "variant" :not-nil "GLib.Variant" variant))
+    (tapi/bad-argument! "gtk.print-settings/new-from-gvariant" "variant" :not-nil "GLib.Variant" variant))
   (own/adopt (variant/call-with variant (fn [variant-p] (c-gtk-print-settings-new-from-gvariant variant-p)))))
 
-(defn make-from-key-file
+(defn new-from-key-file
   "gtk_print_settings_new_from_key_file
 
   (key_file: GLib.KeyFile, group_name: utf8) -> PrintSettings"
   [key-file group-name]
   (when (nil? key-file)
-    (tapi/bad-argument! "gtk.print-settings/make-from-key-file" "key-file" :not-nil "GLib.KeyFile" key-file))
+    (tapi/bad-argument! "gtk.print-settings/new-from-key-file" "key-file" :not-nil "GLib.KeyFile" key-file))
   (when-not (or (nil? group-name) (string? group-name))
-    (tapi/bad-argument! "gtk.print-settings/make-from-key-file" "group-name" :string-or-nil "utf8" group-name))
+    (tapi/bad-argument! "gtk.print-settings/new-from-key-file" "group-name" :string-or-nil "utf8" group-name))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (obj/keep-alive (tapi/call-with-cstring group-name (fn [group-name-p] (c-gtk-print-settings-new-from-key-file (boxed/ptr key-file) group-name-p err))) key-file)]

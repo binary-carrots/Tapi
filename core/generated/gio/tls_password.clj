@@ -32,13 +32,13 @@
   []
   (c-g-tls-password-get-type))
 
-(defn make
+(defn new
   "g_tls_password_new
 
   (flags: TlsPasswordFlags, description: utf8) -> TlsPassword"
   [flags description]
   (when-not (string? description)
-    (tapi/bad-argument! "gio.tls-password/make" "description" :string "utf8" description))
+    (tapi/bad-argument! "gio.tls-password/new" "description" :string "utf8" description))
   (own/adopt (c-g-tls-password-new (tapi/->flags gio.enums/tls-password-flags flags) description)))
 
 (defn description

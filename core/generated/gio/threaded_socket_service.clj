@@ -29,13 +29,13 @@
   []
   (c-g-threaded-socket-service-get-type))
 
-(defn make
+(defn new
   "g_threaded_socket_service_new
 
   (max_threads: gint) -> SocketService"
   [max-threads]
   (when-not (and (integer? max-threads) (<= -2147483648 max-threads 2147483647))
-    (tapi/bad-argument! "gio.threaded-socket-service/make" "max-threads" :integer "gint" max-threads -2147483648 2147483647))
+    (tapi/bad-argument! "gio.threaded-socket-service/new" "max-threads" :integer "gint" max-threads -2147483648 2147483647))
   (own/adopt (c-g-threaded-socket-service-new max-threads)))
 
 (defn connect-run!

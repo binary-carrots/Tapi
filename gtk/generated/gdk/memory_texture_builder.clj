@@ -51,7 +51,7 @@
   []
   (c-gdk-memory-texture-builder-get-type))
 
-(defn make
+(defn new
   "gdk_memory_texture_builder_new
 
   () -> MemoryTextureBuilder"

@@ -38,7 +38,7 @@
   []
   (c-gtk-grid-layout-get-type))
 
-(defn make
+(defn new
   "gtk_grid_layout_new
 
   () -> LayoutManager"

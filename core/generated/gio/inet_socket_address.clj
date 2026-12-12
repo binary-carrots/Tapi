@@ -33,27 +33,27 @@
   []
   (c-g-inet-socket-address-get-type))
 
-(defn make
+(defn new
   "g_inet_socket_address_new
 
   (address: InetAddress, port: guint16) -> SocketAddress"
   [address port]
   (let [address-ptr (obj/checked-ptr address tc-g-inet-address)]
     (when (nil? address-ptr)
-      (tapi/bad-argument! "gio.inet-socket-address/make" "address" :type "GInetAddress" address))
+      (tapi/bad-argument! "gio.inet-socket-address/new" "address" :type "GInetAddress" address))
     (when-not (and (integer? port) (<= 0 port 65535))
-      (tapi/bad-argument! "gio.inet-socket-address/make" "port" :integer "guint16" port 0 65535))
+      (tapi/bad-argument! "gio.inet-socket-address/new" "port" :integer "guint16" port 0 65535))
     (own/adopt (obj/keep-alive (c-g-inet-socket-address-new address-ptr port) address))))
 
-(defn make-from-string
+(defn new-from-string
   "g_inet_socket_address_new_from_string
 
   (address: utf8, port: guint) -> SocketAddress"
   [address port]
   (when-not (string? address)
-    (tapi/bad-argument! "gio.inet-socket-address/make-from-string" "address" :string "utf8" address))
+    (tapi/bad-argument! "gio.inet-socket-address/new-from-string" "address" :string "utf8" address))
   (when-not (and (integer? port) (<= 0 port 4294967295))
-    (tapi/bad-argument! "gio.inet-socket-address/make-from-string" "port" :integer "guint" port 0 4294967295))
+    (tapi/bad-argument! "gio.inet-socket-address/new-from-string" "port" :integer "guint" port 0 4294967295))
   (own/adopt (c-g-inet-socket-address-new-from-string address port)))
 
 (defn address

@@ -21,7 +21,7 @@
   []
   (c-gtk-password-entry-buffer-get-type))
 
-(defn make
+(defn new
   "gtk_password_entry_buffer_new
 
   () -> EntryBuffer"

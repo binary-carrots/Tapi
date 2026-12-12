@@ -31,13 +31,13 @@
   []
   (c-gtk-editable-label-get-type))
 
-(defn make
+(defn new
   "gtk_editable_label_new
 
   (str: utf8) -> Widget"
   [str]
   (when-not (string? str)
-    (tapi/bad-argument! "gtk.editable-label/make" "str" :string "utf8" str))
+    (tapi/bad-argument! "gtk.editable-label/new" "str" :string "utf8" str))
   (own/acquire (c-gtk-editable-label-new str)))
 
 (defn editing?

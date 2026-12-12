@@ -76,20 +76,20 @@
 
 (obj/final-type! :GDBusMessage)
 
-(defn make
+(defn new
   "g_dbus_message_new
 
   () -> DBusMessage"
   []
   (own/adopt (c-g-dbus-message-new)))
 
-(defn make-from-blob
+(defn new-from-blob
   "g_dbus_message_new_from_blob
 
   (blob: guint8[], blob_len: gsize, capabilities: DBusCapabilityFlags) -> DBusMessage"
   [blob capabilities]
   (when-not (tapi/bytes-like? blob)
-    (tapi/bad-argument! "gio.dbus-message/make-from-blob" "blob" :bytes "guint8[]" blob))
+    (tapi/bad-argument! "gio.dbus-message/new-from-blob" "blob" :bytes "guint8[]" blob))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (tapi/call-with-bytes blob (fn [blob-p blob-n] (c-g-dbus-message-new-from-blob blob-p blob-n (tapi/->flags gio.enums/dbus-capability-flags capabilities) err)))]
@@ -98,32 +98,32 @@
       (finally
         (ffi/free err)))))
 
-(defn make-method-call
+(defn new-method-call
   "g_dbus_message_new_method_call
 
   (name: utf8, path: utf8, interface_: utf8, method: utf8) -> DBusMessage"
   [name path interface- method]
   (when-not (or (nil? name) (string? name))
-    (tapi/bad-argument! "gio.dbus-message/make-method-call" "name" :string-or-nil "utf8" name))
+    (tapi/bad-argument! "gio.dbus-message/new-method-call" "name" :string-or-nil "utf8" name))
   (when-not (string? path)
-    (tapi/bad-argument! "gio.dbus-message/make-method-call" "path" :string "utf8" path))
+    (tapi/bad-argument! "gio.dbus-message/new-method-call" "path" :string "utf8" path))
   (when-not (or (nil? interface-) (string? interface-))
-    (tapi/bad-argument! "gio.dbus-message/make-method-call" "interface-" :string-or-nil "utf8" interface-))
+    (tapi/bad-argument! "gio.dbus-message/new-method-call" "interface-" :string-or-nil "utf8" interface-))
   (when-not (string? method)
-    (tapi/bad-argument! "gio.dbus-message/make-method-call" "method" :string "utf8" method))
+    (tapi/bad-argument! "gio.dbus-message/new-method-call" "method" :string "utf8" method))
   (own/adopt (tapi/call-with-cstring name (fn [name-p] (tapi/call-with-cstring interface- (fn [interface--p] (c-g-dbus-message-new-method-call name-p path interface--p method)))))))
 
-(defn make-signal
+(defn new-signal
   "g_dbus_message_new_signal
 
   (path: utf8, interface_: utf8, signal: utf8) -> DBusMessage"
   [path interface- signal]
   (when-not (string? path)
-    (tapi/bad-argument! "gio.dbus-message/make-signal" "path" :string "utf8" path))
+    (tapi/bad-argument! "gio.dbus-message/new-signal" "path" :string "utf8" path))
   (when-not (string? interface-)
-    (tapi/bad-argument! "gio.dbus-message/make-signal" "interface-" :string "utf8" interface-))
+    (tapi/bad-argument! "gio.dbus-message/new-signal" "interface-" :string "utf8" interface-))
   (when-not (string? signal)
-    (tapi/bad-argument! "gio.dbus-message/make-signal" "signal" :string "utf8" signal))
+    (tapi/bad-argument! "gio.dbus-message/new-signal" "signal" :string "utf8" signal))
   (own/adopt (c-g-dbus-message-new-signal path interface- signal)))
 
 (defn copy

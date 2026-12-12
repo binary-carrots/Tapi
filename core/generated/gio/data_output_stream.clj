@@ -41,14 +41,14 @@
   []
   (c-g-data-output-stream-get-type))
 
-(defn make
+(defn new
   "g_data_output_stream_new
 
   (base_stream: OutputStream) -> DataOutputStream"
   [base-stream]
   (let [base-stream-ptr (obj/checked-ptr base-stream tc-g-output-stream)]
     (when (nil? base-stream-ptr)
-      (tapi/bad-argument! "gio.data-output-stream/make" "base-stream" :type "GOutputStream" base-stream))
+      (tapi/bad-argument! "gio.data-output-stream/new" "base-stream" :type "GOutputStream" base-stream))
     (own/adopt (obj/keep-alive (c-g-data-output-stream-new base-stream-ptr) base-stream))))
 
 (defn byte-order

@@ -61,31 +61,31 @@
 
 (obj/final-type! :GtkSpinButton)
 
-(defn make
+(defn new
   "gtk_spin_button_new
 
   (adjustment: Adjustment, climb_rate: gdouble, digits: guint) -> Widget"
   [adjustment climb-rate digits]
   (let [adjustment-ptr (obj/checked-ptr adjustment tc-gtk-adjustment)]
     (when (and (some? adjustment) (nil? adjustment-ptr))
-      (tapi/bad-argument! "gtk.spin-button/make" "adjustment" :type "GtkAdjustment" adjustment))
+      (tapi/bad-argument! "gtk.spin-button/new" "adjustment" :type "GtkAdjustment" adjustment))
     (when-not (number? climb-rate)
-      (tapi/bad-argument! "gtk.spin-button/make" "climb-rate" :number "gdouble" climb-rate))
+      (tapi/bad-argument! "gtk.spin-button/new" "climb-rate" :number "gdouble" climb-rate))
     (when-not (and (integer? digits) (<= 0 digits 4294967295))
-      (tapi/bad-argument! "gtk.spin-button/make" "digits" :integer "guint" digits 0 4294967295))
+      (tapi/bad-argument! "gtk.spin-button/new" "digits" :integer "guint" digits 0 4294967295))
     (own/acquire (obj/keep-alive (c-gtk-spin-button-new (tapi/->ptr adjustment-ptr) (double climb-rate) digits) adjustment))))
 
-(defn make-with-range
+(defn new-with-range
   "gtk_spin_button_new_with_range
 
   (min: gdouble, max: gdouble, step: gdouble) -> Widget"
   [min max step]
   (when-not (number? min)
-    (tapi/bad-argument! "gtk.spin-button/make-with-range" "min" :number "gdouble" min))
+    (tapi/bad-argument! "gtk.spin-button/new-with-range" "min" :number "gdouble" min))
   (when-not (number? max)
-    (tapi/bad-argument! "gtk.spin-button/make-with-range" "max" :number "gdouble" max))
+    (tapi/bad-argument! "gtk.spin-button/new-with-range" "max" :number "gdouble" max))
   (when-not (number? step)
-    (tapi/bad-argument! "gtk.spin-button/make-with-range" "step" :number "gdouble" step))
+    (tapi/bad-argument! "gtk.spin-button/new-with-range" "step" :number "gdouble" step))
   (own/acquire (c-gtk-spin-button-new-with-range (double min) (double max) (double step))))
 
 (defn configure!

@@ -40,7 +40,7 @@
 
 (obj/final-type! :GDBusServer)
 
-(defn make-sync
+(defn new-sync
   "g_dbus_server_new_sync
 
   (address: utf8, flags: DBusServerFlags, guid: utf8, observer: DBusAuthObserver, cancellable: Cancellable) -> DBusServer
@@ -48,21 +48,21 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([address flags guid observer]
-   (make-sync address flags guid observer nil))
+   (new-sync address flags guid observer nil))
   ([address flags guid observer opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.dbus-server/make-sync" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.dbus-server/new-sync" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [observer-ptr (obj/checked-ptr observer tc-g-dbus-auth-observer)
            cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when-not (string? address)
-         (tapi/bad-argument! "gio.dbus-server/make-sync" "address" :string "utf8" address))
+         (tapi/bad-argument! "gio.dbus-server/new-sync" "address" :string "utf8" address))
        (when-not (string? guid)
-         (tapi/bad-argument! "gio.dbus-server/make-sync" "guid" :string "utf8" guid))
+         (tapi/bad-argument! "gio.dbus-server/new-sync" "guid" :string "utf8" guid))
        (when (and (some? observer) (nil? observer-ptr))
-         (tapi/bad-argument! "gio.dbus-server/make-sync" "observer" :type "GDBusAuthObserver" observer))
+         (tapi/bad-argument! "gio.dbus-server/new-sync" "observer" :type "GDBusAuthObserver" observer))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.dbus-server/make-sync" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.dbus-server/new-sync" "cancellable" :type "GCancellable" cancellable))
        (let [err (ffi/alloc :pointer)]
          (try
            (let [ret (obj/keep-alive (c-g-dbus-server-new-sync address (tapi/->flags gio.enums/dbus-server-flags flags) guid (tapi/->ptr observer-ptr) (tapi/->ptr cancellable-ptr) err) observer cancellable)]

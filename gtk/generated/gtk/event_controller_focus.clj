@@ -28,7 +28,7 @@
   []
   (c-gtk-event-controller-focus-get-type))
 
-(defn make
+(defn new
   "gtk_event_controller_focus_new
 
   () -> EventController"

@@ -42,15 +42,15 @@
   []
   (c-gsk-color-node-get-type))
 
-(defn make
+(defn new
   "gsk_color_node_new
 
   (rgba: Gdk.RGBA, bounds: Graphene.Rect) -> ColorNode"
   [rgba bounds]
   (when (nil? rgba)
-    (tapi/bad-argument! "gsk.color-node/make" "rgba" :not-nil "Gdk.RGBA" rgba))
+    (tapi/bad-argument! "gsk.color-node/new" "rgba" :not-nil "Gdk.RGBA" rgba))
   (when (nil? bounds)
-    (tapi/bad-argument! "gsk.color-node/make" "bounds" :not-nil "Graphene.Rect" bounds))
+    (tapi/bad-argument! "gsk.color-node/new" "bounds" :not-nil "Graphene.Rect" bounds))
   (obj/keep-alive (boxed/call-with rec-gdk-rgba rgba (fn [rgba-p] (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (c-gsk-color-node-new rgba-p bounds-p))))) rgba bounds))
 
 (defn color

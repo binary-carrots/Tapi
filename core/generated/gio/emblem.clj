@@ -32,24 +32,24 @@
   []
   (c-g-emblem-get-type))
 
-(defn make
+(defn new
   "g_emblem_new
 
   (icon: Icon) -> Emblem"
   [icon]
   (let [icon-ptr (obj/checked-ptr icon tc-g-icon)]
     (when (nil? icon-ptr)
-      (tapi/bad-argument! "gio.emblem/make" "icon" :type "GIcon" icon))
+      (tapi/bad-argument! "gio.emblem/new" "icon" :type "GIcon" icon))
     (own/adopt (obj/keep-alive (c-g-emblem-new icon-ptr) icon))))
 
-(defn make-with-origin
+(defn new-with-origin
   "g_emblem_new_with_origin
 
   (icon: Icon, origin: EmblemOrigin) -> Emblem"
   [icon origin]
   (let [icon-ptr (obj/checked-ptr icon tc-g-icon)]
     (when (nil? icon-ptr)
-      (tapi/bad-argument! "gio.emblem/make-with-origin" "icon" :type "GIcon" icon))
+      (tapi/bad-argument! "gio.emblem/new-with-origin" "icon" :type "GIcon" icon))
     (own/adopt (obj/keep-alive (c-g-emblem-new-with-origin icon-ptr (tapi/->enum gio.enums/emblem-origin origin)) icon))))
 
 (defn icon

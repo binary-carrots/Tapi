@@ -21,7 +21,7 @@
   []
   (c-gtk-fixed-layout-get-type))
 
-(defn make
+(defn new
   "gtk_fixed_layout_new
 
   () -> LayoutManager"

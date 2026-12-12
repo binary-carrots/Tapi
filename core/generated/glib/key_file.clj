@@ -67,7 +67,7 @@
   []
   (c-g-key-file-get-type))
 
-(defn make
+(defn new
   "g_key_file_new
 
   () -> KeyFile"

@@ -47,22 +47,22 @@
 
 (obj/final-type! :GtkExpander)
 
-(defn make
+(defn new
   "gtk_expander_new
 
   (label: utf8) -> Widget"
   [label]
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gtk.expander/make" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gtk.expander/new" "label" :string-or-nil "utf8" label))
   (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-expander-new label-p)))))
 
-(defn make-with-mnemonic
+(defn new-with-mnemonic
   "gtk_expander_new_with_mnemonic
 
   (label: utf8) -> Widget"
   [label]
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gtk.expander/make-with-mnemonic" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gtk.expander/new-with-mnemonic" "label" :string-or-nil "utf8" label))
   (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-expander-new-with-mnemonic label-p)))))
 
 (defn child

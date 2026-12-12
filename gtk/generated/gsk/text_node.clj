@@ -53,20 +53,20 @@
   []
   (c-gsk-text-node-get-type))
 
-(defn make
+(defn new
   "gsk_text_node_new
 
   (font: Pango.Font, glyphs: Pango.GlyphString, color: Gdk.RGBA, offset: Graphene.Point) -> TextNode"
   [font glyphs color offset]
   (let [font-ptr (obj/checked-ptr font tc-pango-font)]
     (when (nil? font-ptr)
-      (tapi/bad-argument! "gsk.text-node/make" "font" :type "PangoFont" font))
+      (tapi/bad-argument! "gsk.text-node/new" "font" :type "PangoFont" font))
     (when (nil? glyphs)
-      (tapi/bad-argument! "gsk.text-node/make" "glyphs" :not-nil "Pango.GlyphString" glyphs))
+      (tapi/bad-argument! "gsk.text-node/new" "glyphs" :not-nil "Pango.GlyphString" glyphs))
     (when (nil? color)
-      (tapi/bad-argument! "gsk.text-node/make" "color" :not-nil "Gdk.RGBA" color))
+      (tapi/bad-argument! "gsk.text-node/new" "color" :not-nil "Gdk.RGBA" color))
     (when (nil? offset)
-      (tapi/bad-argument! "gsk.text-node/make" "offset" :not-nil "Graphene.Point" offset))
+      (tapi/bad-argument! "gsk.text-node/new" "offset" :not-nil "Graphene.Point" offset))
     (tapi/ptr->obj (obj/keep-alive (boxed/call-with rec-gdk-rgba color (fn [color-p] (boxed/call-with rec-graphene-point offset (fn [offset-p] (c-gsk-text-node-new font-ptr (boxed/ptr glyphs) color-p offset-p))))) font glyphs color offset))))
 
 (defn color

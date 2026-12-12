@@ -52,7 +52,7 @@
   []
   (c-gtk-grid-get-type))
 
-(defn make
+(defn new
   "gtk_grid_new
 
   () -> Widget"

@@ -27,7 +27,7 @@
 
 (obj/final-type! :AdwSpinner)
 
-(defn make
+(defn new
   "adw_spinner_new
 
   () -> Gtk.Widget"

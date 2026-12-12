@@ -76,7 +76,7 @@
 (own/claim-main-thread!)   ; gtk_init ran here, and no loop runs yet
 
 ;; --- Button ---------------------------------------------------------------
-(let [b (button/make-with-label "Hello")]
+(let [b (button/new-with-label "Hello")]
   (check "constructor returns a handle" (obj/object? b) b)
   (check "acquiring its pointer again answers the same handle"
          (identical? b (own/acquire (obj/ptr b))))
@@ -104,7 +104,7 @@
     (signal/disconnect! b id)))
 
 ;; --- Window ---------------------------------------------------------------
-(let [w (window/make)]
+(let [w (window/new)]
   (window/set-title! w "Jolt")
   (check "title round-trips" (= "Jolt" (window/title w)) (window/title w))
   (window/set-title! w nil)
@@ -114,7 +114,7 @@
          (window/get-default-size w))
   (window/set-decorated! w false)
   (check "decorated? false" (false? (window/decorated? w)))
-  (let [b (button/make-with-label "x")]
+  (let [b (button/new-with-label "x")]
     (window/set-child! w b)
     (check "window child is the button's own handle" (identical? b (window/child w)) (window/child w))
     (window/set-child! w nil)
@@ -127,7 +127,7 @@
     (check "close-request handler ran and returned false" (= w @seen) @seen)))
 
 ;; --- Inheritance: gtk.widget functions on Button and Window handles ---------
-(let [b (button/make-with-label "inherit")]
+(let [b (button/new-with-label "inherit")]
   (check "a widget command on a button returns the button's handle"
          (identical? b (widget/set-visible! b false)))
   (check "widget getter reads it back" (false? (widget/visible? b)))
@@ -144,7 +144,7 @@
     (widget/connect-show! b (fn [self] (reset! shown self)))
     (widget/set-visible! b true)
     (check "widget signal on a button gets the button's handle" (identical? b @shown) @shown))
-  (let [w (window/make)]
+  (let [w (window/new)]
     (window/set-child! w b)
     (check "parent of the child is the window's handle" (identical? w (widget/parent b)) (widget/parent b))
     (check "root (an interface return) is the window's handle" (identical? w (widget/root b)) (widget/root b))
@@ -153,8 +153,8 @@
     (window/destroy! w)))
 
 ;; --- Interfaces: their functions on Button and Window handles --------------
-(let [b (button/make-with-label "iface")
-      w (window/make)]
+(let [b (button/new-with-label "iface")
+      w (window/new)]
   (check "accessible role of a button is :button"
          (= :button (accessible/accessible-role b)) (accessible/accessible-role b))
   (check "accessible role of a window is :window"
@@ -174,7 +174,7 @@
          (false? (widget/is-sensitive? b)))
   (actionable/set-action-name! b nil)
   (check "nil clears the action name" (nil? (actionable/action-name b)) (actionable/action-name b))
-  (let [b (button/make-with-label "focus me")]   ; sensitive, unlike the one above
+  (let [b (button/new-with-label "focus me")]   ; sensitive, unlike the one above
     (window/set-child! w b)
     (check "an interface return used as an interface argument: widget/root then root/display"
            (identical? (root/display w) (root/display (widget/root b))))
@@ -192,7 +192,7 @@
   (window/destroy! w))
 
 ;; --- GObject.Object -------------------------------------------------------
-(let [w      (window/make)
+(let [w      (window/new)
       titles (atom [])
       any    (atom 0)]
   (gobject/connect-notify! w :title (fn [self _prop] (swap! titles conj (window/title self))))
@@ -213,8 +213,8 @@
   (check "a handle is not floating" (false? (gobject/is-floating? w)))
   (window/destroy! w))
 
-(let [b  (button/make-with-label "start")
-      w  (window/make)
+(let [b  (button/new-with-label "start")
+      w  (window/new)
       bd (gobject/bind-property b :label w :title #{:sync-create})]
   (check "bind-property answers a Binding handle" (obj/object? bd) bd)
   (check "sync-create copies the value at once" (= "start" (window/title w)) (window/title w))
@@ -231,7 +231,7 @@
   (window/destroy! w))
 
 ;; --- Enums and flags ------------------------------------------------------
-(let [b (button/make-with-label "align me")]
+(let [b (button/new-with-label "align me")]
   (check "an enum setter takes a keyword and chains" (identical? b (widget/set-halign! b :center)))
   (check "an enum getter answers a keyword" (= :center (widget/halign b)) (widget/halign b))
   (widget/set-halign! b 1)   ; GTK_ALIGN_START, as a raw integer
@@ -261,8 +261,8 @@
     (check "a signal's enum argument arrives as a keyword" (contains? #{:ltr :rtl :none} @seen) @seen)))
 
 ;; --- Properties -----------------------------------------------------------
-(let [b (button/make-with-label "Hi")
-      w (window/make)]
+(let [b (button/new-with-label "Hi")
+      w (window/new)]
   (check "string property" (= "Hi" (prop/get b :label)) (prop/get b :label))
   (prop/set! b :label "There")
   (check "string set through a property shows in the accessor" (= "There" (button/label b)))
@@ -364,7 +364,7 @@
 ;; --- Argument checks in generated functions ---------------------------------
 (defn- arg-error [f] (try (f) nil (catch Exception e e)))
 
-(let [b (button/make-with-label "Args")]
+(let [b (button/new-with-label "Args")]
   (let [e (arg-error #(widget/set-margin-top! b "10"))]
     (check "a string for a gint names the function, the parameter and what it got"
            (and (= {:type :tapi/bad-argument :function 'gtk.widget/set-margin-top! :param :margin
@@ -390,9 +390,9 @@
   (check "nullable arguments still take nil" (nil? (button/child (button/set-child! b nil)))))
 
 ;; --- Type checks in generated functions --------------------------------------
-(let [b  (button/make-with-label "Typed")
-      bx (box/make :vertical 0)
-      w  (window/make)
+(let [b  (button/new-with-label "Typed")
+      bx (box/new :vertical 0)
+      w  (window/new)
       msg #(ex-message (arg-error %))]
   (let [e (arg-error #(box/append! w b))]
     (check "a window where a box is expected names the type it got"
@@ -404,7 +404,7 @@
   (check "and nothing reached GTK" (nil? (widget/parent b)) (widget/parent b))
   (check "an object that is not a widget is refused as a child"
          (= "gtk.box/append!: child must be a GtkWidget, got a GSimpleAction handle"
-            (msg #(box/append! bx (gio.simple-action/make "x" nil)))))
+            (msg #(box/append! bx (gio.simple-action/new "x" nil)))))
   (check "a subclass passes: a button is a widget"
          (identical? bx (widget/parent (do (box/append! bx b) b))))
   (check "an interface: a button is actionable, a box is not"
@@ -423,7 +423,7 @@
   (check "a nullable object takes nil, and still checks anything else"
          (and (nil? (window/child (window/set-child! w nil)))
               (= "gtk.window/set-child!: child must be a GtkWidget, got a GSimpleAction handle"
-                 (msg #(window/set-child! w (gio.simple-action/make "y" nil))))))
+                 (msg #(window/set-child! w (gio.simple-action/new "y" nil))))))
   (check "one function on alternating types keeps answering correctly"
          (every? true? (for [i (range 20)]
                          (let [x (if (even? i) b bx)]
@@ -443,7 +443,7 @@
   (ffi/free slot))
 
 ;; --- String arrays ----------------------------------------------------------
-(let [b (button/make-with-label "x")]
+(let [b (button/new-with-label "x")]
   (check "set-css-classes! takes a vector and chains" (identical? b (widget/set-css-classes! b ["flat" "pill"])))
   (check "css-classes reads them back as a vector (transfer=full, freed)"
          (= ["flat" "pill"] (widget/css-classes b)) (widget/css-classes b))
@@ -453,7 +453,7 @@
             (:type (ex-data (try (widget/set-css-classes! b "flat") nil (catch Exception e e)))))))
 
 ;; --- Gtk.Application ----------------------------------------------------------
-(let [app       (gtk-app/make "org.cljgi.Smoke" #{:non-unique})
+(let [app       (gtk-app/new "org.cljgi.Smoke" #{:non-unique})
       started   (atom 0)
       activated (atom [])
       shut-down (atom 0)]
@@ -470,7 +470,7 @@
   (gio-app/connect-activate!
    app
    (fn [a]
-     (let [w (window/make)]
+     (let [w (window/new)]
        (gtk-app/add-window! a w)
        (swap! activated conj {:same-app? (identical? app a)
                               :window-app? (identical? app (window/application w))})
@@ -486,7 +486,7 @@
             (:type (ex-data (try (gio-app/run app ["smoke" :x]) nil (catch Exception e e)))))))
 
 (let [run-cl (fn [id f]
-               (let [app (doto (gtk-app/make id #{:non-unique :handles-command-line})
+               (let [app (doto (gtk-app/new id #{:non-unique :handles-command-line})
                            (gio-app/connect-command-line! f))]
                  (gio-app/run app ["smoke" "a" "b"])))
       seen   (atom nil)]
@@ -502,20 +502,20 @@
              [status @errors]))))
 
 ;; --- Adw ----------------------------------------------------------------------
-(let [app  (adw-app/make "org.cljgi.SmokeAdw" #{:non-unique})
+(let [app  (adw-app/new "org.cljgi.SmokeAdw" #{:non-unique})
       seen (atom {})]
   (gio-app/connect-activate!
    app
    (fn [a]
-     (let [page    (doto (status-page/make)
+     (let [page    (doto (status-page/new)
                      (status-page/set-title! "Title")
                      (status-page/set-description! "Description"))
-           overlay (doto (toast-overlay/make) (toast-overlay/set-child! page))
-           tv      (doto (toolbar-view/make)
-                     (toolbar-view/add-top-bar! (header-bar/make))
+           overlay (doto (toast-overlay/new) (toast-overlay/set-child! page))
+           tv      (doto (toolbar-view/new)
+                     (toolbar-view/add-top-bar! (header-bar/new))
                      (toolbar-view/set-content! overlay))
-           w       (doto (adw-app-window/make a) (adw-app-window/set-content! tv))
-           t       (doto (toast/make "Message sent")
+           w       (doto (adw-app-window/new a) (adw-app-window/set-content! tv))
+           t       (doto (toast/new "Message sent")
                      (toast/set-button-label! "Undo")
                      (toast/set-timeout! 0)
                      (toast/connect-button-clicked! (fn [self] (swap! seen assoc :clicked (toast/title self))))
@@ -536,7 +536,7 @@
          (and (:content @seen) (:overlay @seen)) @seen)
   (check "StatusPage reads back its title and description"
          (= ["Title" "Description"] (:page @seen)) (:page @seen))
-  (check "adw-app-window/make attaches the window to the application" (:window-app @seen) @seen)
+  (check "adw-app-window/new attaches the window to the application" (:window-app @seen) @seen)
   (check "a toast's button label reads back" (= "Undo" (:button @seen)) @seen)
   (check "a toast's button-clicked reaches its handler with the toast's handle"
          (= "Message sent" (:clicked @seen)) @seen)
@@ -553,7 +553,7 @@
     (finally (.delete (java.io.File. path)))))
 ;; Optional arguments by name: a cancelled Cancellable given in the options
 ;; map reaches C, which answers G_IO_ERROR_CANCELLED
-(let [c (doto (cancellable/make) (cancellable/cancel!))
+(let [c (doto (cancellable/new) (cancellable/cancel!))
       e (try (file/query-info (file/new-for-path "/") "standard::name" #{} {:cancellable c}) nil
              (catch Exception e e))
       plain (file/query-info (file/new-for-path "/") "standard::name" #{})]
@@ -571,31 +571,31 @@
   (check "a GError still throws when there are string outs" (some? e) e))
 
 ;; --- GVariant: action state and parameters, targets, properties ------------
-(let [a    (gio.simple-action/make-stateful "count" nil (variant/make "i" 1))
+(let [a    (gio.simple-action/new-stateful "count" nil (variant/new "i" 1))
       seen (atom [])]
   (check "a stateful action's state reads back as a handle of its type"
          (and (= "i" (variant/type-string (action/state a))) (= 1 @(action/state a)))
          (action/state a))
   (gio.simple-action/connect-change-state!
    a (fn [self v] (swap! seen conj v) (gio.simple-action/set-state! self v)))
-  (action/change-state! a (variant/make "i" 5))
+  (action/change-state! a (variant/new "i" 5))
   (check "change-state's handler gets the requested value as a handle"
-         (= [(variant/make "i" 5)] @seen) @seen)
+         (= [(variant/new "i" 5)] @seen) @seen)
   (check "and set-state! takes it" (= 5 @(action/state a)) (action/state a))
-  (gio.simple-action/set-state! a (variant/make "i" 7))
+  (gio.simple-action/set-state! a (variant/new "i" 7))
   (check "set-state! takes a typed handle" (= 7 @(action/state a)) (action/state a)))
-(let [a   (gio.simple-action/make "say" nil)
+(let [a   (gio.simple-action/new "say" nil)
       got (atom :none)]
   (gio.simple-action/connect-activate! a (fn [_ param] (reset! got param)))
   (action/activate! a nil)
   (check "activate with no parameter: the handler gets nil" (nil? @got) @got))
-(let [a   (gio.simple-action/make "pick" (boxed/adopt (variant-type-gtype) (variant-type-new "s")))
+(let [a   (gio.simple-action/new "pick" (boxed/adopt (variant-type-gtype) (variant-type-new "s")))
       got (atom nil)]
   (gio.simple-action/connect-activate! a (fn [_ param] (reset! got @param)))
   (action/activate! a "blue")
   (check "a Clojure string is a parameter of type s, and reaches the handler"
          (= "blue" @got) @got))
-(let [b (button/make)]
+(let [b (button/new)]
   (actionable/set-action-target-value! b {"id" 3})
   (check "an action target set from a map reads back (a{sv})"
          (and (= "a{sv}" (variant/type-string (actionable/action-target-value b)))
@@ -603,21 +603,21 @@
          (actionable/action-target-value b))
   (check "and is the action-target property's value"
          (= (actionable/action-target-value b) (prop/get b :action-target)))
-  (prop/set! b :action-target (variant/make "u" 9))
+  (prop/set! b :action-target (variant/new "u" 9))
   (check "a typed handle set through the property reads back through the function"
-         (= (variant/make "u" 9) (actionable/action-target-value b)))
+         (= (variant/new "u" 9) (actionable/action-target-value b)))
   (actionable/set-action-target-value! b nil)
   (check "nil clears the target" (nil? (actionable/action-target-value b))))
 (let [[ok? nm target] (action/parse-detailed-name "app.zoom(150)")]
   (check "parse-detailed-name's target comes out as a handle (transfer=full out)"
-         (and ok? (= "app.zoom" nm) (= (variant/make "i" 150) target)) [ok? nm target]))
+         (and ok? (= "app.zoom" nm) (= (variant/new "i" 150) target)) [ok? nm target]))
 (check "print-detailed-name takes a Clojure value (a string target is written ::x)"
        (= "app.go::x" (action/print-detailed-name "app.go" "x"))
        (action/print-detailed-name "app.go" "x"))
 (check "and a typed handle"
-       (= "app.zoom(150)" (action/print-detailed-name "app.zoom" (variant/make "i" 150)))
-       (action/print-detailed-name "app.zoom" (variant/make "i" 150)))
-(let [e (try (action/change-state! (gio.simple-action/make "x" nil) nil) nil
+       (= "app.zoom(150)" (action/print-detailed-name "app.zoom" (variant/new "i" 150)))
+       (action/print-detailed-name "app.zoom" (variant/new "i" 150)))
+(let [e (try (action/change-state! (gio.simple-action/new "x" nil) nil) nil
              (catch Exception e (ex-data e)))]
   (check "a non-nullable GVariant argument refuses nil" (= :tapi/bad-argument (:type e)) e))
 

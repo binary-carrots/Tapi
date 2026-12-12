@@ -34,7 +34,7 @@
   []
   (c-gtk-password-entry-get-type))
 
-(defn make
+(defn new
   "gtk_password_entry_new
 
   () -> Widget"

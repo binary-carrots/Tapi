@@ -292,7 +292,7 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
 ### Foundations
 
 - GIR parsing (`tapi.xml`, `tapi.gir`), verified on 18 system GIR files.
-- Naming rules (`tapi.names`): `x?`, `x`, `verb!`, `make`, kebab-case.
+- Naming rules (`tapi.names`): `x?`, `x`, `verb!`, `new`, kebab-case.
 - Type descriptors and FFI signatures (`tapi.types`).
 - The generator (`tapi.gen`), one type per namespace, committed under
   each package's `generated/`, with a skip list at the end of each file.

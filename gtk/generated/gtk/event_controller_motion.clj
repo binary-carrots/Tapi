@@ -28,7 +28,7 @@
   []
   (c-gtk-event-controller-motion-get-type))
 
-(defn make
+(defn new
   "gtk_event_controller_motion_new
 
   () -> EventController"

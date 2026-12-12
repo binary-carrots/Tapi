@@ -34,13 +34,13 @@
   []
   (c-gtk-string-list-get-type))
 
-(defn make
+(defn new
   "gtk_string_list_new
 
   (strings: utf8[]) -> StringList"
   [strings]
   (when-not (or (nil? strings) (tapi/strings? strings))
-    (tapi/bad-argument! "gtk.string-list/make" "strings" :strings-or-nil "utf8[]" strings))
+    (tapi/bad-argument! "gtk.string-list/new" "strings" :strings-or-nil "utf8[]" strings))
   (own/adopt (tapi/call-with-strv strings (fn [strings-p] (c-gtk-string-list-new strings-p)))))
 
 (defn append!

@@ -33,7 +33,7 @@
 
 (obj/final-type! :AdwShortcutsDialog)
 
-(defn make
+(defn new
   "adw_shortcuts_dialog_new
 
   () -> Dialog"

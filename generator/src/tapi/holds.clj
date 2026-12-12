@@ -7,7 +7,7 @@
   for this; it is why
 
       (widget/add-controller! row
-        (doto (gesture-click/make)
+        (doto (gesture-click/new)
           (gesture-click/connect-pressed! (fn [& _] (select! row)))))
 
   frees `row` once it leaves its parent, as a plain button inside it

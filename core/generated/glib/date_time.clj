@@ -68,131 +68,131 @@
   []
   (c-g-date-time-get-type))
 
-(defn make
+(defn new
   "g_date_time_new
 
   (tz: TimeZone, year: gint, month: gint, day: gint, hour: gint, minute: gint, seconds: gdouble) -> DateTime"
   [tz year month day hour minute seconds]
   (when (nil? tz)
-    (tapi/bad-argument! "glib.date-time/make" "tz" :not-nil "GLib.TimeZone" tz))
+    (tapi/bad-argument! "glib.date-time/new" "tz" :not-nil "GLib.TimeZone" tz))
   (when-not (and (integer? year) (<= -2147483648 year 2147483647))
-    (tapi/bad-argument! "glib.date-time/make" "year" :integer "gint" year -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new" "year" :integer "gint" year -2147483648 2147483647))
   (when-not (and (integer? month) (<= -2147483648 month 2147483647))
-    (tapi/bad-argument! "glib.date-time/make" "month" :integer "gint" month -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new" "month" :integer "gint" month -2147483648 2147483647))
   (when-not (and (integer? day) (<= -2147483648 day 2147483647))
-    (tapi/bad-argument! "glib.date-time/make" "day" :integer "gint" day -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new" "day" :integer "gint" day -2147483648 2147483647))
   (when-not (and (integer? hour) (<= -2147483648 hour 2147483647))
-    (tapi/bad-argument! "glib.date-time/make" "hour" :integer "gint" hour -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new" "hour" :integer "gint" hour -2147483648 2147483647))
   (when-not (and (integer? minute) (<= -2147483648 minute 2147483647))
-    (tapi/bad-argument! "glib.date-time/make" "minute" :integer "gint" minute -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new" "minute" :integer "gint" minute -2147483648 2147483647))
   (when-not (number? seconds)
-    (tapi/bad-argument! "glib.date-time/make" "seconds" :number "gdouble" seconds))
+    (tapi/bad-argument! "glib.date-time/new" "seconds" :number "gdouble" seconds))
   (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (c-g-date-time-new (boxed/ptr tz) year month day hour minute (double seconds)) tz)))
 
-(defn make-from-iso8601
+(defn new-from-iso8601
   "g_date_time_new_from_iso8601
 
   (text: utf8, default_tz: TimeZone) -> DateTime"
   [text default-tz]
   (when-not (string? text)
-    (tapi/bad-argument! "glib.date-time/make-from-iso8601" "text" :string "utf8" text))
+    (tapi/bad-argument! "glib.date-time/new-from-iso8601" "text" :string "utf8" text))
   (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (c-g-date-time-new-from-iso8601 text (tapi/->ptr (boxed/ptr default-tz))) default-tz)))
 
-(defn make-from-unix-local
+(defn new-from-unix-local
   "g_date_time_new_from_unix_local
 
   (t: gint64) -> DateTime"
   [t]
   (when-not (and (integer? t) (<= -9223372036854775808 t 9223372036854775807))
-    (tapi/bad-argument! "glib.date-time/make-from-unix-local" "t" :integer "gint64" t -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "glib.date-time/new-from-unix-local" "t" :integer "gint64" t -9223372036854775808 9223372036854775807))
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-from-unix-local t)))
 
-(defn make-from-unix-local-usec
+(defn new-from-unix-local-usec
   "g_date_time_new_from_unix_local_usec
 
   (usecs: gint64) -> DateTime"
   [usecs]
   (when-not (and (integer? usecs) (<= -9223372036854775808 usecs 9223372036854775807))
-    (tapi/bad-argument! "glib.date-time/make-from-unix-local-usec" "usecs" :integer "gint64" usecs -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "glib.date-time/new-from-unix-local-usec" "usecs" :integer "gint64" usecs -9223372036854775808 9223372036854775807))
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-from-unix-local-usec usecs)))
 
-(defn make-from-unix-utc
+(defn new-from-unix-utc
   "g_date_time_new_from_unix_utc
 
   (t: gint64) -> DateTime"
   [t]
   (when-not (and (integer? t) (<= -9223372036854775808 t 9223372036854775807))
-    (tapi/bad-argument! "glib.date-time/make-from-unix-utc" "t" :integer "gint64" t -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "glib.date-time/new-from-unix-utc" "t" :integer "gint64" t -9223372036854775808 9223372036854775807))
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-from-unix-utc t)))
 
-(defn make-from-unix-utc-usec
+(defn new-from-unix-utc-usec
   "g_date_time_new_from_unix_utc_usec
 
   (usecs: gint64) -> DateTime"
   [usecs]
   (when-not (and (integer? usecs) (<= -9223372036854775808 usecs 9223372036854775807))
-    (tapi/bad-argument! "glib.date-time/make-from-unix-utc-usec" "usecs" :integer "gint64" usecs -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "glib.date-time/new-from-unix-utc-usec" "usecs" :integer "gint64" usecs -9223372036854775808 9223372036854775807))
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-from-unix-utc-usec usecs)))
 
-(defn make-local
+(defn new-local
   "g_date_time_new_local
 
   (year: gint, month: gint, day: gint, hour: gint, minute: gint, seconds: gdouble) -> DateTime"
   [year month day hour minute seconds]
   (when-not (and (integer? year) (<= -2147483648 year 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-local" "year" :integer "gint" year -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-local" "year" :integer "gint" year -2147483648 2147483647))
   (when-not (and (integer? month) (<= -2147483648 month 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-local" "month" :integer "gint" month -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-local" "month" :integer "gint" month -2147483648 2147483647))
   (when-not (and (integer? day) (<= -2147483648 day 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-local" "day" :integer "gint" day -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-local" "day" :integer "gint" day -2147483648 2147483647))
   (when-not (and (integer? hour) (<= -2147483648 hour 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-local" "hour" :integer "gint" hour -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-local" "hour" :integer "gint" hour -2147483648 2147483647))
   (when-not (and (integer? minute) (<= -2147483648 minute 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-local" "minute" :integer "gint" minute -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-local" "minute" :integer "gint" minute -2147483648 2147483647))
   (when-not (number? seconds)
-    (tapi/bad-argument! "glib.date-time/make-local" "seconds" :number "gdouble" seconds))
+    (tapi/bad-argument! "glib.date-time/new-local" "seconds" :number "gdouble" seconds))
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-local year month day hour minute (double seconds))))
 
-(defn make-now
+(defn new-now
   "g_date_time_new_now
 
   (tz: TimeZone) -> DateTime"
   [tz]
   (when (nil? tz)
-    (tapi/bad-argument! "glib.date-time/make-now" "tz" :not-nil "GLib.TimeZone" tz))
+    (tapi/bad-argument! "glib.date-time/new-now" "tz" :not-nil "GLib.TimeZone" tz))
   (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (c-g-date-time-new-now (boxed/ptr tz)) tz)))
 
-(defn make-now-local
+(defn new-now-local
   "g_date_time_new_now_local
 
   () -> DateTime"
   []
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-now-local)))
 
-(defn make-now-utc
+(defn new-now-utc
   "g_date_time_new_now_utc
 
   () -> DateTime"
   []
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-now-utc)))
 
-(defn make-utc
+(defn new-utc
   "g_date_time_new_utc
 
   (year: gint, month: gint, day: gint, hour: gint, minute: gint, seconds: gdouble) -> DateTime"
   [year month day hour minute seconds]
   (when-not (and (integer? year) (<= -2147483648 year 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-utc" "year" :integer "gint" year -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-utc" "year" :integer "gint" year -2147483648 2147483647))
   (when-not (and (integer? month) (<= -2147483648 month 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-utc" "month" :integer "gint" month -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-utc" "month" :integer "gint" month -2147483648 2147483647))
   (when-not (and (integer? day) (<= -2147483648 day 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-utc" "day" :integer "gint" day -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-utc" "day" :integer "gint" day -2147483648 2147483647))
   (when-not (and (integer? hour) (<= -2147483648 hour 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-utc" "hour" :integer "gint" hour -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-utc" "hour" :integer "gint" hour -2147483648 2147483647))
   (when-not (and (integer? minute) (<= -2147483648 minute 2147483647))
-    (tapi/bad-argument! "glib.date-time/make-utc" "minute" :integer "gint" minute -2147483648 2147483647))
+    (tapi/bad-argument! "glib.date-time/new-utc" "minute" :integer "gint" minute -2147483648 2147483647))
   (when-not (number? seconds)
-    (tapi/bad-argument! "glib.date-time/make-utc" "seconds" :number "gdouble" seconds))
+    (tapi/bad-argument! "glib.date-time/new-utc" "seconds" :number "gdouble" seconds))
   (boxed/adopt (c-g-date-time-get-type) (c-g-date-time-new-utc year month day hour minute (double seconds))))
 
 (defn add

@@ -70,15 +70,15 @@
   []
   (c-g-source-get-type))
 
-(defn make
+(defn new
   "g_source_new
 
   (source_funcs: SourceFuncs, struct_size: guint) -> Source"
   [source-funcs struct-size]
   (when (nil? source-funcs)
-    (tapi/bad-argument! "glib.source/make" "source-funcs" :not-nil "GLib.SourceFuncs" source-funcs))
+    (tapi/bad-argument! "glib.source/new" "source-funcs" :not-nil "GLib.SourceFuncs" source-funcs))
   (when-not (and (integer? struct-size) (<= 0 struct-size 4294967295))
-    (tapi/bad-argument! "glib.source/make" "struct-size" :integer "guint" struct-size 0 4294967295))
+    (tapi/bad-argument! "glib.source/new" "struct-size" :integer "guint" struct-size 0 4294967295))
   (boxed/adopt (c-g-source-get-type) (obj/keep-alive (c-g-source-new (boxed/ptr source-funcs) struct-size) source-funcs)))
 
 (defn add-child-source!

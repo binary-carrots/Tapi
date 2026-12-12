@@ -34,13 +34,13 @@
 
 (obj/final-type! :AdwShortcutLabel)
 
-(defn make
+(defn new
   "adw_shortcut_label_new
 
   (accelerator: utf8) -> Gtk.Widget"
   [accelerator]
   (when-not (string? accelerator)
-    (tapi/bad-argument! "adw.shortcut-label/make" "accelerator" :string "utf8" accelerator))
+    (tapi/bad-argument! "adw.shortcut-label/new" "accelerator" :string "utf8" accelerator))
   (own/acquire (c-adw-shortcut-label-new accelerator)))
 
 (defn accelerator

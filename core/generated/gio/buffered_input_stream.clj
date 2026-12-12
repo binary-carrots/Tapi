@@ -48,26 +48,26 @@
   []
   (c-g-buffered-input-stream-get-type))
 
-(defn make
+(defn new
   "g_buffered_input_stream_new
 
   (base_stream: InputStream) -> InputStream"
   [base-stream]
   (let [base-stream-ptr (obj/checked-ptr base-stream tc-g-input-stream)]
     (when (nil? base-stream-ptr)
-      (tapi/bad-argument! "gio.buffered-input-stream/make" "base-stream" :type "GInputStream" base-stream))
+      (tapi/bad-argument! "gio.buffered-input-stream/new" "base-stream" :type "GInputStream" base-stream))
     (own/adopt (obj/keep-alive (c-g-buffered-input-stream-new base-stream-ptr) base-stream))))
 
-(defn make-sized
+(defn new-sized
   "g_buffered_input_stream_new_sized
 
   (base_stream: InputStream, size: gsize) -> InputStream"
   [base-stream size]
   (let [base-stream-ptr (obj/checked-ptr base-stream tc-g-input-stream)]
     (when (nil? base-stream-ptr)
-      (tapi/bad-argument! "gio.buffered-input-stream/make-sized" "base-stream" :type "GInputStream" base-stream))
+      (tapi/bad-argument! "gio.buffered-input-stream/new-sized" "base-stream" :type "GInputStream" base-stream))
     (when-not (and (integer? size) (<= 0 size 18446744073709551615))
-      (tapi/bad-argument! "gio.buffered-input-stream/make-sized" "size" :integer "gsize" size 0 18446744073709551615))
+      (tapi/bad-argument! "gio.buffered-input-stream/new-sized" "size" :integer "gsize" size 0 18446744073709551615))
     (own/adopt (obj/keep-alive (c-g-buffered-input-stream-new-sized base-stream-ptr size) base-stream))))
 
 (defn fill

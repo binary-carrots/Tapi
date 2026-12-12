@@ -39,7 +39,7 @@
   []
   (c-adw-window-get-type))
 
-(defn make
+(defn new
   "adw_window_new
 
   () -> Gtk.Widget"

@@ -45,22 +45,22 @@
   []
   (c-gdk-content-formats-get-type))
 
-(defn make
+(defn new
   "gdk_content_formats_new
 
   (mime_types: utf8[], n_mime_types: guint) -> ContentFormats"
   [mime-types]
   (when-not (or (nil? mime-types) (tapi/strings? mime-types))
-    (tapi/bad-argument! "gdk.content-formats/make" "mime-types" :strings-or-nil "utf8[]" mime-types))
+    (tapi/bad-argument! "gdk.content-formats/new" "mime-types" :strings-or-nil "utf8[]" mime-types))
   (boxed/adopt (c-gdk-content-formats-get-type) (tapi/call-with-strv mime-types (fn [mime-types-p] (c-gdk-content-formats-new mime-types-p (count mime-types))))))
 
-(defn make-for-gtype
+(defn new-for-gtype
   "gdk_content_formats_new_for_gtype
 
   (type: GType) -> ContentFormats"
   [type]
   (when-not (and (integer? type) (<= 0 type 18446744073709551615))
-    (tapi/bad-argument! "gdk.content-formats/make-for-gtype" "type" :integer "GType" type 0 18446744073709551615))
+    (tapi/bad-argument! "gdk.content-formats/new-for-gtype" "type" :integer "GType" type 0 18446744073709551615))
   (boxed/adopt (c-gdk-content-formats-get-type) (c-gdk-content-formats-new-for-gtype type)))
 
 (defn contain-gtype

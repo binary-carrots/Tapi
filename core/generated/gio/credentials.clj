@@ -32,7 +32,7 @@
   []
   (c-g-credentials-get-type))
 
-(defn make
+(defn new
   "g_credentials_new
 
   () -> Credentials"

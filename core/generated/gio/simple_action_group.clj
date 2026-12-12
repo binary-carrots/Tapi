@@ -23,7 +23,7 @@
   []
   (c-g-simple-action-group-get-type))
 
-(defn make
+(defn new
   "g_simple_action_group_new
 
   () -> SimpleActionGroup"

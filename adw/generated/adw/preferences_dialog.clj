@@ -43,7 +43,7 @@
   []
   (c-adw-preferences-dialog-get-type))
 
-(defn make
+(defn new
   "adw_preferences_dialog_new
 
   () -> Dialog"

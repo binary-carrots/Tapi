@@ -44,19 +44,19 @@
   []
   (c-gtk-scale-button-get-type))
 
-(defn make
+(defn new
   "gtk_scale_button_new
 
   (min: gdouble, max: gdouble, step: gdouble, icons: utf8[]) -> Widget"
   [min max step icons]
   (when-not (number? min)
-    (tapi/bad-argument! "gtk.scale-button/make" "min" :number "gdouble" min))
+    (tapi/bad-argument! "gtk.scale-button/new" "min" :number "gdouble" min))
   (when-not (number? max)
-    (tapi/bad-argument! "gtk.scale-button/make" "max" :number "gdouble" max))
+    (tapi/bad-argument! "gtk.scale-button/new" "max" :number "gdouble" max))
   (when-not (number? step)
-    (tapi/bad-argument! "gtk.scale-button/make" "step" :number "gdouble" step))
+    (tapi/bad-argument! "gtk.scale-button/new" "step" :number "gdouble" step))
   (when-not (or (nil? icons) (tapi/strings? icons))
-    (tapi/bad-argument! "gtk.scale-button/make" "icons" :strings-or-nil "utf8[]" icons))
+    (tapi/bad-argument! "gtk.scale-button/new" "icons" :strings-or-nil "utf8[]" icons))
   (own/acquire (tapi/call-with-strv icons (fn [icons-p] (c-gtk-scale-button-new (double min) (double max) (double step) icons-p)))))
 
 (defn active?

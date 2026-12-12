@@ -30,7 +30,7 @@
   []
   (c-g-filename-completer-get-type))
 
-(defn make
+(defn new
   "g_filename_completer_new
 
   () -> FilenameCompleter"

@@ -30,18 +30,18 @@
   []
   (c-gtk-icon-paintable-get-type))
 
-(defn make-for-file
+(defn new-for-file
   "gtk_icon_paintable_new_for_file
 
   (file: Gio.File, size: gint, scale: gint) -> IconPaintable"
   [file size scale]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (nil? file-ptr)
-      (tapi/bad-argument! "gtk.icon-paintable/make-for-file" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.icon-paintable/new-for-file" "file" :type "GFile" file))
     (when-not (and (integer? size) (<= -2147483648 size 2147483647))
-      (tapi/bad-argument! "gtk.icon-paintable/make-for-file" "size" :integer "gint" size -2147483648 2147483647))
+      (tapi/bad-argument! "gtk.icon-paintable/new-for-file" "size" :integer "gint" size -2147483648 2147483647))
     (when-not (and (integer? scale) (<= -2147483648 scale 2147483647))
-      (tapi/bad-argument! "gtk.icon-paintable/make-for-file" "scale" :integer "gint" scale -2147483648 2147483647))
+      (tapi/bad-argument! "gtk.icon-paintable/new-for-file" "scale" :integer "gint" scale -2147483648 2147483647))
     (own/adopt (obj/keep-alive (c-gtk-icon-paintable-new-for-file file-ptr size scale) file))))
 
 (defn file

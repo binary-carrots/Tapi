@@ -29,7 +29,7 @@
   []
   (c-gtk-window-group-get-type))
 
-(defn make
+(defn new
   "gtk_window_group_new
 
   () -> WindowGroup"

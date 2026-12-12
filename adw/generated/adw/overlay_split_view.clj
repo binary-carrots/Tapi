@@ -57,7 +57,7 @@
 
 (obj/final-type! :AdwOverlaySplitView)
 
-(defn make
+(defn new
   "adw_overlay_split_view_new
 
   () -> Gtk.Widget"

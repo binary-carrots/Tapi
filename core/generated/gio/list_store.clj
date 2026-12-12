@@ -51,13 +51,13 @@
   []
   (c-g-list-store-get-type))
 
-(defn make
+(defn new
   "g_list_store_new
 
   (item_type: GType) -> ListStore"
   [item-type]
   (when-not (and (integer? item-type) (<= 0 item-type 18446744073709551615))
-    (tapi/bad-argument! "gio.list-store/make" "item-type" :integer "GType" item-type 0 18446744073709551615))
+    (tapi/bad-argument! "gio.list-store/new" "item-type" :integer "GType" item-type 0 18446744073709551615))
   (own/adopt (c-g-list-store-new item-type)))
 
 (defn append!

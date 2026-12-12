@@ -47,7 +47,7 @@
 
 (obj/final-type! :AdwViewSwitcherSidebar)
 
-(defn make
+(defn new
   "adw_view_switcher_sidebar_new
 
   () -> Gtk.Widget"

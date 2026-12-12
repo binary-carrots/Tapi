@@ -43,7 +43,7 @@
 
 (obj/final-type! :GtkPopoverBin)
 
-(defn make
+(defn new
   "gtk_popover_bin_new
 
   () -> Widget"

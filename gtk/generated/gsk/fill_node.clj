@@ -29,15 +29,15 @@
   []
   (c-gsk-fill-node-get-type))
 
-(defn make
+(defn new
   "gsk_fill_node_new
 
   (child: RenderNode, path: Path, fill_rule: FillRule) -> FillNode"
   [child path fill-rule]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.fill-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.fill-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? path)
-    (tapi/bad-argument! "gsk.fill-node/make" "path" :not-nil "Gsk.Path" path))
+    (tapi/bad-argument! "gsk.fill-node/new" "path" :not-nil "Gsk.Path" path))
   (obj/keep-alive (c-gsk-fill-node-new child (boxed/ptr path) (tapi/->enum gsk.enums/fill-rule fill-rule)) path))
 
 (defn child

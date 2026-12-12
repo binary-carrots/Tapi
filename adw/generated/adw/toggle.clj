@@ -45,7 +45,7 @@
 
 (obj/final-type! :AdwToggle)
 
-(defn make
+(defn new
   "adw_toggle_new
 
   () -> Toggle"

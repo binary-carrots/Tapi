@@ -41,7 +41,7 @@
 
 (obj/final-type! :GtkRevealer)
 
-(defn make
+(defn new
   "gtk_revealer_new
 
   () -> Widget"

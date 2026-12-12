@@ -53,24 +53,24 @@
   []
   (c-gdk-surface-get-type))
 
-(defn make-popup
+(defn new-popup
   "gdk_surface_new_popup
 
   (parent: Surface, autohide: gboolean) -> Surface"
   [parent autohide]
   (let [parent-ptr (obj/checked-ptr parent tc-gdk-surface)]
     (when (nil? parent-ptr)
-      (tapi/bad-argument! "gdk.surface/make-popup" "parent" :type "GdkSurface" parent))
+      (tapi/bad-argument! "gdk.surface/new-popup" "parent" :type "GdkSurface" parent))
     (own/adopt (obj/keep-alive (c-gdk-surface-new-popup parent-ptr (tapi/->gboolean autohide)) parent))))
 
-(defn make-toplevel
+(defn new-toplevel
   "gdk_surface_new_toplevel
 
   (display: Display) -> Surface"
   [display]
   (let [display-ptr (obj/checked-ptr display tc-gdk-display)]
     (when (nil? display-ptr)
-      (tapi/bad-argument! "gdk.surface/make-toplevel" "display" :type "GdkDisplay" display))
+      (tapi/bad-argument! "gdk.surface/new-toplevel" "display" :type "GdkDisplay" display))
     (own/adopt (obj/keep-alive (c-gdk-surface-new-toplevel display-ptr) display))))
 
 (defn beep!

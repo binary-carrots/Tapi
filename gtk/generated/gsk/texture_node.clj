@@ -35,16 +35,16 @@
   []
   (c-gsk-texture-node-get-type))
 
-(defn make
+(defn new
   "gsk_texture_node_new
 
   (texture: Gdk.Texture, bounds: Graphene.Rect) -> TextureNode"
   [texture bounds]
   (let [texture-ptr (obj/checked-ptr texture tc-gdk-texture)]
     (when (nil? texture-ptr)
-      (tapi/bad-argument! "gsk.texture-node/make" "texture" :type "GdkTexture" texture))
+      (tapi/bad-argument! "gsk.texture-node/new" "texture" :type "GdkTexture" texture))
     (when (nil? bounds)
-      (tapi/bad-argument! "gsk.texture-node/make" "bounds" :not-nil "Graphene.Rect" bounds))
+      (tapi/bad-argument! "gsk.texture-node/new" "bounds" :not-nil "Graphene.Rect" bounds))
     (obj/keep-alive (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (c-gsk-texture-node-new texture-ptr bounds-p))) texture bounds)))
 
 (defn snap

@@ -38,7 +38,7 @@
 
 (obj/final-type! :AdwButtonContent)
 
-(defn make
+(defn new
   "adw_button_content_new
 
   () -> Gtk.Widget"

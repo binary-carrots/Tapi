@@ -58,7 +58,7 @@
 
 (obj/final-type! :AdwCarousel)
 
-(defn make
+(defn new
   "adw_carousel_new
 
   () -> Gtk.Widget"

@@ -41,7 +41,7 @@
 
 (obj/final-type! :GtkSearchBar)
 
-(defn make
+(defn new
   "gtk_search_bar_new
 
   () -> Widget"

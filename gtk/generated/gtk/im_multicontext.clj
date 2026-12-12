@@ -27,7 +27,7 @@
   []
   (c-gtk-im-multicontext-get-type))
 
-(defn make
+(defn new
   "gtk_im_multicontext_new
 
   () -> IMContext"

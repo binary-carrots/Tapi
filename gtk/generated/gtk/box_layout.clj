@@ -37,7 +37,7 @@
   []
   (c-gtk-box-layout-get-type))
 
-(defn make
+(defn new
   "gtk_box_layout_new
 
   (orientation: Orientation) -> LayoutManager"

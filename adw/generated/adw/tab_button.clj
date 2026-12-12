@@ -34,7 +34,7 @@
 
 (obj/final-type! :AdwTabButton)
 
-(defn make
+(defn new
   "adw_tab_button_new
 
   () -> Gtk.Widget"

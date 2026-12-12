@@ -55,7 +55,7 @@
 
 (obj/final-type! :GtkStack)
 
-(defn make
+(defn new
   "gtk_stack_new
 
   () -> Widget"

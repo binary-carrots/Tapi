@@ -34,13 +34,13 @@
 
 (obj/final-type! :AdwShortcutsSection)
 
-(defn make
+(defn new
   "adw_shortcuts_section_new
 
   (title: utf8) -> ShortcutsSection"
   [title]
   (when-not (or (nil? title) (string? title))
-    (tapi/bad-argument! "adw.shortcuts-section/make" "title" :string-or-nil "utf8" title))
+    (tapi/bad-argument! "adw.shortcuts-section/new" "title" :string-or-nil "utf8" title))
   (own/adopt (tapi/call-with-cstring title (fn [title-p] (c-adw-shortcuts-section-new title-p)))))
 
 (defn add!

@@ -4,7 +4,7 @@
 
 (ns glib.variant-type
   "GLib.VariantType (GVariantType)."
-  (:refer-clojure :exclude [first hash key make-array next])
+  (:refer-clojure :exclude [first hash key next])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
@@ -46,42 +46,42 @@
   []
   (c-g-variant-type-get-gtype))
 
-(defn make
+(defn new
   "g_variant_type_new
 
   (type_string: utf8) -> VariantType"
   [type-string]
   (when-not (string? type-string)
-    (tapi/bad-argument! "glib.variant-type/make" "type-string" :string "utf8" type-string))
+    (tapi/bad-argument! "glib.variant-type/new" "type-string" :string "utf8" type-string))
   (boxed/adopt (c-g-variant-type-get-gtype) (c-g-variant-type-new type-string)))
 
-(defn make-array
+(defn new-array
   "g_variant_type_new_array
 
   (element: VariantType) -> VariantType"
   [element]
   (when (nil? element)
-    (tapi/bad-argument! "glib.variant-type/make-array" "element" :not-nil "GLib.VariantType" element))
+    (tapi/bad-argument! "glib.variant-type/new-array" "element" :not-nil "GLib.VariantType" element))
   (boxed/adopt (c-g-variant-type-get-gtype) (obj/keep-alive (c-g-variant-type-new-array (boxed/ptr element)) element)))
 
-(defn make-dict-entry
+(defn new-dict-entry
   "g_variant_type_new_dict_entry
 
   (key: VariantType, value: VariantType) -> VariantType"
   [key value]
   (when (nil? key)
-    (tapi/bad-argument! "glib.variant-type/make-dict-entry" "key" :not-nil "GLib.VariantType" key))
+    (tapi/bad-argument! "glib.variant-type/new-dict-entry" "key" :not-nil "GLib.VariantType" key))
   (when (nil? value)
-    (tapi/bad-argument! "glib.variant-type/make-dict-entry" "value" :not-nil "GLib.VariantType" value))
+    (tapi/bad-argument! "glib.variant-type/new-dict-entry" "value" :not-nil "GLib.VariantType" value))
   (boxed/adopt (c-g-variant-type-get-gtype) (obj/keep-alive (c-g-variant-type-new-dict-entry (boxed/ptr key) (boxed/ptr value)) key value)))
 
-(defn make-maybe
+(defn new-maybe
   "g_variant_type_new_maybe
 
   (element: VariantType) -> VariantType"
   [element]
   (when (nil? element)
-    (tapi/bad-argument! "glib.variant-type/make-maybe" "element" :not-nil "GLib.VariantType" element))
+    (tapi/bad-argument! "glib.variant-type/new-maybe" "element" :not-nil "GLib.VariantType" element))
   (boxed/adopt (c-g-variant-type-get-gtype) (obj/keep-alive (c-g-variant-type-new-maybe (boxed/ptr element)) element)))
 
 (defn copy

@@ -44,49 +44,49 @@
   []
   (c-gtk-media-file-get-type))
 
-(defn make
+(defn new
   "gtk_media_file_new
 
   () -> MediaFile"
   []
   (own/adopt (c-gtk-media-file-new)))
 
-(defn make-for-file
+(defn new-for-file
   "gtk_media_file_new_for_file
 
   (file: Gio.File) -> MediaFile"
   [file]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (nil? file-ptr)
-      (tapi/bad-argument! "gtk.media-file/make-for-file" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.media-file/new-for-file" "file" :type "GFile" file))
     (own/adopt (obj/keep-alive (c-gtk-media-file-new-for-file file-ptr) file))))
 
-(defn make-for-filename
+(defn new-for-filename
   "gtk_media_file_new_for_filename
 
   (filename: filename) -> MediaFile"
   [filename]
   (when-not (string? filename)
-    (tapi/bad-argument! "gtk.media-file/make-for-filename" "filename" :string "filename" filename))
+    (tapi/bad-argument! "gtk.media-file/new-for-filename" "filename" :string "filename" filename))
   (own/adopt (c-gtk-media-file-new-for-filename filename)))
 
-(defn make-for-input-stream
+(defn new-for-input-stream
   "gtk_media_file_new_for_input_stream
 
   (stream: Gio.InputStream) -> MediaFile"
   [stream]
   (let [stream-ptr (obj/checked-ptr stream tc-g-input-stream)]
     (when (nil? stream-ptr)
-      (tapi/bad-argument! "gtk.media-file/make-for-input-stream" "stream" :type "GInputStream" stream))
+      (tapi/bad-argument! "gtk.media-file/new-for-input-stream" "stream" :type "GInputStream" stream))
     (own/adopt (obj/keep-alive (c-gtk-media-file-new-for-input-stream stream-ptr) stream))))
 
-(defn make-for-resource
+(defn new-for-resource
   "gtk_media_file_new_for_resource
 
   (resource_path: utf8) -> MediaFile"
   [resource-path]
   (when-not (string? resource-path)
-    (tapi/bad-argument! "gtk.media-file/make-for-resource" "resource-path" :string "utf8" resource-path))
+    (tapi/bad-argument! "gtk.media-file/new-for-resource" "resource-path" :string "utf8" resource-path))
   (own/adopt (c-gtk-media-file-new-for-resource resource-path)))
 
 (defn clear!

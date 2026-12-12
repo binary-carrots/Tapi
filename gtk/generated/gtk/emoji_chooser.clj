@@ -26,7 +26,7 @@
   []
   (c-gtk-emoji-chooser-get-type))
 
-(defn make
+(defn new
   "gtk_emoji_chooser_new
 
   () -> Widget"

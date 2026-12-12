@@ -24,19 +24,19 @@
   []
   (c-g-srv-target-get-type))
 
-(defn make
+(defn new
   "g_srv_target_new
 
   (hostname: utf8, port: guint16, priority: guint16, weight: guint16) -> SrvTarget"
   [hostname port priority weight]
   (when-not (string? hostname)
-    (tapi/bad-argument! "gio.srv-target/make" "hostname" :string "utf8" hostname))
+    (tapi/bad-argument! "gio.srv-target/new" "hostname" :string "utf8" hostname))
   (when-not (and (integer? port) (<= 0 port 65535))
-    (tapi/bad-argument! "gio.srv-target/make" "port" :integer "guint16" port 0 65535))
+    (tapi/bad-argument! "gio.srv-target/new" "port" :integer "guint16" port 0 65535))
   (when-not (and (integer? priority) (<= 0 priority 65535))
-    (tapi/bad-argument! "gio.srv-target/make" "priority" :integer "guint16" priority 0 65535))
+    (tapi/bad-argument! "gio.srv-target/new" "priority" :integer "guint16" priority 0 65535))
   (when-not (and (integer? weight) (<= 0 weight 65535))
-    (tapi/bad-argument! "gio.srv-target/make" "weight" :integer "guint16" weight 0 65535))
+    (tapi/bad-argument! "gio.srv-target/new" "weight" :integer "guint16" weight 0 65535))
   (boxed/adopt (c-g-srv-target-get-type) (c-g-srv-target-new hostname port priority weight)))
 
 (defn copy

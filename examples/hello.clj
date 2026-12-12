@@ -19,7 +19,7 @@
 
 (defn- make-button []
   (let [clicks (atom 0)]
-    (doto (button/make-with-label "Click me")
+    (doto (button/new-with-label "Click me")
       (widget/add-css-class! "suggested-action")
       (widget/add-css-class! "flat")
       ;; enums are keywords: GTK_ALIGN_CENTER
@@ -35,18 +35,18 @@
   activates this instance instead of starting another."
   [app]
   (let [b         (make-button)
-        rss       (doto (button/make-from-icon-name "application-rss+xml-symbolic")
+        rss       (doto (button/new-from-icon-name "application-rss+xml-symbolic")
                     (widget/add-css-class! "destructive-action")
                     (button/connect-clicked!
                      (fn [self] (println "I am destructive:" (prop/get self :icon-name)))))
-        container (doto (box/make :horizontal 6)
+        container (doto (box/new :horizontal 6)
                     (box/append! b)
                     (box/append! rss)
                     (prop/set! :valign :center :halign :center))
         ;; The window handle is not kept. The application holds the window
         ;; until it is closed, so its handle (and the handlers it owns) stays
         ;; alive until then.
-        w         (doto (window/make)
+        w         (doto (window/new)
                     (window/set-application! app)
                     (window/set-default-size! 360 200)
                     (window/set-child! container))]
@@ -57,7 +57,7 @@
     (window/present! w)))
 
 (defn -main [& args]
-  (let [app    (doto (gtk-app/make "org.cljgi.Hello" #{})
+  (let [app    (doto (gtk-app/new "org.cljgi.Hello" #{})
                  (gio-app/connect-activate! activate))
         ;; argv as C wants it: the program name first
         status (gio-app/run app (cons "hello" args))]

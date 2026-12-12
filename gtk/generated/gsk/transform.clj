@@ -74,7 +74,7 @@
   []
   (c-gsk-transform-get-type))
 
-(defn make
+(defn new
   "gsk_transform_new
 
   () -> Transform"

@@ -30,7 +30,7 @@
   []
   (c-gtk-numeric-sorter-get-type))
 
-(defn make
+(defn new
   "gtk_numeric_sorter_new
 
   (expression: Expression) -> NumericSorter"

@@ -49,7 +49,7 @@
   []
   (c-adw-preferences-group-get-type))
 
-(defn make
+(defn new
   "adw_preferences_group_new
 
   () -> Gtk.Widget"

@@ -34,7 +34,7 @@
   []
   (c-g-memory-output-stream-get-type))
 
-(defn make-resizable
+(defn new-resizable
   "g_memory_output_stream_new_resizable
 
   () -> OutputStream"

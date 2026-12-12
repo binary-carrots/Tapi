@@ -40,20 +40,20 @@
 
 (obj/final-type! :GtkFileFilter)
 
-(defn make
+(defn new
   "gtk_file_filter_new
 
   () -> FileFilter"
   []
   (own/adopt (c-gtk-file-filter-new)))
 
-(defn make-from-gvariant
+(defn new-from-gvariant
   "gtk_file_filter_new_from_gvariant
 
   (variant: GLib.Variant) -> FileFilter"
   [variant]
   (when (nil? variant)
-    (tapi/bad-argument! "gtk.file-filter/make-from-gvariant" "variant" :not-nil "GLib.Variant" variant))
+    (tapi/bad-argument! "gtk.file-filter/new-from-gvariant" "variant" :not-nil "GLib.Variant" variant))
   (own/adopt (variant/call-with variant (fn [variant-p] (c-gtk-file-filter-new-from-gvariant variant-p)))))
 
 (defn add-mime-type!

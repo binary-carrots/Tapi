@@ -49,7 +49,7 @@
   []
   (c-adw-preferences-page-get-type))
 
-(defn make
+(defn new
   "adw_preferences_page_new
 
   () -> Gtk.Widget"

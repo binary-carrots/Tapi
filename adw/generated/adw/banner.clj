@@ -42,13 +42,13 @@
 
 (obj/final-type! :AdwBanner)
 
-(defn make
+(defn new
   "adw_banner_new
 
   (title: utf8) -> Gtk.Widget"
   [title]
   (when-not (string? title)
-    (tapi/bad-argument! "adw.banner/make" "title" :string "utf8" title))
+    (tapi/bad-argument! "adw.banner/new" "title" :string "utf8" title))
   (own/acquire (c-adw-banner-new title)))
 
 (defn button-label

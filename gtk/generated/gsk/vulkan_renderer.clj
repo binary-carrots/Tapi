@@ -20,7 +20,7 @@
   []
   (c-gsk-vulkan-renderer-get-type))
 
-(defn make
+(defn new
   "gsk_vulkan_renderer_new
 
   () -> Renderer"

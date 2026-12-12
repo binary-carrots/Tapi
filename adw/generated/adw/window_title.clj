@@ -34,15 +34,15 @@
 
 (obj/final-type! :AdwWindowTitle)
 
-(defn make
+(defn new
   "adw_window_title_new
 
   (title: utf8, subtitle: utf8) -> Gtk.Widget"
   [title subtitle]
   (when-not (string? title)
-    (tapi/bad-argument! "adw.window-title/make" "title" :string "utf8" title))
+    (tapi/bad-argument! "adw.window-title/new" "title" :string "utf8" title))
   (when-not (string? subtitle)
-    (tapi/bad-argument! "adw.window-title/make" "subtitle" :string "utf8" subtitle))
+    (tapi/bad-argument! "adw.window-title/new" "subtitle" :string "utf8" subtitle))
   (own/acquire (c-adw-window-title-new title subtitle)))
 
 (defn subtitle

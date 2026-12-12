@@ -27,13 +27,13 @@
   []
   (c-gtk-constant-expression-get-type))
 
-(defn make-for-value
+(defn new-for-value
   "gtk_constant_expression_new_for_value
 
   (value: GObject.Value) -> ConstantExpression"
   [value]
   (when (nil? value)
-    (tapi/bad-argument! "gtk.constant-expression/make-for-value" "value" :not-nil "GObject.Value" value))
+    (tapi/bad-argument! "gtk.constant-expression/new-for-value" "value" :not-nil "GObject.Value" value))
   (obj/keep-alive (c-gtk-constant-expression-new-for-value (boxed/ptr value)) value))
 
 (defn value

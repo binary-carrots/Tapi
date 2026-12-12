@@ -36,7 +36,7 @@
   [m]
   (boxed/from-map rec-gtk-requisition m))
 
-(defn make
+(defn new
   "gtk_requisition_new
 
   () -> Requisition"

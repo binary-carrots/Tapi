@@ -326,7 +326,7 @@
   calls this only when the test fails, so a good call pays for the test
   alone. `check` says which test failed, `label` names the C or GIR type:
 
-      :integer        gtk.box/make: spacing must be an integer (gint), got the string \"6\"
+      :integer        gtk.box/new: spacing must be an integer (gint), got the string \"6\"
                       gtk.widget/set-margin-top!: margin must be at most
                         2147483647 (gint), got 2147483648
       :number         ... must be a number (gdouble), got nil

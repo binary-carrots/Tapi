@@ -33,7 +33,7 @@
 
 (obj/final-type! :GtkStackSidebar)
 
-(defn make
+(defn new
   "gtk_stack_sidebar_new
 
   () -> Widget"

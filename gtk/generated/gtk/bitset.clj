@@ -47,22 +47,22 @@
   []
   (c-gtk-bitset-get-type))
 
-(defn make-empty
+(defn new-empty
   "gtk_bitset_new_empty
 
   () -> Bitset"
   []
   (boxed/adopt (c-gtk-bitset-get-type) (c-gtk-bitset-new-empty)))
 
-(defn make-range
+(defn new-range
   "gtk_bitset_new_range
 
   (start: guint, n_items: guint) -> Bitset"
   [start n-items]
   (when-not (and (integer? start) (<= 0 start 4294967295))
-    (tapi/bad-argument! "gtk.bitset/make-range" "start" :integer "guint" start 0 4294967295))
+    (tapi/bad-argument! "gtk.bitset/new-range" "start" :integer "guint" start 0 4294967295))
   (when-not (and (integer? n-items) (<= 0 n-items 4294967295))
-    (tapi/bad-argument! "gtk.bitset/make-range" "n-items" :integer "guint" n-items 0 4294967295))
+    (tapi/bad-argument! "gtk.bitset/new-range" "n-items" :integer "guint" n-items 0 4294967295))
   (boxed/adopt (c-gtk-bitset-get-type) (c-gtk-bitset-new-range start n-items)))
 
 (defn add

@@ -40,25 +40,25 @@
   [m]
   (boxed/from-map rec-g-object-closure m))
 
-(defn make-object
+(defn new-object
   "g_closure_new_object
 
   (sizeof_closure: guint, object: Object) -> Closure"
   [sizeof-closure object]
   (let [object-ptr (obj/checked-ptr object tc-g-object)]
     (when-not (and (integer? sizeof-closure) (<= 0 sizeof-closure 4294967295))
-      (tapi/bad-argument! "gobject.closure/make-object" "sizeof-closure" :integer "guint" sizeof-closure 0 4294967295))
+      (tapi/bad-argument! "gobject.closure/new-object" "sizeof-closure" :integer "guint" sizeof-closure 0 4294967295))
     (when (nil? object-ptr)
-      (tapi/bad-argument! "gobject.closure/make-object" "object" :type "GObject" object))
+      (tapi/bad-argument! "gobject.closure/new-object" "object" :type "GObject" object))
     (boxed/copy rec-g-object-closure (obj/keep-alive (c-g-closure-new-object sizeof-closure object-ptr) object))))
 
-(defn make-simple
+(defn new-simple
   "g_closure_new_simple
 
   (sizeof_closure: guint, data: gpointer) -> Closure"
   [sizeof-closure data]
   (when-not (and (integer? sizeof-closure) (<= 0 sizeof-closure 4294967295))
-    (tapi/bad-argument! "gobject.closure/make-simple" "sizeof-closure" :integer "guint" sizeof-closure 0 4294967295))
+    (tapi/bad-argument! "gobject.closure/new-simple" "sizeof-closure" :integer "guint" sizeof-closure 0 4294967295))
   (boxed/copy rec-g-object-closure (c-g-closure-new-simple sizeof-closure data)))
 
 (defn invalidate!

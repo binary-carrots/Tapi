@@ -27,7 +27,7 @@
   []
   (c-gtk-gesture-zoom-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_zoom_new
 
   () -> Gesture"

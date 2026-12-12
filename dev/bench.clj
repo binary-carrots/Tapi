@@ -22,22 +22,22 @@
 (defn -main [& _]
   (gtk-init)
   (own/claim-main-thread!)
-  (let [b  (button/make-with-label "x")
-        bx (box/make :vertical 0)
+  (let [b  (button/new-with-label "x")
+        bx (box/new :vertical 0)
         counter (atom 0)
         p (obj/ptr b)]
     (T "setter (set_margin_top)" 2000000 (widget/set-margin-top! b 3))
     (T "getter (get_margin_top)" 2000000 (widget/margin-top b))
-    (T "new button + free" 200000 (button/make-with-label "y"))
+    (T "new button + free" 200000 (button/new-with-label "y"))
     (own/collect!)
     ;; handles are freed by the collector: count that too, as for gjs
     (let [t0 (System/nanoTime)]
-      (dotimes [_ 200000] (button/make-with-label "y"))
+      (dotimes [_ 200000] (button/new-with-label "y"))
       (own/collect!) (own/collect!)
       (println (format "%-28s %10.1f ns" "  (incl. collection)"
                        (/ (double (- (System/nanoTime) t0)) 200000))))
     (button/connect-clicked! b (fn [_] (swap! counter inc)))
     (T "emit clicked -> handler" 1000000 (g-signal-emit-by-name p "clicked"))
     (T "append + remove child" 200000 (do (box/append! bx b) (box/remove! bx b)))
-    (let [x (button/make-with-label "z")]
+    (let [x (button/new-with-label "z")]
       (T "connect clicked" 20000 (button/connect-clicked! x (fn [_] nil))))))

@@ -30,12 +30,12 @@
   []
   (c-gtk-callback-action-get-type))
 
-(defn make
+(defn new
   "gtk_callback_action_new
 
   (callback: ShortcutFunc, data: gpointer, destroy: GLib.DestroyNotify) -> CallbackAction"
   [callback]
   (when-not (fn? callback)
-    (tapi/bad-argument! "gtk.callback-action/make" "callback" :function "ShortcutFunc" callback))
+    (tapi/bad-argument! "gtk.callback-action/new" "callback" :function "ShortcutFunc" callback))
   (own/adopt (callback/with-callback cb-gtk-shortcut-func :notified callback nil (fn [callback-id] (c-gtk-callback-action-new (callback/pointer cb-gtk-shortcut-func callback) callback-id (callback/destroy callback))))))
 

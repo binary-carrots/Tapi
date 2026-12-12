@@ -54,7 +54,7 @@
   []
   (c-adw-entry-row-get-type))
 
-(defn make
+(defn new
   "adw_entry_row_new
 
   () -> Gtk.Widget"

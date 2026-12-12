@@ -2,9 +2,9 @@
   "GVariant values: GLib's typed, immutable values, as action state and
   parameters, GSettings values and D-Bus messages use them.
 
-      (variant/make \"i\" 5)               ; => #GIVariant[int32 5]
-      (variant/make [\"a\" \"b\"])           ; => #GIVariant[['a', 'b']]   (type inferred: as)
-      @(variant/make \"(si)\" [\"x\" 1])     ; => [\"x\" 1]
+      (variant/new \"i\" 5)               ; => #GIVariant[int32 5]
+      (variant/new [\"a\" \"b\"])           ; => #GIVariant[['a', 'b']]   (type inferred: as)
+      @(variant/new \"(si)\" [\"x\" 1])     ; => [\"x\" 1]
       (variant/type-string v)            ; => \"(si)\"
       (variant/parse \"{'a': <1>}\")       ; from GVariant text format
 
@@ -42,7 +42,7 @@
   nil and empty collections have no type to infer: give one. Inference
   picks int64 (\"x\") for every integer, so a value meant for a typed slot
   (an action whose state is \"i\") should be made with its type:
-  `(variant/make \"i\" 5)`.
+  `(variant/new \"i\" 5)`.
 
   A raw GVariant pointer is never taken for a value, since an integer is
   one: wrap it with `borrow` or `take`.
@@ -356,7 +356,7 @@
   "A GVariant pointer for Clojure value `x` as type node `node`: floating
   when it is new, or the pointer of a handle `x` (still the handle's). Hand
   it to a C function that sinks floating values, or `release!` it.
-  Public only for tapi.property; use `make`."
+  Public only for tapi.property; use `new`."
   [{:keys [c s] :as node} x]
   (cond
     ;; a handle fits any type it is of; in a "v" slot, it is the content
@@ -412,10 +412,10 @@
   [t x]
   (if (some? t) (type-node t) (type-node (infer x))))
 
-(defn make
+(defn new
   "A handle for Clojure value `x`, as type string `t` or with its type
   inferred. A handle passes through when it fits."
-  ([x] (make nil x))
+  ([x] (tapi.variant/new nil x))
   ([t x]
    (if (and (variant? x) (nil? t))
      x

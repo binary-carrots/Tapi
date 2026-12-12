@@ -157,8 +157,8 @@
         (is (= "i" (variant/type-string v)))
         (is (= 1 @v))))
     (testing "and takes a handle"
-      (p/set! s :state (variant/make "i" 5))
-      (is (= (variant/make "i" 5) (p/get s :state))))
+      (p/set! s :state (variant/new "i" 5))
+      (is (= (variant/new "i" 5) (p/get s :state))))
     (testing "or a Clojure value, whose type is inferred when the property says \"*\""
       ;; GSimpleAction:state takes any type, then refuses one that is not
       ;; the action's: an int64 would be refused, so ask for a string action

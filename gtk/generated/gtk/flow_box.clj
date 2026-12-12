@@ -97,7 +97,7 @@
 
 (obj/final-type! :GtkFlowBox)
 
-(defn make
+(defn new
   "gtk_flow_box_new
 
   () -> Widget"

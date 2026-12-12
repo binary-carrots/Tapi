@@ -38,13 +38,13 @@
 
 (obj/final-type! :GNotification)
 
-(defn make
+(defn new
   "g_notification_new
 
   (title: utf8) -> Notification"
   [title]
   (when-not (string? title)
-    (tapi/bad-argument! "gio.notification/make" "title" :string "utf8" title))
+    (tapi/bad-argument! "gio.notification/new" "title" :string "utf8" title))
   (own/adopt (c-g-notification-new title)))
 
 (defn add-button!

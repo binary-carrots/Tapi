@@ -44,7 +44,7 @@
 
 (obj/final-type! :AdwTimedAnimation)
 
-(defn make
+(defn new
   "adw_timed_animation_new
 
   (widget: Gtk.Widget, from: gdouble, to: gdouble, duration: guint, target: AnimationTarget) -> Animation"
@@ -52,15 +52,15 @@
   (let [widget-ptr (obj/checked-ptr widget tc-gtk-widget)
         target-ptr (obj/checked-ptr target tc-adw-animation-target)]
     (when (nil? widget-ptr)
-      (tapi/bad-argument! "adw.timed-animation/make" "widget" :type "GtkWidget" widget))
+      (tapi/bad-argument! "adw.timed-animation/new" "widget" :type "GtkWidget" widget))
     (when-not (number? from)
-      (tapi/bad-argument! "adw.timed-animation/make" "from" :number "gdouble" from))
+      (tapi/bad-argument! "adw.timed-animation/new" "from" :number "gdouble" from))
     (when-not (number? to)
-      (tapi/bad-argument! "adw.timed-animation/make" "to" :number "gdouble" to))
+      (tapi/bad-argument! "adw.timed-animation/new" "to" :number "gdouble" to))
     (when-not (and (integer? duration) (<= 0 duration 4294967295))
-      (tapi/bad-argument! "adw.timed-animation/make" "duration" :integer "guint" duration 0 4294967295))
+      (tapi/bad-argument! "adw.timed-animation/new" "duration" :integer "guint" duration 0 4294967295))
     (when (nil? target-ptr)
-      (tapi/bad-argument! "adw.timed-animation/make" "target" :type "AdwAnimationTarget" target))
+      (tapi/bad-argument! "adw.timed-animation/new" "target" :type "AdwAnimationTarget" target))
     (own/acquire (obj/keep-alive (c-adw-timed-animation-new widget-ptr (double from) (double to) duration (own/ref! target-ptr)) widget target))))
 
 (defn alternate?

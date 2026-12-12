@@ -32,13 +32,13 @@
 
 (obj/final-type! :GtkEnumList)
 
-(defn make
+(defn new
   "gtk_enum_list_new
 
   (enum_type: GType) -> EnumList"
   [enum-type]
   (when-not (and (integer? enum-type) (<= 0 enum-type 18446744073709551615))
-    (tapi/bad-argument! "gtk.enum-list/make" "enum-type" :integer "GType" enum-type 0 18446744073709551615))
+    (tapi/bad-argument! "gtk.enum-list/new" "enum-type" :integer "GType" enum-type 0 18446744073709551615))
   (own/adopt (c-gtk-enum-list-new enum-type)))
 
 (defn find

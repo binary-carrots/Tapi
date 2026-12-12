@@ -60,7 +60,7 @@
 (defn- add-todo! [text]
   (let [text (str/trim text)]
     (when (seq text)
-      (list-store/append! @store (class/make Todo {:text text}))
+      (list-store/append! @store (class/new Todo {:text text}))
       (changed!))))
 
 (defn- delete-todo! [todo]
@@ -97,11 +97,11 @@
     [check lbl (widget/next-sibling lbl)]))
 
 (defn- setup [_ li]
-  (let [check (check-button/make)
-        lbl   (doto (label/make "")
+  (let [check (check-button/new)
+        lbl   (doto (label/new "")
                 (label/set-xalign! 0)
                 (widget/set-hexpand! true))
-        trash (doto (button/make-from-icon-name "user-trash-symbolic")
+        trash (doto (button/new-from-icon-name "user-trash-symbolic")
                 (widget/add-css-class! "flat")
                 (widget/set-tooltip-text! "Delete"))]
     (check-button/connect-toggled!
@@ -116,7 +116,7 @@
              (show-text! lbl @(class/state todo))
              (changed!))))))
     (button/connect-clicked! trash (fn [_] (some-> (list-item/item li) delete-todo!)))
-    (list-item/set-child! li (doto (box/make :horizontal 12)
+    (list-item/set-child! li (doto (box/new :horizontal 12)
                                (widget/set-margin-start! 12)
                                (widget/set-margin-end! 6)
                                (widget/set-margin-top! 6)
@@ -137,26 +137,26 @@
 (defn- activate [app]
   ;; a list store is told the type of its items (a GType, the number GLib
   ;; gives each class at runtime) and refuses others
-  (reset! store (list-store/make (class/gtype Todo)))
+  (reset! store (list-store/new (class/gtype Todo)))
   (doseq [t ["Try Tapi" "Write a list view" "Tick this one off"]] (add-todo! t))
-  (let [input  (doto (entry/make)
+  (let [input  (doto (entry/new)
                  (entry/set-placeholder-text! "What needs doing?")
                  (widget/set-hexpand! true))
-        add    (doto (button/make-from-icon-name "list-add-symbolic")
+        add    (doto (button/new-from-icon-name "list-add-symbolic")
                  (widget/add-css-class! "suggested-action")
                  (widget/set-tooltip-text! "Add"))
         submit (fn [& _]
                  (add-todo! (editable/text input))
                  (editable/set-text! input ""))
-        items  (doto (factory/make)
+        items  (doto (factory/new)
                  (factory/connect-setup! setup)
                  (factory/connect-bind! bind))
-        view   (doto (list-view/make (no-selection/make @store) items)
+        view   (doto (list-view/new (no-selection/new @store) items)
                  (widget/add-css-class! "boxed-list")
                  (list-view/set-show-separators! true))
-        left   (doto (label/make "") (label/set-xalign! 0) (widget/set-hexpand! true)
+        left   (doto (label/new "") (label/set-xalign! 0) (widget/set-hexpand! true)
                      (widget/add-css-class! "dim-label"))
-        clear  (doto (button/make-with-label "Clear done")
+        clear  (doto (button/new-with-label "Clear done")
                  (widget/add-css-class! "flat"))]
     (entry/connect-activate! input submit)
     (button/connect-clicked! add submit)
@@ -169,23 +169,23 @@
                 (label/set-label! left (str n (if (= 1 n) " item" " items") " left"))
                 (widget/set-sensitive! clear (boolean (some :done states))))))
     (changed!)
-    (doto (adw-app-window/make app)
+    (doto (adw-app-window/new app)
       (adw-app-window/set-content!
-       (doto (toolbar-view/make)
-         (toolbar-view/add-top-bar! (header-bar/make))
+       (doto (toolbar-view/new)
+         (toolbar-view/add-top-bar! (header-bar/new))
          (toolbar-view/set-content!
-          (doto (box/make :vertical 12)
+          (doto (box/new :vertical 12)
             (widget/set-margin-start! 12)
             (widget/set-margin-end! 12)
             (widget/set-margin-top! 6)
             (widget/set-margin-bottom! 12)
-            (box/append! (doto (box/make :horizontal 6)
+            (box/append! (doto (box/new :horizontal 6)
                            (box/append! input)
                            (box/append! add)))
-            (box/append! (doto (scrolled-window/make)
+            (box/append! (doto (scrolled-window/new)
                            (widget/set-vexpand! true)
                            (scrolled-window/set-child! view)))
-            (box/append! (doto (box/make :horizontal 6)
+            (box/append! (doto (box/new :horizontal 6)
                            (box/append! left)
                            (box/append! clear)))))))
       (window/set-title! "Todo")
@@ -193,7 +193,7 @@
       (window/present!))))
 
 (defn -main [& args]
-  (let [app    (doto (adw-app/make "org.cljgi.Todo" #{})
+  (let [app    (doto (adw-app/new "org.cljgi.Todo" #{})
                  (gio-app/connect-activate! activate))
         status (gio-app/run app (cons "todo" args))]
     (own/shutdown!)

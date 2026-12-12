@@ -49,7 +49,7 @@
 
 (obj/final-type! :AdwHeaderBar)
 
-(defn make
+(defn new
   "adw_header_bar_new
 
   () -> Gtk.Widget"

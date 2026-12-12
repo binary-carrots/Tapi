@@ -41,7 +41,7 @@
 
 (obj/final-type! :AdwClampScrollable)
 
-(defn make
+(defn new
   "adw_clamp_scrollable_new
 
   () -> Gtk.Widget"

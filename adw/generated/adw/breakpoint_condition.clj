@@ -27,46 +27,46 @@
   []
   (c-adw-breakpoint-condition-get-type))
 
-(defn make-and
+(defn new-and
   "adw_breakpoint_condition_new_and
 
   (condition_1: BreakpointCondition, condition_2: BreakpointCondition) -> BreakpointCondition"
   [condition-1 condition-2]
   (when (nil? condition-1)
-    (tapi/bad-argument! "adw.breakpoint-condition/make-and" "condition-1" :not-nil "Adw.BreakpointCondition" condition-1))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-and" "condition-1" :not-nil "Adw.BreakpointCondition" condition-1))
   (when (nil? condition-2)
-    (tapi/bad-argument! "adw.breakpoint-condition/make-and" "condition-2" :not-nil "Adw.BreakpointCondition" condition-2))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-and" "condition-2" :not-nil "Adw.BreakpointCondition" condition-2))
   (boxed/adopt (c-adw-breakpoint-condition-get-type) (obj/keep-alive (c-adw-breakpoint-condition-new-and (boxed/dup (c-adw-breakpoint-condition-get-type) condition-1) (boxed/dup (c-adw-breakpoint-condition-get-type) condition-2)) condition-1 condition-2)))
 
-(defn make-length
+(defn new-length
   "adw_breakpoint_condition_new_length
 
   (type: BreakpointConditionLengthType, value: gdouble, unit: LengthUnit) -> BreakpointCondition"
   [type value unit]
   (when-not (number? value)
-    (tapi/bad-argument! "adw.breakpoint-condition/make-length" "value" :number "gdouble" value))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-length" "value" :number "gdouble" value))
   (boxed/adopt (c-adw-breakpoint-condition-get-type) (c-adw-breakpoint-condition-new-length (tapi/->enum adw.enums/breakpoint-condition-length-type type) (double value) (tapi/->enum adw.enums/length-unit unit))))
 
-(defn make-or
+(defn new-or
   "adw_breakpoint_condition_new_or
 
   (condition_1: BreakpointCondition, condition_2: BreakpointCondition) -> BreakpointCondition"
   [condition-1 condition-2]
   (when (nil? condition-1)
-    (tapi/bad-argument! "adw.breakpoint-condition/make-or" "condition-1" :not-nil "Adw.BreakpointCondition" condition-1))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-or" "condition-1" :not-nil "Adw.BreakpointCondition" condition-1))
   (when (nil? condition-2)
-    (tapi/bad-argument! "adw.breakpoint-condition/make-or" "condition-2" :not-nil "Adw.BreakpointCondition" condition-2))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-or" "condition-2" :not-nil "Adw.BreakpointCondition" condition-2))
   (boxed/adopt (c-adw-breakpoint-condition-get-type) (obj/keep-alive (c-adw-breakpoint-condition-new-or (boxed/dup (c-adw-breakpoint-condition-get-type) condition-1) (boxed/dup (c-adw-breakpoint-condition-get-type) condition-2)) condition-1 condition-2)))
 
-(defn make-ratio
+(defn new-ratio
   "adw_breakpoint_condition_new_ratio
 
   (type: BreakpointConditionRatioType, width: gint, height: gint) -> BreakpointCondition"
   [type width height]
   (when-not (and (integer? width) (<= -2147483648 width 2147483647))
-    (tapi/bad-argument! "adw.breakpoint-condition/make-ratio" "width" :integer "gint" width -2147483648 2147483647))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-ratio" "width" :integer "gint" width -2147483648 2147483647))
   (when-not (and (integer? height) (<= -2147483648 height 2147483647))
-    (tapi/bad-argument! "adw.breakpoint-condition/make-ratio" "height" :integer "gint" height -2147483648 2147483647))
+    (tapi/bad-argument! "adw.breakpoint-condition/new-ratio" "height" :integer "gint" height -2147483648 2147483647))
   (boxed/adopt (c-adw-breakpoint-condition-get-type) (c-adw-breakpoint-condition-new-ratio (tapi/->enum adw.enums/breakpoint-condition-ratio-type type) width height)))
 
 (defn copy

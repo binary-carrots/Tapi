@@ -33,7 +33,7 @@
 
 (obj/final-type! :AdwCarouselIndicatorLines)
 
-(defn make
+(defn new
   "adw_carousel_indicator_lines_new
 
   () -> Gtk.Widget"

@@ -31,13 +31,13 @@
   []
   (c-gtk-text-mark-get-type))
 
-(defn make
+(defn new
   "gtk_text_mark_new
 
   (name: utf8, left_gravity: gboolean) -> TextMark"
   [name left-gravity]
   (when-not (or (nil? name) (string? name))
-    (tapi/bad-argument! "gtk.text-mark/make" "name" :string-or-nil "utf8" name))
+    (tapi/bad-argument! "gtk.text-mark/new" "name" :string-or-nil "utf8" name))
   (own/adopt (tapi/call-with-cstring name (fn [name-p] (c-gtk-text-mark-new name-p (tapi/->gboolean left-gravity))))))
 
 (defn buffer

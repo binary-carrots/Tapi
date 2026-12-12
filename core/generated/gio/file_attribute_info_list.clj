@@ -45,7 +45,7 @@
   [m]
   (boxed/from-map rec-gio-file-attribute-info-list m))
 
-(defn make
+(defn new
   "g_file_attribute_info_list_new
 
   () -> FileAttributeInfoList"

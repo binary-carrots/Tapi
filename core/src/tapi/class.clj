@@ -5,10 +5,10 @@
         {:properties {:text :string
                       :done {:type :boolean :default false}}})
 
-      (def t (class/make Todo {:text \"Buy milk\"}))
+      (def t (class/new Todo {:text \"Buy milk\"}))
       (swap! (class/state t) assoc :done true)   ; GTK sees notify::done
       (prop/get t :done)                         ; => true
-      (list-store/make (class/gtype Todo))
+      (list-store/new (class/gtype Todo))
 
   A class derives from GObject, or from `:parent`, any GObject type that is
   not final (a widget: `{:parent (box/gtype)}`) or a class made here. Many
@@ -41,10 +41,10 @@
 
   `(:greeting self)` is that instance's child, and so is `greeting` after
   `{:keys [greeting]} self`; a name not in :children throws. The template
-  is built before `make` sets anything. A handler gets C's arguments: the
+  is built before `new` sets anything. A handler gets C's arguments: the
   emitter, the signal's own, then the instance, which comes first with
   `swapped=\"yes\"`. A UI file that does not fit the class (a handler, an id
-  or a class it does not have) makes `make` throw.
+  or a class it does not have) makes `new` throw.
 
   Each instance is a real GObject of a type registered with GLib, so GTK
   can hold it in a list store, bind its properties and watch them. Its
@@ -69,7 +69,7 @@
   Property names are GObject's: lowercase letters, digits and -, starting
   with a letter (:done, not :done?). Properties are read-write.
 
-  Instances are made from Clojure (`make`) or by GTK. Change the state on
+  Instances are made from Clojure (`new`) or by GTK. Change the state on
   GTK's thread: notify handlers run where the swap! runs."
   (:refer-clojure :exclude [instance?])
   (:require [clojure.string :as str]
@@ -371,7 +371,7 @@
     (when-let [f (:class-init c)]
       (f klass))))
 
-;; What went wrong in the templates of the instances `make` is making, the
+;; What went wrong in the templates of the instances `new` is making, the
 ;; widgets inside included. Nothing can be thrown through C.
 (def ^:private ^:dynamic *template-errors* nil)
 
@@ -398,7 +398,7 @@
      (let [c (get @classes (ffi/read klass :size_t abi/class-type))]
        (try (init-class! klass c)
             (catch Exception e
-              ;; GLib has made the class regardless: every make throws this
+              ;; GLib has made the class regardless: every new throws this
               (reset! (:init-error c) e)
               (report! (str (:type-name c) " class_init") e))))
      nil)
@@ -578,15 +578,15 @@
 
 (defn gtype
   "The GType of class `c`, for functions that take one:
-  (list-store/make (class/gtype Todo))."
+  (list-store/new (class/gtype Todo))."
   [c]
   (:gtype c))
 
-(defn make
+(defn new
   "A new instance of class `c`, its properties set from `init` (a map). Keys
   that are the class's own properties go into the state; any other is set
   as a property of the parent (`prop/set!`, in the map's order)."
-  ([c] (make c nil))
+  ([c] (tapi.class/new c nil))   ; unqualified, new is the special form
   ([c init]
    (let [known (set (map :key (all-properties c)))
          errors (atom [])

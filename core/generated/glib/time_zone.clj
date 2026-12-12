@@ -29,32 +29,32 @@
   []
   (c-g-time-zone-get-type))
 
-(defn make-identifier
+(defn new-identifier
   "g_time_zone_new_identifier
 
   (identifier: utf8) -> TimeZone"
   [identifier]
   (when-not (or (nil? identifier) (string? identifier))
-    (tapi/bad-argument! "glib.time-zone/make-identifier" "identifier" :string-or-nil "utf8" identifier))
+    (tapi/bad-argument! "glib.time-zone/new-identifier" "identifier" :string-or-nil "utf8" identifier))
   (boxed/adopt (c-g-time-zone-get-type) (tapi/call-with-cstring identifier (fn [identifier-p] (c-g-time-zone-new-identifier identifier-p)))))
 
-(defn make-local
+(defn new-local
   "g_time_zone_new_local
 
   () -> TimeZone"
   []
   (boxed/adopt (c-g-time-zone-get-type) (c-g-time-zone-new-local)))
 
-(defn make-offset
+(defn new-offset
   "g_time_zone_new_offset
 
   (seconds: gint32) -> TimeZone"
   [seconds]
   (when-not (and (integer? seconds) (<= -2147483648 seconds 2147483647))
-    (tapi/bad-argument! "glib.time-zone/make-offset" "seconds" :integer "gint32" seconds -2147483648 2147483647))
+    (tapi/bad-argument! "glib.time-zone/new-offset" "seconds" :integer "gint32" seconds -2147483648 2147483647))
   (boxed/adopt (c-g-time-zone-get-type) (c-g-time-zone-new-offset seconds)))
 
-(defn make-utc
+(defn new-utc
   "g_time_zone_new_utc
 
   () -> TimeZone"

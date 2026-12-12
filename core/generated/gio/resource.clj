@@ -32,13 +32,13 @@
   []
   (c-g-resource-get-type))
 
-(defn make-from-data
+(defn new-from-data
   "g_resource_new_from_data
 
   (data: GLib.Bytes) -> Resource"
   [data]
   (when (nil? data)
-    (tapi/bad-argument! "gio.resource/make-from-data" "data" :not-nil "GLib.Bytes" data))
+    (tapi/bad-argument! "gio.resource/new-from-data" "data" :not-nil "GLib.Bytes" data))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (obj/keep-alive (c-g-resource-new-from-data (boxed/ptr data) err) data)]

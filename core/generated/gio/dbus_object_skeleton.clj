@@ -37,13 +37,13 @@
   []
   (c-g-dbus-object-skeleton-get-type))
 
-(defn make
+(defn new
   "g_dbus_object_skeleton_new
 
   (object_path: utf8) -> DBusObjectSkeleton"
   [object-path]
   (when-not (string? object-path)
-    (tapi/bad-argument! "gio.dbus-object-skeleton/make" "object-path" :string "utf8" object-path))
+    (tapi/bad-argument! "gio.dbus-object-skeleton/new" "object-path" :string "utf8" object-path))
   (own/adopt (c-g-dbus-object-skeleton-new object-path)))
 
 (defn add-interface!

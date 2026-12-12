@@ -142,12 +142,12 @@ stress application's memory figures.
 (require '[gtk.button :as button] '[gtk.widget :as widget] '[gtk.window :as window]
          '[tapi.property :as prop])
 
-(def btn (button/make-with-label "Hickey"))
+(def btn (button/new-with-label "Hickey"))
 (prop/set! btn :halign :center :tooltip-text "Who made Clojure?")  ; any property, by name
 (widget/add-css-class! btn "suggested-action")                     ; a Widget function on a Button
 (button/connect-clicked! btn (fn [self] (println "You clicked" (prop/get self :label))))
 
-(def win (window/make))
+(def win (window/new))
 (window/set-title! win "Hello")
 (window/set-child! win btn)
 (window/present! win)
@@ -158,9 +158,9 @@ That makes `doto` a good fit: it passes one handle to each call and returns it.
 The same window, built in one expression:
 
 ```clojure
-(doto (window/make)
+(doto (window/new)
   (window/set-title! "Hello")
-  (window/set-child! (doto (button/make-with-label "Hickey")
+  (window/set-child! (doto (button/new-with-label "Hickey")
                        (prop/set! :halign :center :tooltip-text "Who made Clojure?")
                        (widget/add-css-class! "suggested-action")
                        (button/connect-clicked!
@@ -173,7 +173,7 @@ function returns nothing (`set-title!`, `present!`) returns its `self`, so a
 `->` chain of them works too:
 
 ```clojure
-(-> (window/make)
+(-> (window/new)
     (window/set-title! "Hello")
     (window/present!))
 ```
@@ -212,7 +212,7 @@ collection of strings or handles will do:
 (gtk.application/windows app)               ; => [win]
 (list-box/selected-rows lb)                 ; => [row1 row3]
 (text-iter/tags (buffer/get-iter-at-offset buf 3))   ; => [bold red]
-(gdk.file-list/make-from-list [file-a file-b])
+(gdk.file-list/new-from-list [file-a file-b])
 ```
 
 Bytes are a `byte-array`, and a string is accepted too, written as UTF-8.
@@ -230,7 +230,7 @@ as vectors. C's length argument is left out, as Tapi fills it in:
 (file/replace-contents-async! f "Buy bread" nil false #{}  ; without blocking the window
   (fn [f result] (file/replace-contents-finish f result)))
 
-(bytes/data (bytes/make (byte-array [0 1 -1])))        ; a GBytes, and back
+(bytes/data (bytes/new (byte-array [0 1 -1])))        ; a GBytes, and back
 (drop-target/set-gtypes! target [(gdk.file-list/gtype) (gdk.texture/gtype)])
 ```
 
@@ -376,10 +376,10 @@ value, and signal handlers get handles:
 ```clojure
 (require '[tapi.variant :as variant])
 
-(variant/make "i" 5)                      ; int32, as the type string says
-(variant/make {"id" 3 "tags" ["a"]})      ; type inferred: a{sv}
+(variant/new "i" 5)                      ; int32, as the type string says
+(variant/new {"id" 3 "tags" ["a"]})      ; type inferred: a{sv}
 @(action/state counter)                   ; => 5
-(action/change-state! counter (variant/make "i" 6))
+(action/change-state! counter (variant/new "i" 6))
 (actionable/set-action-target-value! btn "blue")   ; a plain value: type s
 (simple-action/connect-activate! a (fn [_ param] (println @param)))
 ```
@@ -411,7 +411,7 @@ a group that some other object owns:
 (action/install! row :todo {:delete #(delete! todo)})   ; todo.delete, inside row
 (action/set-action! trash row :todo :delete)
 
-(def group (action/install! (simple-action-group/make) {:save #(save! doc)}))
+(def group (action/install! (simple-action-group/new) {:save #(save! doc)}))
 (widget/insert-action-group! win "doc" group)           ; doc.save, inside win
 (action/set-action! save-btn group :doc :save)
 ```
@@ -424,13 +424,13 @@ every key.
 does, and nothing above needs it:
 
 ```clojure
-(def quit (simple-action/make "quit" nil))              ; g_simple_action_new
+(def quit (simple-action/new "quit" nil))              ; g_simple_action_new
 (simple-action/connect-activate! quit (fn [_ _] (gio-app/quit! app)))
 (action-map/add-action! app quit)                       ; app.quit
 
-(def save (simple-action/make "save" nil))
+(def save (simple-action/new "save" nil))
 (simple-action/connect-activate! save (fn [_ _] (save! doc)))
-(def group (simple-action-group/make))                  ; g_simple_action_group_new
+(def group (simple-action-group/new))                  ; g_simple_action_group_new
 (action-map/add-action! group save)
 (widget/insert-action-group! win "doc" group)           ; doc.save
 (actionable/set-action-name! btn "doc.save")
@@ -448,7 +448,7 @@ box, a timeout until it returns false or is removed.
 
 ```clojure
 (list-store/sort! store (fn [a b] (compare (string-object/string a) (string-object/string b))))
-(list-box/bind-model! lst store (fn [item] (label/make (string-object/string item))))
+(list-box/bind-model! lst store (fn [item] (label/new (string-object/string item))))
 (file/query-info-async! f "standard::name" #{}
                         (fn [source result] (file-info/name (file/query-info-finish source result))))
 ```
@@ -462,7 +462,7 @@ functions that take one:
 
 (main/timeout-add 500 (fn [] (println "tick") true))  ; every 500 ms while true
 (main/idle-add (fn [] (println "idle") false))        ; once, when idle
-(list-store/make (string-object/gtype))               ; a store of StringObjects
+(list-store/new (string-object/gtype))               ; a store of StringObjects
 ```
 
 Required arguments are positional; optional ones are given by name in a
@@ -494,11 +494,11 @@ GTK sees real properties it can bind, sort and show; Clojure sees a map:
   {:properties {:text :string
                 :done :boolean}})
 
-(def t (class/make Todo {:text "Buy milk"}))
+(def t (class/new Todo {:text "Buy milk"}))
 (swap! (class/state t) assoc :done true)      ; GTK gets notify::done
 (prop/get t :done)                            ; => true, read from the atom
 (prop/set! t :text "Buy bread")               ; a swap! on the atom
-(list-store/make (class/gtype Todo))          ; a store of Todos
+(list-store/new (class/gtype Todo))          ; a store of Todos
 ```
 
 Each `swap!` emits `notify` once per property whose value changed, and a
@@ -519,8 +519,8 @@ A class can derive from a widget, and carry actions every instance has
    :actions    {:todo {:delete #(remove-row! %)  ; (f row)
                        :done   {:property :done}}}}) ; toggles :done
 
-(def row (class/make TodoRow {:spacing 6}))      ; :spacing is GtkBox's
-(box/append! row (doto (button/make-with-label "Delete")
+(def row (class/new TodoRow {:spacing 6}))      ; :spacing is GtkBox's
+(box/append! row (doto (button/new-with-label "Delete")
                    (action/set-action! row :todo :delete)))
 (action/set-enabled! row :todo :delete false)    ; this row only
 ```
@@ -596,7 +596,7 @@ the file calls:
                :greeting   (label/gtype)}
    :callbacks {:on-greet on-greet}})
 
-(class/make HelloWindow)
+(class/new HelloWindow)
 ```
 
 `{:keys [greeting name-entry]}` in a function's arguments works on `self`
@@ -614,7 +614,7 @@ glib-compile-resources --sourcedir=data data/hello.gresource.xml
 
 `jolt build` puts the GResource into the binary. A UI file without
 a class of its own is loaded with GTK's builder:
-`gtk.builder/make-from-resource` and `gtk.builder/get-object`.
+`gtk.builder/new-from-resource` and `gtk.builder/get-object`.
 examples/editor.clj is a whole application with a template.
 
 Children given to a widget of yours with
@@ -628,7 +628,7 @@ subclass passes, and so does any type that implements the expected
 interface. This works for raw pointers too:
 
 ```
-gtk.box/make: spacing must be an integer (gint), got the string "6"
+gtk.box/new: spacing must be an integer (gint), got the string "6"
 gtk.widget/set-margin-top!: margin must be at most 2147483647 (gint), got 2147483648
 gtk.widget/set-visible!: self must be a GtkWidget, got nil
 gtk.box/append!: self must be a GtkBox, got a GtkWindow handle
@@ -742,7 +742,7 @@ handler on one of those usually captures the widget:
 
 ```clojure
 (widget/add-controller! row
-  (doto (gesture-click/make)
+  (doto (gesture-click/new)
     (gesture-click/connect-pressed! (fn [& _] (select! row)))))
 ```
 

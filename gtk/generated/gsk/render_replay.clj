@@ -44,7 +44,7 @@
   []
   (c-gsk-render-replay-get-type))
 
-(defn make
+(defn new
   "gsk_render_replay_new
 
   () -> RenderReplay"

@@ -25,15 +25,15 @@
   []
   (c-gsk-debug-node-get-type))
 
-(defn make
+(defn new
   "gsk_debug_node_new
 
   (child: RenderNode, message: utf8) -> DebugNode"
   [child message]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.debug-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.debug-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when-not (string? message)
-    (tapi/bad-argument! "gsk.debug-node/make" "message" :string "utf8" message))
+    (tapi/bad-argument! "gsk.debug-node/new" "message" :string "utf8" message))
   (c-gsk-debug-node-new child message))
 
 (defn child

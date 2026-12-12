@@ -44,8 +44,8 @@
   (let [s (ffi/alloc :pointer)] (ffi/write s :pointer p) (g-weak p s) s))
 (defn alive? [s] (not (ffi/null? (ffi/read s :pointer))))
 (defn settle! [] (own/collect!) (own/collect!))
-(defn new-button [label] (button/make-with-label label))
-(defn new-window [] (window/make))
+(defn new-button [label] (button/new-with-label label))
+(defn new-window [] (window/new))
 
 (defn scenarios!
   "Scenarios 1-5; `baseline` is the handler count they must return to."
@@ -117,7 +117,7 @@
 ;; 5b. the same two levels down: window > box > button, the button captures the window
 (let [fired (atom 0) slots (atom {}) b-ptr (atom nil) w-ptr (atom nil)]
   ((fn []
-     (let [b (new-button "deep") bx (box/make :vertical 0) w (new-window)]
+     (let [b (new-button "deep") bx (box/new :vertical 0) w (new-window)]
        (reset! slots {:w (track (obj/ptr w)) :bx (track (obj/ptr bx)) :b (track (obj/ptr b))})
        (reset! b-ptr (obj/ptr b)) (reset! w-ptr (obj/ptr w))
        (signal/connect! b "clicked" clicked (fn [self] (swap! fired inc) (obj/ptr w)))
@@ -133,10 +133,10 @@
 
 ;; 5c. a subtree removed from a live window, its button capturing the subtree's
 ;; root (a list row whose delete button captures the row)
-(let [w (new-window) outer (box/make :vertical 0) slots (atom {})]
+(let [w (new-window) outer (box/new :vertical 0) slots (atom {})]
   (window/set-child! w outer)
   ((fn []
-     (let [row (box/make :horizontal 0) del (new-button "delete")]
+     (let [row (box/new :horizontal 0) del (new-button "delete")]
        (reset! slots {:row (track (obj/ptr row)) :del (track (obj/ptr del))})
        (signal/connect! del "clicked" clicked (fn [self] (box/remove! outer row)))
        (box/append! row del)
@@ -153,7 +153,7 @@
 ;; after the first container is dropped
 (let [fired (atom 0) w (new-window) b-ptr (atom nil) oslot (atom nil)]
   ((fn []
-     (let [b (new-button "moved") old (box/make :vertical 0)]
+     (let [b (new-button "moved") old (box/new :vertical 0)]
        (reset! b-ptr (obj/ptr b)) (reset! oslot (track (obj/ptr old)))
        (signal/connect! b "clicked" clicked (fn [self] (swap! fired inc) nil))
        (box/append! old b)
@@ -181,15 +181,15 @@
 ;; handle still alive, or the box and the button rooted in it lose their
 ;; handles while GTK holds them (the stress application's lost click).
 ;; A full collection runs at every toggle notification here.
-(let [n 50 clicks (atom 0) lst (list-box/make)]
+(let [n 50 clicks (atom 0) lst (list-box/new)]
   (reset! own/on-toggle (fn [] (own/collect!)))
   (let [dels (try
                (vec (repeatedly n
                                 (fn []
-                                  (let [del (new-button "Delete") row (list-box-row/make)]
+                                  (let [del (new-button "Delete") row (list-box-row/new)]
                                     (signal/connect! del "clicked" clicked
                                                      (fn [_] (swap! clicks inc) (obj/ptr row)))
-                                    (list-box-row/set-child! row (doto (box/make :horizontal 6)
+                                    (list-box-row/set-child! row (doto (box/new :horizontal 6)
                                                                    (box/append! del)))
                                     (list-box/append! lst row)
                                     (obj/ptr del)))))
@@ -205,7 +205,7 @@
 (let [slots  (atom {})
       status (atom nil)]
   ((fn []
-     (let [app (gtk-app/make "org.cljgi.Leaks" #{:non-unique})]
+     (let [app (gtk-app/new "org.cljgi.Leaks" #{:non-unique})]
        (reset! slots {:app (track (obj/ptr app))})
        (gio-app/connect-activate!
         app
@@ -245,14 +245,14 @@
 ;; with a handler that captures the toast's own handle
 (let [slots (atom {}) fired (atom 0) status (atom nil)]
   ((fn []
-     (let [app (adw-app/make "org.cljgi.LeaksAdw" #{:non-unique})]
+     (let [app (adw-app/new "org.cljgi.LeaksAdw" #{:non-unique})]
        (gio-app/connect-activate!
         app
         (fn [a]
           (binding [*where* "adw"]
-            (let [overlay (toast-overlay/make) t-ptr (atom nil)]
+            (let [overlay (toast-overlay/new) t-ptr (atom nil)]
               ((fn []
-                 (let [t (toast/make "hello")]
+                 (let [t (toast/new "hello")]
                    (swap! slots assoc :toast (track (obj/ptr t)))
                    (reset! t-ptr (obj/ptr t))
                    (toast/set-button-label! t "Undo")

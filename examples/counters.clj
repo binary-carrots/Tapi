@@ -77,8 +77,8 @@
   action of counter `c`."
   [c icon tooltip & action-args]
   (doto (if (str/ends-with? icon "-symbolic")
-          (button/make-from-icon-name icon)
-          (button/make-with-label icon))
+          (button/new-from-icon-name icon)
+          (button/new-with-label icon))
     (widget/add-css-class! "flat")
     (widget/set-tooltip-text! tooltip)
     (as-> b (apply action/set-action! b c action-args))))
@@ -104,16 +104,16 @@
 (defn- counter
   "A new counter of class `cls` (Counter or GoalCounter), its state `init`."
   [cls init]
-  (let [c     (class/make cls (assoc init :spacing 6))
+  (let [c     (class/new cls (assoc init :spacing 6))
         goal? (class/instance? GoalCounter c)
-        star  (doto (toggle-button/make)
+        star  (doto (toggle-button/new)
                 (button/set-icon-name! "starred-symbolic")
                 (widget/add-css-class! "flat")
                 (widget/set-tooltip-text! "Star")
                 ;; a boolean property action has a state: the toggle shows it
                 (action/set-action! c :counter :star))
-        title (doto (label/make "") (label/set-xalign! 0) (widget/set-hexpand! true))
-        count (doto (label/make "") (widget/add-css-class! "title-3"))]
+        title (doto (label/new "") (label/set-xalign! 0) (widget/set-hexpand! true))
+        count (doto (label/new "") (widget/add-css-class! "title-3"))]
     (doto c
       (widget/add-css-class! "card")
       (widget/add-css-class! "toolbar")
@@ -137,7 +137,7 @@
 ;; Window
 
 (defn- activate [app]
-  (let [list   (doto (box/make :vertical 6)
+  (let [list   (doto (box/new :vertical 6)
                  (widget/set-margin-start! 12)
                  (widget/set-margin-end! 12)
                  (widget/set-margin-top! 6)
@@ -145,25 +145,25 @@
         n      (atom 0)
         add!   (fn [cls init] (box/append! list (counter cls init)))
         new!   (fn [cls init] (add! cls (update init :title str " " (swap! n inc))))
-        header (header-bar/make)]
+        header (header-bar/new)]
     (action/install! app
       {:new-counter {:accels ["<Control>n"] :on-activate #(new! Counter {:title "Counter"})}
        :new-goal    {:accels ["<Control>g"] :on-activate #(new! GoalCounter {:title "Goal"})}})
-    (header-bar/pack-start! header (doto (button/make-from-icon-name "list-add-symbolic")
+    (header-bar/pack-start! header (doto (button/new-from-icon-name "list-add-symbolic")
                                      (widget/set-tooltip-text! "New counter (Ctrl+N)")
                                      (action/set-action! app :new-counter)))
-    (header-bar/pack-start! header (doto (button/make-with-label "New goal")
+    (header-bar/pack-start! header (doto (button/new-with-label "New goal")
                                      (widget/set-tooltip-text! "New goal counter (Ctrl+G)")
                                      (action/set-action! app :new-goal)))
     (add! Counter {:title "Coffees" :count 2})
     (add! Counter {:title "Push-ups" :starred true})
     (add! GoalCounter {:title "Pages" :count 8 :goal 10})
-    (doto (adw-app-window/make app)
+    (doto (adw-app-window/new app)
       (adw-app-window/set-content!
-       (doto (toolbar-view/make)
+       (doto (toolbar-view/new)
          (toolbar-view/add-top-bar! header)
          (toolbar-view/set-content!
-          (doto (scrolled-window/make)
+          (doto (scrolled-window/new)
             (widget/set-vexpand! true)
             (scrolled-window/set-child! list)))))
       (window/set-title! "Counters")
@@ -171,7 +171,7 @@
       (window/present!))))
 
 (defn -main [& args]
-  (let [app    (doto (adw-app/make "org.cljgi.Counters" #{})
+  (let [app    (doto (adw-app/new "org.cljgi.Counters" #{})
                  (gio-app/connect-activate! activate))
         status (gio-app/run app (cons "counters" args))]
     (own/shutdown!)

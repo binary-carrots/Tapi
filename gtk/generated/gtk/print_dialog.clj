@@ -58,7 +58,7 @@
   []
   (c-gtk-print-dialog-get-type))
 
-(defn make
+(defn new
   "gtk_print_dialog_new
 
   () -> PrintDialog"

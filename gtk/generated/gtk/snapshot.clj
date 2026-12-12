@@ -114,7 +114,7 @@
   []
   (c-gtk-snapshot-get-type))
 
-(defn make
+(defn new
   "gtk_snapshot_new
 
   () -> Snapshot"

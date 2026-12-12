@@ -4,11 +4,12 @@
       gtk_window_set_title      ->  gtk.window/set-title!
       gtk_widget_get_visible    ->  gtk.widget/visible?
       gtk_widget_is_visible     ->  gtk.widget/is-visible?
-      gtk_button_new_with_label ->  gtk.button/make-with-label
+      gtk_button_new_with_label ->  gtk.button/new-with-label
       AdwToolbarView            ->  adw.toolbar-view
       GLArea                    ->  gl-area
 
-  (`make` rather than `new`, because `new` is a Clojure special form.)
+  (`new` is a Clojure special form only unqualified: `button/new` is an
+  ordinary call, and `new` inside a generated namespace is never called.)
 
   Everything here is pure string manipulation, so the generator can be tested
   without touching GTK."
@@ -79,7 +80,7 @@
 ;;                                                is-visible?  (is_ is kept)
 ;;   returns another value (getter)     x         label  child  title
 ;;   returns nothing, no out-params     verb!     set-label!  add-top-bar!  present!
-;;   constructor                        make...   make  make-with-label
+;;   constructor                        new...    new  new-with-label
 ;;   anything else                      plain kebab-case, no decoration
 ;;
 ;; "Anything else" covers functions that return a value *and* have effects
@@ -150,10 +151,7 @@
   [callable]
   (let [n (:name callable)]
     (if (= :constructor (:kind callable))
-      (cond
-        (= n "new")                 "make"
-        (str/starts-with? n "new_") (str "make-" (snake->kebab (subs n 4)))
-        :else                       (snake->kebab n))
+      (snake->kebab n)
       (cond
         (predicate? callable) (str (snake->kebab (predicate-stem n)) "?")
         (getter? callable)    (snake->kebab (subs n 4))

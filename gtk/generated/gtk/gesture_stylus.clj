@@ -31,7 +31,7 @@
   []
   (c-gtk-gesture-stylus-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_stylus_new
 
   () -> Gesture"

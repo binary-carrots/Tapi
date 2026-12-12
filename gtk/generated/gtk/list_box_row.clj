@@ -43,7 +43,7 @@
   []
   (c-gtk-list-box-row-get-type))
 
-(defn make
+(defn new
   "gtk_list_box_row_new
 
   () -> Widget"

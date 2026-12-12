@@ -49,14 +49,14 @@
 
 (obj/final-type! :AdwSwipeTracker)
 
-(defn make
+(defn new
   "adw_swipe_tracker_new
 
   (swipeable: Swipeable) -> SwipeTracker"
   [swipeable]
   (let [swipeable-ptr (obj/checked-ptr swipeable tc-adw-swipeable)]
     (when (nil? swipeable-ptr)
-      (tapi/bad-argument! "adw.swipe-tracker/make" "swipeable" :type "AdwSwipeable" swipeable))
+      (tapi/bad-argument! "adw.swipe-tracker/new" "swipeable" :type "AdwSwipeable" swipeable))
     (own/adopt (obj/keep-alive (c-adw-swipe-tracker-new swipeable-ptr) swipeable))))
 
 (defn allow-long-swipes?

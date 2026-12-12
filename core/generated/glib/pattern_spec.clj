@@ -23,13 +23,13 @@
   []
   (c-g-pattern-spec-get-type))
 
-(defn make
+(defn new
   "g_pattern_spec_new
 
   (pattern: utf8) -> PatternSpec"
   [pattern]
   (when-not (string? pattern)
-    (tapi/bad-argument! "glib.pattern-spec/make" "pattern" :string "utf8" pattern))
+    (tapi/bad-argument! "glib.pattern-spec/new" "pattern" :string "utf8" pattern))
   (boxed/adopt (c-g-pattern-spec-get-type) (c-g-pattern-spec-new pattern)))
 
 (defn copy

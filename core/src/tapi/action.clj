@@ -44,7 +44,7 @@
   its own (a GSimpleActionGroup, which is a GActionMap). Its actions reach
   buttons once the group is inserted into a widget under a prefix:
 
-      (def group (action/install! (simple-action-group/make)
+      (def group (action/install! (simple-action-group/new)
                    {:save #(save! doc) :close #(close! doc)}))
       (widget/insert-action-group! win \"doc\" group)  ; doc.save, doc.close
       (action/set-action! btn group :doc :save)
@@ -243,7 +243,7 @@
     (add-watch a key
                (fn [k a _ new]
                  (if-let [act (.get ref)]
-                   (variant/call-with (variant/make state-type new)
+                   (variant/call-with (variant/new state-type new)
                                       #(simple-action-set-state (obj/ptr act) %))
                    (remove-watch a k))))
     ;; GTK asks (a toggle, a radio choice): the atom decides, through its
@@ -271,7 +271,7 @@
         ;; a state that does not fit its type, or has none to infer, is a
         ;; mistake in the spec: say which action
         action     (try (let [st (when stateful?
-                                   (or state-type (variant/type-string (variant/make first-st))))]
+                                   (or state-type (variant/type-string (variant/new first-st))))]
                           (new-action n param-type st first-st))
                         (catch clojure.lang.ExceptionInfo e
                           (bad! (str "action " nm ": " (ex-message e))
@@ -708,7 +708,7 @@
         ;; any moment where the name and the target do not fit
         (actionable-set-action-name w 0)
         (if pt
-          (variant/call-with (try (variant/make pt value)
+          (variant/call-with (try (variant/new pt value)
                                   (catch clojure.lang.ExceptionInfo e
                                     (bad! (str "action " name ": " (ex-message e))
                                           (merge (ex-data e) {:type :tapi/bad-action :action name}))))

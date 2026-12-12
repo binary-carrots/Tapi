@@ -32,31 +32,31 @@
   []
   (c-g-themed-icon-get-type))
 
-(defn make
+(defn new
   "g_themed_icon_new
 
   (iconname: utf8) -> ThemedIcon"
   [iconname]
   (when-not (string? iconname)
-    (tapi/bad-argument! "gio.themed-icon/make" "iconname" :string "utf8" iconname))
+    (tapi/bad-argument! "gio.themed-icon/new" "iconname" :string "utf8" iconname))
   (own/adopt (c-g-themed-icon-new iconname)))
 
-(defn make-from-names
+(defn new-from-names
   "g_themed_icon_new_from_names
 
   (iconnames: utf8[], len: gint) -> ThemedIcon"
   [iconnames]
   (when-not (tapi/strings? iconnames)
-    (tapi/bad-argument! "gio.themed-icon/make-from-names" "iconnames" :strings "utf8[]" iconnames))
+    (tapi/bad-argument! "gio.themed-icon/new-from-names" "iconnames" :strings "utf8[]" iconnames))
   (own/adopt (tapi/call-with-strv iconnames (fn [iconnames-p] (c-g-themed-icon-new-from-names iconnames-p (count iconnames))))))
 
-(defn make-with-default-fallbacks
+(defn new-with-default-fallbacks
   "g_themed_icon_new_with_default_fallbacks
 
   (iconname: utf8) -> ThemedIcon"
   [iconname]
   (when-not (string? iconname)
-    (tapi/bad-argument! "gio.themed-icon/make-with-default-fallbacks" "iconname" :string "utf8" iconname))
+    (tapi/bad-argument! "gio.themed-icon/new-with-default-fallbacks" "iconname" :string "utf8" iconname))
   (own/adopt (c-g-themed-icon-new-with-default-fallbacks iconname)))
 
 (defn append-name!

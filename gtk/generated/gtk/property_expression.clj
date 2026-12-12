@@ -27,22 +27,22 @@
   []
   (c-gtk-property-expression-get-type))
 
-(defn make
+(defn new
   "gtk_property_expression_new
 
   (this_type: GType, expression: Expression, property_name: utf8) -> PropertyExpression"
   [this-type expression property-name]
   (when-not (and (integer? this-type) (<= 0 this-type 18446744073709551615))
-    (tapi/bad-argument! "gtk.property-expression/make" "this-type" :integer "GType" this-type 0 18446744073709551615))
+    (tapi/bad-argument! "gtk.property-expression/new" "this-type" :integer "GType" this-type 0 18446744073709551615))
   (c-gtk-property-expression-new this-type (tapi/->ptr expression) (tapi/->name property-name)))
 
-(defn make-for-pspec
+(defn new-for-pspec
   "gtk_property_expression_new_for_pspec
 
   (expression: Expression, pspec: GObject.ParamSpec) -> PropertyExpression"
   [expression pspec]
   (when (nil? pspec)
-    (tapi/bad-argument! "gtk.property-expression/make-for-pspec" "pspec" :not-nil "GObject.ParamSpec" pspec))
+    (tapi/bad-argument! "gtk.property-expression/new-for-pspec" "pspec" :not-nil "GObject.ParamSpec" pspec))
   (c-gtk-property-expression-new-for-pspec (tapi/->ptr expression) pspec))
 
 (defn expression

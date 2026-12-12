@@ -31,14 +31,14 @@
   []
   (c-gtk-media-controls-get-type))
 
-(defn make
+(defn new
   "gtk_media_controls_new
 
   (stream: MediaStream) -> Widget"
   [stream]
   (let [stream-ptr (obj/checked-ptr stream tc-gtk-media-stream)]
     (when (and (some? stream) (nil? stream-ptr))
-      (tapi/bad-argument! "gtk.media-controls/make" "stream" :type "GtkMediaStream" stream))
+      (tapi/bad-argument! "gtk.media-controls/new" "stream" :type "GtkMediaStream" stream))
     (own/acquire (obj/keep-alive (c-gtk-media-controls-new (tapi/->ptr stream-ptr)) stream))))
 
 (defn media-stream

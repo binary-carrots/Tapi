@@ -65,7 +65,7 @@
   []
   (c-gtk-popover-get-type))
 
-(defn make
+(defn new
   "gtk_popover_new
 
   () -> Widget"

@@ -28,7 +28,7 @@
   []
   (c-gtk-gesture-drag-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_drag_new
 
   () -> Gesture"

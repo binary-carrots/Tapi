@@ -49,49 +49,49 @@
   []
   (c-gtk-picture-get-type))
 
-(defn make
+(defn new
   "gtk_picture_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-picture-new)))
 
-(defn make-for-file
+(defn new-for-file
   "gtk_picture_new_for_file
 
   (file: Gio.File) -> Widget"
   [file]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (and (some? file) (nil? file-ptr))
-      (tapi/bad-argument! "gtk.picture/make-for-file" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.picture/new-for-file" "file" :type "GFile" file))
     (own/acquire (obj/keep-alive (c-gtk-picture-new-for-file (tapi/->ptr file-ptr)) file))))
 
-(defn make-for-filename
+(defn new-for-filename
   "gtk_picture_new_for_filename
 
   (filename: filename) -> Widget"
   [filename]
   (when-not (or (nil? filename) (string? filename))
-    (tapi/bad-argument! "gtk.picture/make-for-filename" "filename" :string-or-nil "filename" filename))
+    (tapi/bad-argument! "gtk.picture/new-for-filename" "filename" :string-or-nil "filename" filename))
   (own/acquire (tapi/call-with-cstring filename (fn [filename-p] (c-gtk-picture-new-for-filename filename-p)))))
 
-(defn make-for-paintable
+(defn new-for-paintable
   "gtk_picture_new_for_paintable
 
   (paintable: Gdk.Paintable) -> Widget"
   [paintable]
   (let [paintable-ptr (obj/checked-ptr paintable tc-gdk-paintable)]
     (when (and (some? paintable) (nil? paintable-ptr))
-      (tapi/bad-argument! "gtk.picture/make-for-paintable" "paintable" :type "GdkPaintable" paintable))
+      (tapi/bad-argument! "gtk.picture/new-for-paintable" "paintable" :type "GdkPaintable" paintable))
     (own/acquire (obj/keep-alive (c-gtk-picture-new-for-paintable (tapi/->ptr paintable-ptr)) paintable))))
 
-(defn make-for-resource
+(defn new-for-resource
   "gtk_picture_new_for_resource
 
   (resource_path: utf8) -> Widget"
   [resource-path]
   (when-not (or (nil? resource-path) (string? resource-path))
-    (tapi/bad-argument! "gtk.picture/make-for-resource" "resource-path" :string-or-nil "utf8" resource-path))
+    (tapi/bad-argument! "gtk.picture/new-for-resource" "resource-path" :string-or-nil "utf8" resource-path))
   (own/acquire (tapi/call-with-cstring resource-path (fn [resource-path-p] (c-gtk-picture-new-for-resource resource-path-p)))))
 
 (defn alternative-text

@@ -66,40 +66,40 @@
   []
   (c-gtk-builder-get-type))
 
-(defn make
+(defn new
   "gtk_builder_new
 
   () -> Builder"
   []
   (own/adopt (c-gtk-builder-new)))
 
-(defn make-from-file
+(defn new-from-file
   "gtk_builder_new_from_file
 
   (filename: filename) -> Builder"
   [filename]
   (when-not (string? filename)
-    (tapi/bad-argument! "gtk.builder/make-from-file" "filename" :string "filename" filename))
+    (tapi/bad-argument! "gtk.builder/new-from-file" "filename" :string "filename" filename))
   (own/adopt (c-gtk-builder-new-from-file filename)))
 
-(defn make-from-resource
+(defn new-from-resource
   "gtk_builder_new_from_resource
 
   (resource_path: utf8) -> Builder"
   [resource-path]
   (when-not (string? resource-path)
-    (tapi/bad-argument! "gtk.builder/make-from-resource" "resource-path" :string "utf8" resource-path))
+    (tapi/bad-argument! "gtk.builder/new-from-resource" "resource-path" :string "utf8" resource-path))
   (own/adopt (c-gtk-builder-new-from-resource resource-path)))
 
-(defn make-from-string
+(defn new-from-string
   "gtk_builder_new_from_string
 
   (string: utf8, length: gssize) -> Builder"
   [string length]
   (when-not (string? string)
-    (tapi/bad-argument! "gtk.builder/make-from-string" "string" :string "utf8" string))
+    (tapi/bad-argument! "gtk.builder/new-from-string" "string" :string "utf8" string))
   (when-not (and (integer? length) (<= -9223372036854775808 length 9223372036854775807))
-    (tapi/bad-argument! "gtk.builder/make-from-string" "length" :integer "gssize" length -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "gtk.builder/new-from-string" "length" :integer "gssize" length -9223372036854775808 9223372036854775807))
   (own/adopt (c-gtk-builder-new-from-string string length)))
 
 (defn add-from-file

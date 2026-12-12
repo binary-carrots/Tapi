@@ -28,7 +28,7 @@
   []
   (c-g-tcp-wrapper-connection-get-type))
 
-(defn make
+(defn new
   "g_tcp_wrapper_connection_new
 
   (base_io_stream: IOStream, socket: Socket) -> SocketConnection"
@@ -36,9 +36,9 @@
   (let [base-io-stream-ptr (obj/checked-ptr base-io-stream tc-gio-stream)
         socket-ptr (obj/checked-ptr socket tc-g-socket)]
     (when (nil? base-io-stream-ptr)
-      (tapi/bad-argument! "gio.tcp-wrapper-connection/make" "base-io-stream" :type "GIOStream" base-io-stream))
+      (tapi/bad-argument! "gio.tcp-wrapper-connection/new" "base-io-stream" :type "GIOStream" base-io-stream))
     (when (nil? socket-ptr)
-      (tapi/bad-argument! "gio.tcp-wrapper-connection/make" "socket" :type "GSocket" socket))
+      (tapi/bad-argument! "gio.tcp-wrapper-connection/new" "socket" :type "GSocket" socket))
     (own/adopt (obj/keep-alive (c-g-tcp-wrapper-connection-new base-io-stream-ptr socket-ptr) base-io-stream socket))))
 
 (defn base-io-stream

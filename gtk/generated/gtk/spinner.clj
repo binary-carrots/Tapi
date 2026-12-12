@@ -34,7 +34,7 @@
 
 (obj/final-type! :GtkSpinner)
 
-(defn make
+(defn new
   "gtk_spinner_new
 
   () -> Widget"

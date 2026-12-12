@@ -31,14 +31,14 @@
   []
   (c-gtk-selection-filter-model-get-type))
 
-(defn make
+(defn new
   "gtk_selection_filter_model_new
 
   (model: SelectionModel) -> SelectionFilterModel"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-gtk-selection-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.selection-filter-model/make" "model" :type "GtkSelectionModel" model))
+      (tapi/bad-argument! "gtk.selection-filter-model/new" "model" :type "GtkSelectionModel" model))
     (own/adopt (obj/keep-alive (c-gtk-selection-filter-model-new (tapi/->ptr model-ptr)) model))))
 
 (defn model

@@ -44,23 +44,23 @@
   []
   (c-gtk-adjustment-get-type))
 
-(defn make
+(defn new
   "gtk_adjustment_new
 
   (value: gdouble, lower: gdouble, upper: gdouble, step_increment: gdouble, page_increment: gdouble, page_size: gdouble) -> Adjustment"
   [value lower upper step-increment page-increment page-size]
   (when-not (number? value)
-    (tapi/bad-argument! "gtk.adjustment/make" "value" :number "gdouble" value))
+    (tapi/bad-argument! "gtk.adjustment/new" "value" :number "gdouble" value))
   (when-not (number? lower)
-    (tapi/bad-argument! "gtk.adjustment/make" "lower" :number "gdouble" lower))
+    (tapi/bad-argument! "gtk.adjustment/new" "lower" :number "gdouble" lower))
   (when-not (number? upper)
-    (tapi/bad-argument! "gtk.adjustment/make" "upper" :number "gdouble" upper))
+    (tapi/bad-argument! "gtk.adjustment/new" "upper" :number "gdouble" upper))
   (when-not (number? step-increment)
-    (tapi/bad-argument! "gtk.adjustment/make" "step-increment" :number "gdouble" step-increment))
+    (tapi/bad-argument! "gtk.adjustment/new" "step-increment" :number "gdouble" step-increment))
   (when-not (number? page-increment)
-    (tapi/bad-argument! "gtk.adjustment/make" "page-increment" :number "gdouble" page-increment))
+    (tapi/bad-argument! "gtk.adjustment/new" "page-increment" :number "gdouble" page-increment))
   (when-not (number? page-size)
-    (tapi/bad-argument! "gtk.adjustment/make" "page-size" :number "gdouble" page-size))
+    (tapi/bad-argument! "gtk.adjustment/new" "page-size" :number "gdouble" page-size))
   (own/acquire (c-gtk-adjustment-new (double value) (double lower) (double upper) (double step-increment) (double page-increment) (double page-size))))
 
 (defn clamp-page!

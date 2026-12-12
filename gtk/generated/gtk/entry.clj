@@ -110,21 +110,21 @@
   []
   (c-gtk-entry-get-type))
 
-(defn make
+(defn new
   "gtk_entry_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-entry-new)))
 
-(defn make-with-buffer
+(defn new-with-buffer
   "gtk_entry_new_with_buffer
 
   (buffer: EntryBuffer) -> Widget"
   [buffer]
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-entry-buffer)]
     (when (nil? buffer-ptr)
-      (tapi/bad-argument! "gtk.entry/make-with-buffer" "buffer" :type "GtkEntryBuffer" buffer))
+      (tapi/bad-argument! "gtk.entry/new-with-buffer" "buffer" :type "GtkEntryBuffer" buffer))
     (own/acquire (obj/keep-alive (c-gtk-entry-new-with-buffer buffer-ptr) buffer))))
 
 (defn activates-default?

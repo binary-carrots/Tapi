@@ -104,7 +104,7 @@
 
 (obj/final-type! :GtkListBox)
 
-(defn make
+(defn new
   "gtk_list_box_new
 
   () -> Widget"

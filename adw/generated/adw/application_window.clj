@@ -41,14 +41,14 @@
   []
   (c-adw-application-window-get-type))
 
-(defn make
+(defn new
   "adw_application_window_new
 
   (app: Gtk.Application) -> Gtk.Widget"
   [app]
   (let [app-ptr (obj/checked-ptr app tc-gtk-application)]
     (when (nil? app-ptr)
-      (tapi/bad-argument! "adw.application-window/make" "app" :type "GtkApplication" app))
+      (tapi/bad-argument! "adw.application-window/new" "app" :type "GtkApplication" app))
     (own/acquire (obj/keep-alive (c-adw-application-window-new app-ptr) app))))
 
 (defn add-breakpoint!

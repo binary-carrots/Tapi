@@ -37,7 +37,7 @@
   []
   (c-gtk-flow-box-child-get-type))
 
-(defn make
+(defn new
   "gtk_flow_box_child_new
 
   () -> Widget"

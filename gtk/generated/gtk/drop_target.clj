@@ -40,13 +40,13 @@
   []
   (c-gtk-drop-target-get-type))
 
-(defn make
+(defn new
   "gtk_drop_target_new
 
   (type: GType, actions: Gdk.DragAction) -> DropTarget"
   [type actions]
   (when-not (and (integer? type) (<= 0 type 18446744073709551615))
-    (tapi/bad-argument! "gtk.drop-target/make" "type" :integer "GType" type 0 18446744073709551615))
+    (tapi/bad-argument! "gtk.drop-target/new" "type" :integer "GType" type 0 18446744073709551615))
   (own/adopt (c-gtk-drop-target-new type (tapi/->flags gdk.enums/drag-action actions))))
 
 (defn actions

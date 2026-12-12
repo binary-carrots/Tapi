@@ -32,12 +32,12 @@
 
 (obj/final-type! :AdwCallbackAnimationTarget)
 
-(defn make
+(defn new
   "adw_callback_animation_target_new
 
   (callback: AnimationTargetFunc, user_data: gpointer, destroy: GLib.DestroyNotify) -> AnimationTarget"
   [callback]
   (when-not (fn? callback)
-    (tapi/bad-argument! "adw.callback-animation-target/make" "callback" :function "AnimationTargetFunc" callback))
+    (tapi/bad-argument! "adw.callback-animation-target/new" "callback" :function "AnimationTargetFunc" callback))
   (own/adopt (callback/with-callback cb-adw-animation-target-func :notified callback nil (fn [callback-id] (c-adw-callback-animation-target-new (callback/pointer cb-adw-animation-target-func callback) callback-id (callback/destroy callback))))))
 

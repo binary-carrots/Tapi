@@ -34,14 +34,14 @@
 
 (obj/final-type! :AdwLayout)
 
-(defn make
+(defn new
   "adw_layout_new
 
   (content: Gtk.Widget) -> Layout"
   [content]
   (let [content-ptr (obj/checked-ptr content tc-gtk-widget)]
     (when (nil? content-ptr)
-      (tapi/bad-argument! "adw.layout/make" "content" :type "GtkWidget" content))
+      (tapi/bad-argument! "adw.layout/new" "content" :type "GtkWidget" content))
     (own/adopt (obj/keep-alive (c-adw-layout-new content-ptr) content))))
 
 (defn content

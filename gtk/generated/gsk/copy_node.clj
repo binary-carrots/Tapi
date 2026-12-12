@@ -24,13 +24,13 @@
   []
   (c-gsk-copy-node-get-type))
 
-(defn make
+(defn new
   "gsk_copy_node_new
 
   (child: RenderNode) -> CopyNode"
   [child]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.copy-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.copy-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (c-gsk-copy-node-new child))
 
 (defn child

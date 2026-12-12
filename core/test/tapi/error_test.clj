@@ -22,7 +22,7 @@
   (testing "a GLib, a Gio and a variant error, from the functions that raise them"
     (is (= {:type :tapi/gerror :error :g-key-file-error/group-not-found
             :domain "g-key-file-error-quark" :code 4}
-           (data-of #(key-file/get-string (key-file/make) "g" "k"))))
+           (data-of #(key-file/get-string (key-file/new) "g" "k"))))
     (is (= :g-io-error/not-found
            (:error (data-of #(file/load-contents (file/new-for-path "/nonexistent/x"))))))
     (is (= "g-variant-parse-error" (namespace (:error (data-of #(variant/parse "[1,")))))))

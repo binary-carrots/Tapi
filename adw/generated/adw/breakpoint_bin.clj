@@ -35,7 +35,7 @@
   []
   (c-adw-breakpoint-bin-get-type))
 
-(defn make
+(defn new
   "adw_breakpoint_bin_new
 
   () -> Gtk.Widget"

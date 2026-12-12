@@ -50,7 +50,7 @@
   []
   (c-gtk-grid-view-get-type))
 
-(defn make
+(defn new
   "gtk_grid_view_new
 
   (model: SelectionModel, factory: ListItemFactory) -> Widget
@@ -61,9 +61,9 @@
   (let [model-ptr (obj/checked-ptr model tc-gtk-selection-model)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.grid-view/make" "model" :type "GtkSelectionModel" model))
+      (tapi/bad-argument! "gtk.grid-view/new" "model" :type "GtkSelectionModel" model))
     (when (and (some? factory) (nil? factory-ptr))
-      (tapi/bad-argument! "gtk.grid-view/make" "factory" :type "GtkListItemFactory" factory))
+      (tapi/bad-argument! "gtk.grid-view/new" "factory" :type "GtkListItemFactory" factory))
     (let [held-by (own/acquire (obj/keep-alive (c-gtk-grid-view-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> factory-ptr own/ref!))) model factory))] (own/hold-after! held-by factory held-by))))
 
 (defn enable-rubberband?

@@ -46,7 +46,7 @@
 
 (obj/final-type! :AdwToggleGroup)
 
-(defn make
+(defn new
   "adw_toggle_group_new
 
   () -> Gtk.Widget"

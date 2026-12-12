@@ -21,8 +21,8 @@
             [gtk.window :as window]))
 
 (defn- open-window! [app]
-  (let [b (button/make-with-label "Close")
-        w (doto (window/make)
+  (let [b (button/new-with-label "Close")
+        w (doto (window/new)
             (window/set-application! app)
             (window/set-title! "Command line")
             (window/set-default-size! 300 120)
@@ -55,7 +55,7 @@
     status))
 
 (defn -main [& args]
-  (let [app    (doto (gtk-app/make "org.cljgi.AppCommandLine" #{:handles-command-line})
+  (let [app    (doto (gtk-app/new "org.cljgi.AppCommandLine" #{:handles-command-line})
                  (gio-app/connect-command-line! command-line))
         status (gio-app/run app (cons "app-command-line" args))]
     (own/shutdown!)

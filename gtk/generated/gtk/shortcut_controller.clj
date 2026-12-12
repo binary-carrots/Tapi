@@ -39,21 +39,21 @@
   []
   (c-gtk-shortcut-controller-get-type))
 
-(defn make
+(defn new
   "gtk_shortcut_controller_new
 
   () -> EventController"
   []
   (own/adopt (c-gtk-shortcut-controller-new)))
 
-(defn make-for-model
+(defn new-for-model
   "gtk_shortcut_controller_new_for_model
 
   (model: Gio.ListModel) -> EventController"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (nil? model-ptr)
-      (tapi/bad-argument! "gtk.shortcut-controller/make-for-model" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.shortcut-controller/new-for-model" "model" :type "GListModel" model))
     (own/adopt (obj/keep-alive (c-gtk-shortcut-controller-new-for-model model-ptr) model))))
 
 (defn add-shortcut!

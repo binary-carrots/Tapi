@@ -59,7 +59,7 @@
   []
   (c-pango-font-description-get-type))
 
-(defn make
+(defn new
   "pango_font_description_new
 
   () -> FontDescription"

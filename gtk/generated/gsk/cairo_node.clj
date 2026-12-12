@@ -35,13 +35,13 @@
   []
   (c-gsk-cairo-node-get-type))
 
-(defn make
+(defn new
   "gsk_cairo_node_new
 
   (bounds: Graphene.Rect) -> CairoNode"
   [bounds]
   (when (nil? bounds)
-    (tapi/bad-argument! "gsk.cairo-node/make" "bounds" :not-nil "Graphene.Rect" bounds))
+    (tapi/bad-argument! "gsk.cairo-node/new" "bounds" :not-nil "Graphene.Rect" bounds))
   (obj/keep-alive (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (c-gsk-cairo-node-new bounds-p))) bounds))
 
 (defn draw-context

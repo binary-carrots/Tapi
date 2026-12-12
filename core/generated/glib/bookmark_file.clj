@@ -60,7 +60,7 @@
   []
   (c-g-bookmark-file-get-type))
 
-(defn make
+(defn new
   "g_bookmark_file_new
 
   () -> BookmarkFile"

@@ -29,16 +29,16 @@
   []
   (c-g-dbus-object-proxy-get-type))
 
-(defn make
+(defn new
   "g_dbus_object_proxy_new
 
   (connection: DBusConnection, object_path: utf8) -> DBusObjectProxy"
   [connection object-path]
   (let [connection-ptr (obj/checked-ptr connection tc-g-dbus-connection)]
     (when (nil? connection-ptr)
-      (tapi/bad-argument! "gio.dbus-object-proxy/make" "connection" :type "GDBusConnection" connection))
+      (tapi/bad-argument! "gio.dbus-object-proxy/new" "connection" :type "GDBusConnection" connection))
     (when-not (string? object-path)
-      (tapi/bad-argument! "gio.dbus-object-proxy/make" "object-path" :string "utf8" object-path))
+      (tapi/bad-argument! "gio.dbus-object-proxy/new" "object-path" :string "utf8" object-path))
     (own/adopt (obj/keep-alive (c-g-dbus-object-proxy-new connection-ptr object-path) connection))))
 
 (defn connection

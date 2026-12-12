@@ -86,31 +86,31 @@
   [m]
   (boxed/from-map rec-g-lib-date m))
 
-(defn make
+(defn new
   "g_date_new
 
   () -> Date"
   []
   (boxed/adopt rec-g-lib-date (c-g-date-new)))
 
-(defn make-dmy
+(defn new-dmy
   "g_date_new_dmy
 
   (day: DateDay, month: DateMonth, year: DateYear) -> Date"
   [day month year]
   (when-not (and (integer? day) (<= 0 day 255))
-    (tapi/bad-argument! "glib.date/make-dmy" "day" :integer "DateDay" day 0 255))
+    (tapi/bad-argument! "glib.date/new-dmy" "day" :integer "DateDay" day 0 255))
   (when-not (and (integer? year) (<= 0 year 65535))
-    (tapi/bad-argument! "glib.date/make-dmy" "year" :integer "DateYear" year 0 65535))
+    (tapi/bad-argument! "glib.date/new-dmy" "year" :integer "DateYear" year 0 65535))
   (boxed/adopt rec-g-lib-date (c-g-date-new-dmy day (tapi/->enum glib.enums/date-month month) year)))
 
-(defn make-julian
+(defn new-julian
   "g_date_new_julian
 
   (julian_day: guint32) -> Date"
   [julian-day]
   (when-not (and (integer? julian-day) (<= 0 julian-day 4294967295))
-    (tapi/bad-argument! "glib.date/make-julian" "julian-day" :integer "guint32" julian-day 0 4294967295))
+    (tapi/bad-argument! "glib.date/new-julian" "julian-day" :integer "guint32" julian-day 0 4294967295))
   (boxed/adopt rec-g-lib-date (c-g-date-new-julian julian-day)))
 
 (defn add-days!

@@ -51,7 +51,7 @@
 
 (obj/final-type! :AdwNavigationSplitView)
 
-(defn make
+(defn new
   "adw_navigation_split_view_new
 
   () -> Gtk.Widget"

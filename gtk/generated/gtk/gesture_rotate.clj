@@ -27,7 +27,7 @@
   []
   (c-gtk-gesture-rotate-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_rotate_new
 
   () -> Gesture"

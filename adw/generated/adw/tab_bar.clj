@@ -53,7 +53,7 @@
 
 (obj/final-type! :AdwTabBar)
 
-(defn make
+(defn new
   "adw_tab_bar_new
 
   () -> TabBar"

@@ -20,7 +20,7 @@
   []
   (c-gsk-gl-renderer-get-type))
 
-(defn make
+(defn new
   "gsk_gl_renderer_new
 
   () -> Renderer"

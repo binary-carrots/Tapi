@@ -26,13 +26,13 @@
   []
   (c-gtk-mnemonic-trigger-get-type))
 
-(defn make
+(defn new
   "gtk_mnemonic_trigger_new
 
   (keyval: guint) -> MnemonicTrigger"
   [keyval]
   (when-not (and (integer? keyval) (<= 0 keyval 4294967295))
-    (tapi/bad-argument! "gtk.mnemonic-trigger/make" "keyval" :integer "guint" keyval 0 4294967295))
+    (tapi/bad-argument! "gtk.mnemonic-trigger/new" "keyval" :integer "guint" keyval 0 4294967295))
   (own/adopt (c-gtk-mnemonic-trigger-new keyval)))
 
 (defn keyval

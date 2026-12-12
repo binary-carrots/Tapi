@@ -37,16 +37,16 @@
   []
   (c-g-inet-address-mask-get-type))
 
-(defn make
+(defn new
   "g_inet_address_mask_new
 
   (addr: InetAddress, length: guint) -> InetAddressMask"
   [addr length]
   (let [addr-ptr (obj/checked-ptr addr tc-g-inet-address)]
     (when (nil? addr-ptr)
-      (tapi/bad-argument! "gio.inet-address-mask/make" "addr" :type "GInetAddress" addr))
+      (tapi/bad-argument! "gio.inet-address-mask/new" "addr" :type "GInetAddress" addr))
     (when-not (and (integer? length) (<= 0 length 4294967295))
-      (tapi/bad-argument! "gio.inet-address-mask/make" "length" :integer "guint" length 0 4294967295))
+      (tapi/bad-argument! "gio.inet-address-mask/new" "length" :integer "guint" length 0 4294967295))
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-g-inet-address-mask-new addr-ptr length err) addr)]
@@ -55,13 +55,13 @@
         (finally
           (ffi/free err))))))
 
-(defn make-from-string
+(defn new-from-string
   "g_inet_address_mask_new_from_string
 
   (mask_string: utf8) -> InetAddressMask"
   [mask-string]
   (when-not (string? mask-string)
-    (tapi/bad-argument! "gio.inet-address-mask/make-from-string" "mask-string" :string "utf8" mask-string))
+    (tapi/bad-argument! "gio.inet-address-mask/new-from-string" "mask-string" :string "utf8" mask-string))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-inet-address-mask-new-from-string mask-string err)]

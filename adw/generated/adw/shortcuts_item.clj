@@ -39,26 +39,26 @@
 
 (obj/final-type! :AdwShortcutsItem)
 
-(defn make
+(defn new
   "adw_shortcuts_item_new
 
   (title: utf8, accelerator: utf8) -> ShortcutsItem"
   [title accelerator]
   (when-not (string? title)
-    (tapi/bad-argument! "adw.shortcuts-item/make" "title" :string "utf8" title))
+    (tapi/bad-argument! "adw.shortcuts-item/new" "title" :string "utf8" title))
   (when-not (string? accelerator)
-    (tapi/bad-argument! "adw.shortcuts-item/make" "accelerator" :string "utf8" accelerator))
+    (tapi/bad-argument! "adw.shortcuts-item/new" "accelerator" :string "utf8" accelerator))
   (own/adopt (c-adw-shortcuts-item-new title accelerator)))
 
-(defn make-from-action
+(defn new-from-action
   "adw_shortcuts_item_new_from_action
 
   (title: utf8, action_name: utf8) -> ShortcutsItem"
   [title action-name]
   (when-not (string? title)
-    (tapi/bad-argument! "adw.shortcuts-item/make-from-action" "title" :string "utf8" title))
+    (tapi/bad-argument! "adw.shortcuts-item/new-from-action" "title" :string "utf8" title))
   (when-not (string? action-name)
-    (tapi/bad-argument! "adw.shortcuts-item/make-from-action" "action-name" :string "utf8" action-name))
+    (tapi/bad-argument! "adw.shortcuts-item/new-from-action" "action-name" :string "utf8" action-name))
   (own/adopt (c-adw-shortcuts-item-new-from-action title action-name)))
 
 (defn accelerator

@@ -32,14 +32,14 @@
   []
   (c-gtk-flatten-list-model-get-type))
 
-(defn make
+(defn new
   "gtk_flatten_list_model_new
 
   (model: Gio.ListModel) -> FlattenListModel"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.flatten-list-model/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.flatten-list-model/new" "model" :type "GListModel" model))
     (own/adopt (obj/keep-alive (c-gtk-flatten-list-model-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
 
 (defn model

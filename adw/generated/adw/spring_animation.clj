@@ -47,7 +47,7 @@
 
 (obj/final-type! :AdwSpringAnimation)
 
-(defn make
+(defn new
   "adw_spring_animation_new
 
   (widget: Gtk.Widget, from: gdouble, to: gdouble, spring_params: SpringParams, target: AnimationTarget) -> Animation"
@@ -55,15 +55,15 @@
   (let [widget-ptr (obj/checked-ptr widget tc-gtk-widget)
         target-ptr (obj/checked-ptr target tc-adw-animation-target)]
     (when (nil? widget-ptr)
-      (tapi/bad-argument! "adw.spring-animation/make" "widget" :type "GtkWidget" widget))
+      (tapi/bad-argument! "adw.spring-animation/new" "widget" :type "GtkWidget" widget))
     (when-not (number? from)
-      (tapi/bad-argument! "adw.spring-animation/make" "from" :number "gdouble" from))
+      (tapi/bad-argument! "adw.spring-animation/new" "from" :number "gdouble" from))
     (when-not (number? to)
-      (tapi/bad-argument! "adw.spring-animation/make" "to" :number "gdouble" to))
+      (tapi/bad-argument! "adw.spring-animation/new" "to" :number "gdouble" to))
     (when (nil? spring-params)
-      (tapi/bad-argument! "adw.spring-animation/make" "spring-params" :not-nil "Adw.SpringParams" spring-params))
+      (tapi/bad-argument! "adw.spring-animation/new" "spring-params" :not-nil "Adw.SpringParams" spring-params))
     (when (nil? target-ptr)
-      (tapi/bad-argument! "adw.spring-animation/make" "target" :type "AdwAnimationTarget" target))
+      (tapi/bad-argument! "adw.spring-animation/new" "target" :type "AdwAnimationTarget" target))
     (own/acquire (obj/keep-alive (c-adw-spring-animation-new widget-ptr (double from) (double to) (boxed/dup (c-adw-spring-params-get-type) spring-params) (own/ref! target-ptr)) widget spring-params target))))
 
 (defn calculate-value

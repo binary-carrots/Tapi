@@ -25,13 +25,13 @@
   []
   (c-g-settings-schema-source-get-type))
 
-(defn make-from-directory
+(defn new-from-directory
   "g_settings_schema_source_new_from_directory
 
   (directory: filename, parent: SettingsSchemaSource, trusted: gboolean) -> SettingsSchemaSource"
   [directory parent trusted]
   (when-not (string? directory)
-    (tapi/bad-argument! "gio.settings-schema-source/make-from-directory" "directory" :string "filename" directory))
+    (tapi/bad-argument! "gio.settings-schema-source/new-from-directory" "directory" :string "filename" directory))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (obj/keep-alive (c-g-settings-schema-source-new-from-directory directory (tapi/->ptr (boxed/ptr parent)) (tapi/->gboolean trusted) err) parent)]

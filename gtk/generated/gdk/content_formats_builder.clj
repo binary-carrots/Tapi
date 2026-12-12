@@ -25,7 +25,7 @@
   []
   (c-gdk-content-formats-builder-get-type))
 
-(defn make
+(defn new
   "gdk_content_formats_builder_new
 
   () -> ContentFormatsBuilder"

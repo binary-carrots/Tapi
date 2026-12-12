@@ -41,9 +41,9 @@
 (own/claim-main-thread!)
 
 ;; GList, transfer=container: the selected rows of a list box
-(let [lb   (doto (list-box/make) (list-box/set-selection-mode! :multiple))
+(let [lb   (doto (list-box/new) (list-box/set-selection-mode! :multiple))
       rows (vec (for [s ["a" "b" "c"]]
-                  (doto (list-box-row/make) (list-box-row/set-child! (label/make s)))))]
+                  (doto (list-box-row/new) (list-box-row/set-child! (label/new s)))))]
   (doseq [r rows] (list-box/append! lb r))
   (check "nothing selected: an empty vector, not nil" (= [] (list-box/selected-rows lb))
          (list-box/selected-rows lb))
@@ -58,9 +58,9 @@
   (check "rows still there after 2000 calls" (= 3 (count (list-box/selected-rows lb)))))
 
 ;; GSList, transfer=container: the tags and marks at an iterator
-(let [buf  (doto (buffer/make nil) (buffer/set-text! "hello world" -1))
-      bold (tag/make "bold")
-      red  (tag/make "red")]
+(let [buf  (doto (buffer/new nil) (buffer/set-text! "hello world" -1))
+      bold (tag/new "bold")
+      red  (tag/new "red")]
   (tag-table/add (buffer/tag-table buf) bold)
   (tag-table/add (buffer/tag-table buf) red)
   (buffer/apply-tag! buf bold (buffer/get-iter-at-offset buf 0) (buffer/get-iter-at-offset buf 5))
@@ -75,10 +75,10 @@
     (check "the marks at an offset" (some #(identical? m %) (iter/marks (buffer/get-iter-at-offset buf 4))))))
 
 ;; GList, transfer=container, of widgets: toplevels and mnemonic labels
-(let [w   (doto (window/make) (window/set-title! "containers"))
-      btn (label/make "x")
-      l1  (label/make "first")
-      l2  (label/make "second")]
+(let [w   (doto (window/new) (window/set-title! "containers"))
+      btn (label/new "x")
+      l1  (label/new "first")
+      l2  (label/new "second")]
   (widget/add-mnemonic-label! btn l1)
   (widget/add-mnemonic-label! btn l2)
   (check "mnemonic labels" (= #{l1 l2} (set (widget/list-mnemonic-labels btn))))
@@ -87,8 +87,8 @@
   (window/destroy! w))
 
 ;; Lifetime: widgets only a returned list ever reached are still freed
-(let [weak (let [lb (doto (list-box/make) (list-box/set-selection-mode! :multiple))]
-             (dotimes [_ 3] (list-box/append! lb (list-box-row/make)))
+(let [weak (let [lb (doto (list-box/new) (list-box/set-selection-mode! :multiple))]
+             (dotimes [_ 3] (list-box/append! lb (list-box-row/new)))
              (list-box/select-all! lb)
              ;; drop the rows' handles; get them back only through the list
              (let [rows (list-box/selected-rows lb)]
@@ -106,14 +106,14 @@
 ;; A GSList of objects passed to C, and read back
 (let [a  (file/new-for-path "/tmp/a")
       b  (file/new-for-path "/tmp/b")
-      fl (file-list/make-from-list [a b])]
+      fl (file-list/new-from-list [a b])]
   (check "a list of objects goes to C and comes back"
          (= ["/tmp/a" "/tmp/b"] (mapv file/path (file-list/files fl))) (mapv file/path (file-list/files fl)))
   ;; GDK answers NULL for no files; the call itself must go through
   (check "an empty collection passes as GLib's empty list (NULL)"
-         (do (file-list/make-from-list []) (file-list/make-from-list nil) true))
+         (do (file-list/new-from-list []) (file-list/new-from-list nil) true))
   (check "an element of the wrong type is refused before C sees it"
-         (try (file-list/make-from-list [a "b"]) false
+         (try (file-list/new-from-list [a "b"]) false
               (catch Exception e (= :tapi/bad-argument (:type (ex-data e)))))))
 
 ;; A GList of strings passed to C: `touch %F` makes one file per URI

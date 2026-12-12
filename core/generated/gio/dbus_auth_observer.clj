@@ -31,7 +31,7 @@
 
 (obj/final-type! :GDBusAuthObserver)
 
-(defn make
+(defn new
   "g_dbus_auth_observer_new
 
   () -> DBusAuthObserver"

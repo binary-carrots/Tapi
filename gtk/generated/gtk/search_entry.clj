@@ -43,7 +43,7 @@
 
 (obj/final-type! :GtkSearchEntry)
 
-(defn make
+(defn new
   "gtk_search_entry_new
 
   () -> Widget"

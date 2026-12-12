@@ -27,15 +27,15 @@
   []
   (c-gsk-composite-node-get-type))
 
-(defn make
+(defn new
   "gsk_composite_node_new
 
   (child: RenderNode, mask: RenderNode, op: PorterDuff) -> CompositeNode"
   [child mask op]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.composite-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.composite-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? mask)
-    (tapi/bad-argument! "gsk.composite-node/make" "mask" :not-nil "Gsk.RenderNode" mask))
+    (tapi/bad-argument! "gsk.composite-node/new" "mask" :not-nil "Gsk.RenderNode" mask))
   (c-gsk-composite-node-new child mask (tapi/->enum gsk.enums/porter-duff op)))
 
 (defn child

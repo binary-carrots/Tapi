@@ -27,7 +27,7 @@
   []
   (c-gtk-gesture-swipe-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_swipe_new
 
   () -> Gesture"

@@ -25,24 +25,24 @@
   []
   (c-gsk-path-measure-get-type))
 
-(defn make
+(defn new
   "gsk_path_measure_new
 
   (path: Path) -> PathMeasure"
   [path]
   (when (nil? path)
-    (tapi/bad-argument! "gsk.path-measure/make" "path" :not-nil "Gsk.Path" path))
+    (tapi/bad-argument! "gsk.path-measure/new" "path" :not-nil "Gsk.Path" path))
   (boxed/adopt (c-gsk-path-measure-get-type) (obj/keep-alive (c-gsk-path-measure-new (boxed/ptr path)) path)))
 
-(defn make-with-tolerance
+(defn new-with-tolerance
   "gsk_path_measure_new_with_tolerance
 
   (path: Path, tolerance: gfloat) -> PathMeasure"
   [path tolerance]
   (when (nil? path)
-    (tapi/bad-argument! "gsk.path-measure/make-with-tolerance" "path" :not-nil "Gsk.Path" path))
+    (tapi/bad-argument! "gsk.path-measure/new-with-tolerance" "path" :not-nil "Gsk.Path" path))
   (when-not (number? tolerance)
-    (tapi/bad-argument! "gsk.path-measure/make-with-tolerance" "tolerance" :number "gfloat" tolerance))
+    (tapi/bad-argument! "gsk.path-measure/new-with-tolerance" "tolerance" :number "gfloat" tolerance))
   (boxed/adopt (c-gsk-path-measure-get-type) (obj/keep-alive (c-gsk-path-measure-new-with-tolerance (boxed/ptr path) (double tolerance)) path)))
 
 (defn length

@@ -31,19 +31,19 @@
   []
   (c-gdk-cursor-get-type))
 
-(defn make-from-name
+(defn new-from-name
   "gdk_cursor_new_from_name
 
   (name: utf8, fallback: Cursor) -> Cursor"
   [name fallback]
   (let [fallback-ptr (obj/checked-ptr fallback tc-gdk-cursor)]
     (when-not (string? name)
-      (tapi/bad-argument! "gdk.cursor/make-from-name" "name" :string "utf8" name))
+      (tapi/bad-argument! "gdk.cursor/new-from-name" "name" :string "utf8" name))
     (when (and (some? fallback) (nil? fallback-ptr))
-      (tapi/bad-argument! "gdk.cursor/make-from-name" "fallback" :type "GdkCursor" fallback))
+      (tapi/bad-argument! "gdk.cursor/new-from-name" "fallback" :type "GdkCursor" fallback))
     (own/adopt (obj/keep-alive (c-gdk-cursor-new-from-name name (tapi/->ptr fallback-ptr)) fallback))))
 
-(defn make-from-texture
+(defn new-from-texture
   "gdk_cursor_new_from_texture
 
   (texture: Texture, hotspot_x: gint, hotspot_y: gint, fallback: Cursor) -> Cursor"
@@ -51,13 +51,13 @@
   (let [texture-ptr (obj/checked-ptr texture tc-gdk-texture)
         fallback-ptr (obj/checked-ptr fallback tc-gdk-cursor)]
     (when (nil? texture-ptr)
-      (tapi/bad-argument! "gdk.cursor/make-from-texture" "texture" :type "GdkTexture" texture))
+      (tapi/bad-argument! "gdk.cursor/new-from-texture" "texture" :type "GdkTexture" texture))
     (when-not (and (integer? hotspot-x) (<= -2147483648 hotspot-x 2147483647))
-      (tapi/bad-argument! "gdk.cursor/make-from-texture" "hotspot-x" :integer "gint" hotspot-x -2147483648 2147483647))
+      (tapi/bad-argument! "gdk.cursor/new-from-texture" "hotspot-x" :integer "gint" hotspot-x -2147483648 2147483647))
     (when-not (and (integer? hotspot-y) (<= -2147483648 hotspot-y 2147483647))
-      (tapi/bad-argument! "gdk.cursor/make-from-texture" "hotspot-y" :integer "gint" hotspot-y -2147483648 2147483647))
+      (tapi/bad-argument! "gdk.cursor/new-from-texture" "hotspot-y" :integer "gint" hotspot-y -2147483648 2147483647))
     (when (and (some? fallback) (nil? fallback-ptr))
-      (tapi/bad-argument! "gdk.cursor/make-from-texture" "fallback" :type "GdkCursor" fallback))
+      (tapi/bad-argument! "gdk.cursor/new-from-texture" "fallback" :type "GdkCursor" fallback))
     (own/adopt (obj/keep-alive (c-gdk-cursor-new-from-texture texture-ptr hotspot-x hotspot-y (tapi/->ptr fallback-ptr)) texture fallback))))
 
 (defn fallback

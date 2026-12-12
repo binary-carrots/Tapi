@@ -33,7 +33,7 @@
 
 (obj/final-type! :GtkStackSwitcher)
 
-(defn make
+(defn new
   "gtk_stack_switcher_new
 
   () -> Widget"

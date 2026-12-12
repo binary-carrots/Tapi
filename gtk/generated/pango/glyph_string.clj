@@ -79,7 +79,7 @@
   [m]
   (boxed/from-map rec-pango-glyph-string m))
 
-(defn make
+(defn new
   "pango_glyph_string_new
 
   () -> GlyphString"

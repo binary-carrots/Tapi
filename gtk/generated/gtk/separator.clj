@@ -29,7 +29,7 @@
 
 (obj/final-type! :GtkSeparator)
 
-(defn make
+(defn new
   "gtk_separator_new
 
   (orientation: Orientation) -> Widget"

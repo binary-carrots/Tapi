@@ -39,7 +39,7 @@
   []
   (c-gtk-constraint-get-type))
 
-(defn make
+(defn new
   "gtk_constraint_new
 
   (target: ConstraintTarget, target_attribute: ConstraintAttribute, relation: ConstraintRelation, source: ConstraintTarget, source_attribute: ConstraintAttribute, multiplier: gdouble, constant: gdouble, strength: gint) -> Constraint"
@@ -47,29 +47,29 @@
   (let [target-ptr (obj/checked-ptr target tc-gtk-constraint-target)
         source-ptr (obj/checked-ptr source tc-gtk-constraint-target)]
     (when (and (some? target) (nil? target-ptr))
-      (tapi/bad-argument! "gtk.constraint/make" "target" :type "GtkConstraintTarget" target))
+      (tapi/bad-argument! "gtk.constraint/new" "target" :type "GtkConstraintTarget" target))
     (when (and (some? source) (nil? source-ptr))
-      (tapi/bad-argument! "gtk.constraint/make" "source" :type "GtkConstraintTarget" source))
+      (tapi/bad-argument! "gtk.constraint/new" "source" :type "GtkConstraintTarget" source))
     (when-not (number? multiplier)
-      (tapi/bad-argument! "gtk.constraint/make" "multiplier" :number "gdouble" multiplier))
+      (tapi/bad-argument! "gtk.constraint/new" "multiplier" :number "gdouble" multiplier))
     (when-not (number? constant)
-      (tapi/bad-argument! "gtk.constraint/make" "constant" :number "gdouble" constant))
+      (tapi/bad-argument! "gtk.constraint/new" "constant" :number "gdouble" constant))
     (when-not (and (integer? strength) (<= -2147483648 strength 2147483647))
-      (tapi/bad-argument! "gtk.constraint/make" "strength" :integer "gint" strength -2147483648 2147483647))
+      (tapi/bad-argument! "gtk.constraint/new" "strength" :integer "gint" strength -2147483648 2147483647))
     (own/adopt (obj/keep-alive (c-gtk-constraint-new (tapi/->ptr target-ptr) (tapi/->enum gtk.enums/constraint-attribute target-attribute) (tapi/->enum gtk.enums/constraint-relation relation) (tapi/->ptr source-ptr) (tapi/->enum gtk.enums/constraint-attribute source-attribute) (double multiplier) (double constant) strength) target source))))
 
-(defn make-constant
+(defn new-constant
   "gtk_constraint_new_constant
 
   (target: ConstraintTarget, target_attribute: ConstraintAttribute, relation: ConstraintRelation, constant: gdouble, strength: gint) -> Constraint"
   [target target-attribute relation constant strength]
   (let [target-ptr (obj/checked-ptr target tc-gtk-constraint-target)]
     (when (and (some? target) (nil? target-ptr))
-      (tapi/bad-argument! "gtk.constraint/make-constant" "target" :type "GtkConstraintTarget" target))
+      (tapi/bad-argument! "gtk.constraint/new-constant" "target" :type "GtkConstraintTarget" target))
     (when-not (number? constant)
-      (tapi/bad-argument! "gtk.constraint/make-constant" "constant" :number "gdouble" constant))
+      (tapi/bad-argument! "gtk.constraint/new-constant" "constant" :number "gdouble" constant))
     (when-not (and (integer? strength) (<= -2147483648 strength 2147483647))
-      (tapi/bad-argument! "gtk.constraint/make-constant" "strength" :integer "gint" strength -2147483648 2147483647))
+      (tapi/bad-argument! "gtk.constraint/new-constant" "strength" :integer "gint" strength -2147483648 2147483647))
     (own/adopt (obj/keep-alive (c-gtk-constraint-new-constant (tapi/->ptr target-ptr) (tapi/->enum gtk.enums/constraint-attribute target-attribute) (tapi/->enum gtk.enums/constraint-relation relation) (double constant) strength) target))))
 
 (defn constant

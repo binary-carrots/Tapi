@@ -72,7 +72,7 @@
 
 (obj/final-type! :GtkPrintJob)
 
-(defn make
+(defn new
   "gtk_print_job_new
 
   (title: utf8, printer: Printer, settings: PrintSettings, page_setup: PageSetup) -> PrintJob"
@@ -81,13 +81,13 @@
         settings-ptr (obj/checked-ptr settings tc-gtk-print-settings)
         page-setup-ptr (obj/checked-ptr page-setup tc-gtk-page-setup)]
     (when-not (string? title)
-      (tapi/bad-argument! "gtk.print-job/make" "title" :string "utf8" title))
+      (tapi/bad-argument! "gtk.print-job/new" "title" :string "utf8" title))
     (when (nil? printer-ptr)
-      (tapi/bad-argument! "gtk.print-job/make" "printer" :type "GtkPrinter" printer))
+      (tapi/bad-argument! "gtk.print-job/new" "printer" :type "GtkPrinter" printer))
     (when (nil? settings-ptr)
-      (tapi/bad-argument! "gtk.print-job/make" "settings" :type "GtkPrintSettings" settings))
+      (tapi/bad-argument! "gtk.print-job/new" "settings" :type "GtkPrintSettings" settings))
     (when (nil? page-setup-ptr)
-      (tapi/bad-argument! "gtk.print-job/make" "page-setup" :type "GtkPageSetup" page-setup))
+      (tapi/bad-argument! "gtk.print-job/new" "page-setup" :type "GtkPageSetup" page-setup))
     (own/adopt (obj/keep-alive (c-gtk-print-job-new title printer-ptr settings-ptr page-setup-ptr) printer settings page-setup))))
 
 (defn collate?

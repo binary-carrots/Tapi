@@ -50,7 +50,7 @@
 
 (obj/final-type! :GtkPaned)
 
-(defn make
+(defn new
   "gtk_paned_new
 
   (orientation: Orientation) -> Widget"

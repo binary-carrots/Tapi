@@ -31,7 +31,7 @@
   []
   (c-gtk-event-controller-scroll-get-type))
 
-(defn make
+(defn new
   "gtk_event_controller_scroll_new
 
   (flags: EventControllerScrollFlags) -> EventController"

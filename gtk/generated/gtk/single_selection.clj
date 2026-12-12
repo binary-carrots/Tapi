@@ -38,14 +38,14 @@
   []
   (c-gtk-single-selection-get-type))
 
-(defn make
+(defn new
   "gtk_single_selection_new
 
   (model: Gio.ListModel) -> SingleSelection"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.single-selection/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.single-selection/new" "model" :type "GListModel" model))
     (own/adopt (obj/keep-alive (c-gtk-single-selection-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
 
 (defn autoselect?

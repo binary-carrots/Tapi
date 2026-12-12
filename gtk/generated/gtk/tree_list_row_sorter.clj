@@ -28,14 +28,14 @@
   []
   (c-gtk-tree-list-row-sorter-get-type))
 
-(defn make
+(defn new
   "gtk_tree_list_row_sorter_new
 
   (sorter: Sorter) -> TreeListRowSorter"
   [sorter]
   (let [sorter-ptr (obj/checked-ptr sorter tc-gtk-sorter)]
     (when (and (some? sorter) (nil? sorter-ptr))
-      (tapi/bad-argument! "gtk.tree-list-row-sorter/make" "sorter" :type "GtkSorter" sorter))
+      (tapi/bad-argument! "gtk.tree-list-row-sorter/new" "sorter" :type "GtkSorter" sorter))
     (own/adopt (obj/keep-alive (c-gtk-tree-list-row-sorter-new (tapi/->ptr (some-> sorter-ptr own/ref!))) sorter))))
 
 (defn sorter

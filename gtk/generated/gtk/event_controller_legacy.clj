@@ -22,7 +22,7 @@
   []
   (c-gtk-event-controller-legacy-get-type))
 
-(defn make
+(defn new
   "gtk_event_controller_legacy_new
 
   () -> EventController"

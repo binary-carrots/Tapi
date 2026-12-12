@@ -35,7 +35,7 @@
   []
   (c-gtk-drop-target-async-get-type))
 
-(defn make
+(defn new
   "gtk_drop_target_async_new
 
   (formats: Gdk.ContentFormats, actions: Gdk.DragAction) -> DropTargetAsync"

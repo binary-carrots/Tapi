@@ -31,7 +31,7 @@
   []
   (c-gtk-multi-sorter-get-type))
 
-(defn make
+(defn new
   "gtk_multi_sorter_new
 
   () -> MultiSorter"

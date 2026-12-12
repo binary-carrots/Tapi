@@ -41,13 +41,13 @@
 
 (obj/final-type! :GSignalGroup)
 
-(defn make
+(defn new
   "g_signal_group_new
 
   (target_type: GType) -> SignalGroup"
   [target-type]
   (when-not (and (integer? target-type) (<= 0 target-type 18446744073709551615))
-    (tapi/bad-argument! "gobject.signal-group/make" "target-type" :integer "GType" target-type 0 18446744073709551615))
+    (tapi/bad-argument! "gobject.signal-group/new" "target-type" :integer "GType" target-type 0 18446744073709551615))
   (own/adopt (c-g-signal-group-new target-type)))
 
 (defn block!

@@ -26,62 +26,62 @@
   []
   (c-gsk-component-transfer-get-type))
 
-(defn make-discrete
+(defn new-discrete
   "gsk_component_transfer_new_discrete
 
   (n: guint, values: gfloat[]) -> ComponentTransfer"
   [values]
   (when-not (tapi/numbers? values)
-    (tapi/bad-argument! "gsk.component-transfer/make-discrete" "values" :elements "numbers" values))
+    (tapi/bad-argument! "gsk.component-transfer/new-discrete" "values" :elements "numbers" values))
   (boxed/adopt (c-gsk-component-transfer-get-type) (tapi/call-with-array :float double values (fn [values-p values-n] (c-gsk-component-transfer-new-discrete values-n values-p)))))
 
-(defn make-gamma
+(defn new-gamma
   "gsk_component_transfer_new_gamma
 
   (amp: gfloat, exp: gfloat, ofs: gfloat) -> ComponentTransfer"
   [amp exp ofs]
   (when-not (number? amp)
-    (tapi/bad-argument! "gsk.component-transfer/make-gamma" "amp" :number "gfloat" amp))
+    (tapi/bad-argument! "gsk.component-transfer/new-gamma" "amp" :number "gfloat" amp))
   (when-not (number? exp)
-    (tapi/bad-argument! "gsk.component-transfer/make-gamma" "exp" :number "gfloat" exp))
+    (tapi/bad-argument! "gsk.component-transfer/new-gamma" "exp" :number "gfloat" exp))
   (when-not (number? ofs)
-    (tapi/bad-argument! "gsk.component-transfer/make-gamma" "ofs" :number "gfloat" ofs))
+    (tapi/bad-argument! "gsk.component-transfer/new-gamma" "ofs" :number "gfloat" ofs))
   (boxed/adopt (c-gsk-component-transfer-get-type) (c-gsk-component-transfer-new-gamma (double amp) (double exp) (double ofs))))
 
-(defn make-identity
+(defn new-identity
   "gsk_component_transfer_new_identity
 
   () -> ComponentTransfer"
   []
   (boxed/adopt (c-gsk-component-transfer-get-type) (c-gsk-component-transfer-new-identity)))
 
-(defn make-levels
+(defn new-levels
   "gsk_component_transfer_new_levels
 
   (n: gfloat) -> ComponentTransfer"
   [n]
   (when-not (number? n)
-    (tapi/bad-argument! "gsk.component-transfer/make-levels" "n" :number "gfloat" n))
+    (tapi/bad-argument! "gsk.component-transfer/new-levels" "n" :number "gfloat" n))
   (boxed/adopt (c-gsk-component-transfer-get-type) (c-gsk-component-transfer-new-levels (double n))))
 
-(defn make-linear
+(defn new-linear
   "gsk_component_transfer_new_linear
 
   (m: gfloat, b: gfloat) -> ComponentTransfer"
   [m b]
   (when-not (number? m)
-    (tapi/bad-argument! "gsk.component-transfer/make-linear" "m" :number "gfloat" m))
+    (tapi/bad-argument! "gsk.component-transfer/new-linear" "m" :number "gfloat" m))
   (when-not (number? b)
-    (tapi/bad-argument! "gsk.component-transfer/make-linear" "b" :number "gfloat" b))
+    (tapi/bad-argument! "gsk.component-transfer/new-linear" "b" :number "gfloat" b))
   (boxed/adopt (c-gsk-component-transfer-get-type) (c-gsk-component-transfer-new-linear (double m) (double b))))
 
-(defn make-table
+(defn new-table
   "gsk_component_transfer_new_table
 
   (n: guint, values: gfloat[]) -> ComponentTransfer"
   [values]
   (when-not (tapi/numbers? values)
-    (tapi/bad-argument! "gsk.component-transfer/make-table" "values" :elements "numbers" values))
+    (tapi/bad-argument! "gsk.component-transfer/new-table" "values" :elements "numbers" values))
   (boxed/adopt (c-gsk-component-transfer-get-type) (tapi/call-with-array :float double values (fn [values-p values-n] (c-gsk-component-transfer-new-table values-n values-p)))))
 
 (defn copy

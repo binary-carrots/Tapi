@@ -26,17 +26,17 @@
   []
   (c-gsk-cross-fade-node-get-type))
 
-(defn make
+(defn new
   "gsk_cross_fade_node_new
 
   (start: RenderNode, end: RenderNode, progress: gfloat) -> CrossFadeNode"
   [start end progress]
   (when (nil? start)
-    (tapi/bad-argument! "gsk.cross-fade-node/make" "start" :not-nil "Gsk.RenderNode" start))
+    (tapi/bad-argument! "gsk.cross-fade-node/new" "start" :not-nil "Gsk.RenderNode" start))
   (when (nil? end)
-    (tapi/bad-argument! "gsk.cross-fade-node/make" "end" :not-nil "Gsk.RenderNode" end))
+    (tapi/bad-argument! "gsk.cross-fade-node/new" "end" :not-nil "Gsk.RenderNode" end))
   (when-not (number? progress)
-    (tapi/bad-argument! "gsk.cross-fade-node/make" "progress" :number "gfloat" progress))
+    (tapi/bad-argument! "gsk.cross-fade-node/new" "progress" :number "gfloat" progress))
   (c-gsk-cross-fade-node-new start end (double progress)))
 
 (defn end-child

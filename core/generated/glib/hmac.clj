@@ -24,13 +24,13 @@
   []
   (c-g-hmac-get-type))
 
-(defn make
+(defn new
   "g_hmac_new
 
   (digest_type: ChecksumType, key: guint8[], key_len: gsize) -> Hmac"
   [digest-type key]
   (when-not (tapi/bytes-like? key)
-    (tapi/bad-argument! "glib.hmac/make" "key" :bytes "guint8[]" key))
+    (tapi/bad-argument! "glib.hmac/new" "key" :bytes "guint8[]" key))
   (boxed/adopt (c-g-hmac-get-type) (tapi/call-with-bytes key (fn [key-p key-n] (c-g-hmac-new (tapi/->enum glib.enums/checksum-type digest-type) key-p key-n)))))
 
 (defn copy

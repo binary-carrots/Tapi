@@ -48,14 +48,14 @@
   []
   (c-gtk-file-launcher-get-type))
 
-(defn make
+(defn new
   "gtk_file_launcher_new
 
   (file: Gio.File) -> FileLauncher"
   [file]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (and (some? file) (nil? file-ptr))
-      (tapi/bad-argument! "gtk.file-launcher/make" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.file-launcher/new" "file" :type "GFile" file))
     (own/adopt (obj/keep-alive (c-gtk-file-launcher-new (tapi/->ptr file-ptr)) file))))
 
 (defn always-ask?

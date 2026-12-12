@@ -29,17 +29,17 @@
   []
   (c-gsk-stroke-node-get-type))
 
-(defn make
+(defn new
   "gsk_stroke_node_new
 
   (child: RenderNode, path: Path, stroke: Stroke) -> StrokeNode"
   [child path stroke]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.stroke-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.stroke-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? path)
-    (tapi/bad-argument! "gsk.stroke-node/make" "path" :not-nil "Gsk.Path" path))
+    (tapi/bad-argument! "gsk.stroke-node/new" "path" :not-nil "Gsk.Path" path))
   (when (nil? stroke)
-    (tapi/bad-argument! "gsk.stroke-node/make" "stroke" :not-nil "Gsk.Stroke" stroke))
+    (tapi/bad-argument! "gsk.stroke-node/new" "stroke" :not-nil "Gsk.Stroke" stroke))
   (obj/keep-alive (c-gsk-stroke-node-new child (boxed/ptr path) (boxed/ptr stroke)) path stroke))
 
 (defn child

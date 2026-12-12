@@ -24,7 +24,7 @@
 
 (obj/final-type! :GSimplePermission)
 
-(defn make
+(defn new
   "g_simple_permission_new
 
   (allowed: gboolean) -> Permission"

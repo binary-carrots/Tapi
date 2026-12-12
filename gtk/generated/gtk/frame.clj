@@ -49,13 +49,13 @@
   []
   (c-gtk-frame-get-type))
 
-(defn make
+(defn new
   "gtk_frame_new
 
   (label: utf8) -> Widget"
   [label]
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gtk.frame/make" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gtk.frame/new" "label" :string-or-nil "utf8" label))
   (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-frame-new label-p)))))
 
 (defn child

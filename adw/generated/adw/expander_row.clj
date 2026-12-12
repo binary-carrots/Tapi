@@ -46,7 +46,7 @@
   []
   (c-adw-expander-row-get-type))
 
-(defn make
+(defn new
   "adw_expander_row_new
 
   () -> Gtk.Widget"

@@ -55,7 +55,7 @@
   []
   (c-adw-wrap-layout-get-type))
 
-(defn make
+(defn new
   "adw_wrap_layout_new
 
   () -> Gtk.LayoutManager"

@@ -67,7 +67,7 @@
 
 (obj/final-type! :GtkAboutDialog)
 
-(defn make
+(defn new
   "gtk_about_dialog_new
 
   () -> Widget"

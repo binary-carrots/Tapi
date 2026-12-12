@@ -29,7 +29,7 @@
   []
   (c-gtk-bool-filter-get-type))
 
-(defn make
+(defn new
   "gtk_bool_filter_new
 
   (expression: Expression) -> BoolFilter"

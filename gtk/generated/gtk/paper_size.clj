@@ -46,61 +46,61 @@
   []
   (c-gtk-paper-size-get-type))
 
-(defn make
+(defn new
   "gtk_paper_size_new
 
   (name: utf8) -> PaperSize"
   [name]
   (when-not (or (nil? name) (string? name))
-    (tapi/bad-argument! "gtk.paper-size/make" "name" :string-or-nil "utf8" name))
+    (tapi/bad-argument! "gtk.paper-size/new" "name" :string-or-nil "utf8" name))
   (boxed/adopt (c-gtk-paper-size-get-type) (tapi/call-with-cstring name (fn [name-p] (c-gtk-paper-size-new name-p)))))
 
-(defn make-custom
+(defn new-custom
   "gtk_paper_size_new_custom
 
   (name: utf8, display_name: utf8, width: gdouble, height: gdouble, unit: Unit) -> PaperSize"
   [name display-name width height unit]
   (when-not (string? name)
-    (tapi/bad-argument! "gtk.paper-size/make-custom" "name" :string "utf8" name))
+    (tapi/bad-argument! "gtk.paper-size/new-custom" "name" :string "utf8" name))
   (when-not (string? display-name)
-    (tapi/bad-argument! "gtk.paper-size/make-custom" "display-name" :string "utf8" display-name))
+    (tapi/bad-argument! "gtk.paper-size/new-custom" "display-name" :string "utf8" display-name))
   (when-not (number? width)
-    (tapi/bad-argument! "gtk.paper-size/make-custom" "width" :number "gdouble" width))
+    (tapi/bad-argument! "gtk.paper-size/new-custom" "width" :number "gdouble" width))
   (when-not (number? height)
-    (tapi/bad-argument! "gtk.paper-size/make-custom" "height" :number "gdouble" height))
+    (tapi/bad-argument! "gtk.paper-size/new-custom" "height" :number "gdouble" height))
   (boxed/adopt (c-gtk-paper-size-get-type) (c-gtk-paper-size-new-custom name display-name (double width) (double height) (tapi/->enum gtk.enums/unit unit))))
 
-(defn make-from-gvariant
+(defn new-from-gvariant
   "gtk_paper_size_new_from_gvariant
 
   (variant: GLib.Variant) -> PaperSize"
   [variant]
   (when (nil? variant)
-    (tapi/bad-argument! "gtk.paper-size/make-from-gvariant" "variant" :not-nil "GLib.Variant" variant))
+    (tapi/bad-argument! "gtk.paper-size/new-from-gvariant" "variant" :not-nil "GLib.Variant" variant))
   (boxed/adopt (c-gtk-paper-size-get-type) (variant/call-with variant (fn [variant-p] (c-gtk-paper-size-new-from-gvariant variant-p)))))
 
-(defn make-from-ipp
+(defn new-from-ipp
   "gtk_paper_size_new_from_ipp
 
   (ipp_name: utf8, width: gdouble, height: gdouble) -> PaperSize"
   [ipp-name width height]
   (when-not (string? ipp-name)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ipp" "ipp-name" :string "utf8" ipp-name))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ipp" "ipp-name" :string "utf8" ipp-name))
   (when-not (number? width)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ipp" "width" :number "gdouble" width))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ipp" "width" :number "gdouble" width))
   (when-not (number? height)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ipp" "height" :number "gdouble" height))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ipp" "height" :number "gdouble" height))
   (boxed/adopt (c-gtk-paper-size-get-type) (c-gtk-paper-size-new-from-ipp ipp-name (double width) (double height))))
 
-(defn make-from-key-file
+(defn new-from-key-file
   "gtk_paper_size_new_from_key_file
 
   (key_file: GLib.KeyFile, group_name: utf8) -> PaperSize"
   [key-file group-name]
   (when (nil? key-file)
-    (tapi/bad-argument! "gtk.paper-size/make-from-key-file" "key-file" :not-nil "GLib.KeyFile" key-file))
+    (tapi/bad-argument! "gtk.paper-size/new-from-key-file" "key-file" :not-nil "GLib.KeyFile" key-file))
   (when-not (or (nil? group-name) (string? group-name))
-    (tapi/bad-argument! "gtk.paper-size/make-from-key-file" "group-name" :string-or-nil "utf8" group-name))
+    (tapi/bad-argument! "gtk.paper-size/new-from-key-file" "group-name" :string-or-nil "utf8" group-name))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (obj/keep-alive (tapi/call-with-cstring group-name (fn [group-name-p] (c-gtk-paper-size-new-from-key-file (boxed/ptr key-file) group-name-p err))) key-file)]
@@ -109,19 +109,19 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-ppd
+(defn new-from-ppd
   "gtk_paper_size_new_from_ppd
 
   (ppd_name: utf8, ppd_display_name: utf8, width: gdouble, height: gdouble) -> PaperSize"
   [ppd-name ppd-display-name width height]
   (when-not (string? ppd-name)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ppd" "ppd-name" :string "utf8" ppd-name))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ppd" "ppd-name" :string "utf8" ppd-name))
   (when-not (string? ppd-display-name)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ppd" "ppd-display-name" :string "utf8" ppd-display-name))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ppd" "ppd-display-name" :string "utf8" ppd-display-name))
   (when-not (number? width)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ppd" "width" :number "gdouble" width))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ppd" "width" :number "gdouble" width))
   (when-not (number? height)
-    (tapi/bad-argument! "gtk.paper-size/make-from-ppd" "height" :number "gdouble" height))
+    (tapi/bad-argument! "gtk.paper-size/new-from-ppd" "height" :number "gdouble" height))
   (boxed/adopt (c-gtk-paper-size-get-type) (c-gtk-paper-size-new-from-ppd ppd-name ppd-display-name (double width) (double height))))
 
 (defn copy

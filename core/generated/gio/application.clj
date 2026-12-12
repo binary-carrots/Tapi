@@ -89,13 +89,13 @@
   []
   (c-g-application-get-type))
 
-(defn make
+(defn new
   "g_application_new
 
   (application_id: utf8, flags: ApplicationFlags) -> Application"
   [application-id flags]
   (when-not (or (nil? application-id) (string? application-id))
-    (tapi/bad-argument! "gio.application/make" "application-id" :string-or-nil "utf8" application-id))
+    (tapi/bad-argument! "gio.application/new" "application-id" :string-or-nil "utf8" application-id))
   (own/adopt (tapi/call-with-cstring application-id (fn [application-id-p] (c-g-application-new application-id-p (tapi/->flags gio.enums/application-flags flags))))))
 
 (defn activate!

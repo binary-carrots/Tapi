@@ -35,13 +35,13 @@
   []
   (c-g-socket-address-get-type))
 
-(defn make-from-native
+(defn new-from-native
   "g_socket_address_new_from_native
 
   (native: gpointer, len: gsize) -> SocketAddress"
   [native len]
   (when-not (and (integer? len) (<= 0 len 18446744073709551615))
-    (tapi/bad-argument! "gio.socket-address/make-from-native" "len" :integer "gsize" len 0 18446744073709551615))
+    (tapi/bad-argument! "gio.socket-address/new-from-native" "len" :integer "gsize" len 0 18446744073709551615))
   (own/adopt (c-g-socket-address-new-from-native native len)))
 
 (defn family

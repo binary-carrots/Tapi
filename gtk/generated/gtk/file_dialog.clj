@@ -72,7 +72,7 @@
   []
   (c-gtk-file-dialog-get-type))
 
-(defn make
+(defn new
   "gtk_file_dialog_new
 
   () -> FileDialog"

@@ -32,28 +32,28 @@
   []
   (c-gtk-builder-list-item-factory-get-type))
 
-(defn make-from-bytes
+(defn new-from-bytes
   "gtk_builder_list_item_factory_new_from_bytes
 
   (scope: BuilderScope, bytes: GLib.Bytes) -> ListItemFactory"
   [scope bytes]
   (let [scope-ptr (obj/checked-ptr scope tc-gtk-builder-scope)]
     (when (and (some? scope) (nil? scope-ptr))
-      (tapi/bad-argument! "gtk.builder-list-item-factory/make-from-bytes" "scope" :type "GtkBuilderScope" scope))
+      (tapi/bad-argument! "gtk.builder-list-item-factory/new-from-bytes" "scope" :type "GtkBuilderScope" scope))
     (when (nil? bytes)
-      (tapi/bad-argument! "gtk.builder-list-item-factory/make-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+      (tapi/bad-argument! "gtk.builder-list-item-factory/new-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
     (own/adopt (obj/keep-alive (c-gtk-builder-list-item-factory-new-from-bytes (tapi/->ptr scope-ptr) (boxed/ptr bytes)) scope bytes))))
 
-(defn make-from-resource
+(defn new-from-resource
   "gtk_builder_list_item_factory_new_from_resource
 
   (scope: BuilderScope, resource_path: utf8) -> ListItemFactory"
   [scope resource-path]
   (let [scope-ptr (obj/checked-ptr scope tc-gtk-builder-scope)]
     (when (and (some? scope) (nil? scope-ptr))
-      (tapi/bad-argument! "gtk.builder-list-item-factory/make-from-resource" "scope" :type "GtkBuilderScope" scope))
+      (tapi/bad-argument! "gtk.builder-list-item-factory/new-from-resource" "scope" :type "GtkBuilderScope" scope))
     (when-not (string? resource-path)
-      (tapi/bad-argument! "gtk.builder-list-item-factory/make-from-resource" "resource-path" :string "utf8" resource-path))
+      (tapi/bad-argument! "gtk.builder-list-item-factory/new-from-resource" "resource-path" :string "utf8" resource-path))
     (own/adopt (obj/keep-alive (c-gtk-builder-list-item-factory-new-from-resource (tapi/->ptr scope-ptr) resource-path) scope))))
 
 (defn bytes

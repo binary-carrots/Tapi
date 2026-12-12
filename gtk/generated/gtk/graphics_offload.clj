@@ -36,14 +36,14 @@
   []
   (c-gtk-graphics-offload-get-type))
 
-(defn make
+(defn new
   "gtk_graphics_offload_new
 
   (child: Widget) -> Widget"
   [child]
   (let [child-ptr (obj/checked-ptr child tc-gtk-widget)]
     (when (and (some? child) (nil? child-ptr))
-      (tapi/bad-argument! "gtk.graphics-offload/make" "child" :type "GtkWidget" child))
+      (tapi/bad-argument! "gtk.graphics-offload/new" "child" :type "GtkWidget" child))
     (own/acquire (obj/keep-alive (c-gtk-graphics-offload-new (tapi/->ptr child-ptr)) child))))
 
 (defn black-background?

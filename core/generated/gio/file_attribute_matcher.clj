@@ -26,13 +26,13 @@
   []
   (c-g-file-attribute-matcher-get-type))
 
-(defn make
+(defn new
   "g_file_attribute_matcher_new
 
   (attributes: utf8) -> FileAttributeMatcher"
   [attributes]
   (when-not (string? attributes)
-    (tapi/bad-argument! "gio.file-attribute-matcher/make" "attributes" :string "utf8" attributes))
+    (tapi/bad-argument! "gio.file-attribute-matcher/new" "attributes" :string "utf8" attributes))
   (boxed/adopt (c-g-file-attribute-matcher-get-type) (c-g-file-attribute-matcher-new attributes)))
 
 (defn enumerate-namespace

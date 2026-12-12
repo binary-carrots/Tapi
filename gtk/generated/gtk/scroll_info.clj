@@ -25,7 +25,7 @@
   []
   (c-gtk-scroll-info-get-type))
 
-(defn make
+(defn new
   "gtk_scroll_info_new
 
   () -> ScrollInfo"

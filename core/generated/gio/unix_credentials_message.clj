@@ -28,21 +28,21 @@
   []
   (c-g-unix-credentials-message-get-type))
 
-(defn make
+(defn new
   "g_unix_credentials_message_new
 
   () -> SocketControlMessage"
   []
   (own/adopt (c-g-unix-credentials-message-new)))
 
-(defn make-with-credentials
+(defn new-with-credentials
   "g_unix_credentials_message_new_with_credentials
 
   (credentials: Credentials) -> SocketControlMessage"
   [credentials]
   (let [credentials-ptr (obj/checked-ptr credentials tc-g-credentials)]
     (when (nil? credentials-ptr)
-      (tapi/bad-argument! "gio.unix-credentials-message/make-with-credentials" "credentials" :type "GCredentials" credentials))
+      (tapi/bad-argument! "gio.unix-credentials-message/new-with-credentials" "credentials" :type "GCredentials" credentials))
     (own/adopt (obj/keep-alive (c-g-unix-credentials-message-new-with-credentials credentials-ptr) credentials))))
 
 (defn credentials

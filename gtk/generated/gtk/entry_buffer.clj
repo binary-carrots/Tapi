@@ -42,15 +42,15 @@
   []
   (c-gtk-entry-buffer-get-type))
 
-(defn make
+(defn new
   "gtk_entry_buffer_new
 
   (initial_chars: utf8, n_initial_chars: gint) -> EntryBuffer"
   [initial-chars n-initial-chars]
   (when-not (or (nil? initial-chars) (string? initial-chars))
-    (tapi/bad-argument! "gtk.entry-buffer/make" "initial-chars" :string-or-nil "utf8" initial-chars))
+    (tapi/bad-argument! "gtk.entry-buffer/new" "initial-chars" :string-or-nil "utf8" initial-chars))
   (when-not (and (integer? n-initial-chars) (<= -2147483648 n-initial-chars 2147483647))
-    (tapi/bad-argument! "gtk.entry-buffer/make" "n-initial-chars" :integer "gint" n-initial-chars -2147483648 2147483647))
+    (tapi/bad-argument! "gtk.entry-buffer/new" "n-initial-chars" :integer "gint" n-initial-chars -2147483648 2147483647))
   (own/adopt (tapi/call-with-cstring initial-chars (fn [initial-chars-p] (c-gtk-entry-buffer-new initial-chars-p n-initial-chars)))))
 
 (defn delete-text

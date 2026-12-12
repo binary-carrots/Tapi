@@ -26,13 +26,13 @@
   []
   (c-gtk-signal-action-get-type))
 
-(defn make
+(defn new
   "gtk_signal_action_new
 
   (signal_name: utf8) -> SignalAction"
   [signal-name]
   (when-not (string? signal-name)
-    (tapi/bad-argument! "gtk.signal-action/make" "signal-name" :string "utf8" signal-name))
+    (tapi/bad-argument! "gtk.signal-action/new" "signal-name" :string "utf8" signal-name))
   (own/adopt (c-gtk-signal-action-new signal-name)))
 
 (defn signal-name

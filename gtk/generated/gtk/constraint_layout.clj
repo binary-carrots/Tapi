@@ -37,7 +37,7 @@
   []
   (c-gtk-constraint-layout-get-type))
 
-(defn make
+(defn new
   "gtk_constraint_layout_new
 
   () -> LayoutManager"

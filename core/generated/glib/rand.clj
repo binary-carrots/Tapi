@@ -28,31 +28,31 @@
   []
   (c-g-rand-get-type))
 
-(defn make
+(defn new
   "g_rand_new
 
   () -> Rand"
   []
   (boxed/adopt (c-g-rand-get-type) (c-g-rand-new)))
 
-(defn make-with-seed
+(defn new-with-seed
   "g_rand_new_with_seed
 
   (seed: guint32) -> Rand"
   [seed]
   (when-not (and (integer? seed) (<= 0 seed 4294967295))
-    (tapi/bad-argument! "glib.rand/make-with-seed" "seed" :integer "guint32" seed 0 4294967295))
+    (tapi/bad-argument! "glib.rand/new-with-seed" "seed" :integer "guint32" seed 0 4294967295))
   (boxed/adopt (c-g-rand-get-type) (c-g-rand-new-with-seed seed)))
 
-(defn make-with-seed-array
+(defn new-with-seed-array
   "g_rand_new_with_seed_array
 
   (seed: guint32, seed_length: guint) -> Rand"
   [seed seed-length]
   (when-not (and (integer? seed) (<= 0 seed 4294967295))
-    (tapi/bad-argument! "glib.rand/make-with-seed-array" "seed" :integer "guint32" seed 0 4294967295))
+    (tapi/bad-argument! "glib.rand/new-with-seed-array" "seed" :integer "guint32" seed 0 4294967295))
   (when-not (and (integer? seed-length) (<= 0 seed-length 4294967295))
-    (tapi/bad-argument! "glib.rand/make-with-seed-array" "seed-length" :integer "guint" seed-length 0 4294967295))
+    (tapi/bad-argument! "glib.rand/new-with-seed-array" "seed-length" :integer "guint" seed-length 0 4294967295))
   (boxed/adopt (c-g-rand-get-type) (c-g-rand-new-with-seed-array seed seed-length)))
 
 (defn copy

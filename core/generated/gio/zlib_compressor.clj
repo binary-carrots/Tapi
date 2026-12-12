@@ -33,13 +33,13 @@
   []
   (c-g-zlib-compressor-get-type))
 
-(defn make
+(defn new
   "g_zlib_compressor_new
 
   (format: ZlibCompressorFormat, level: gint) -> ZlibCompressor"
   [format level]
   (when-not (and (integer? level) (<= -2147483648 level 2147483647))
-    (tapi/bad-argument! "gio.zlib-compressor/make" "level" :integer "gint" level -2147483648 2147483647))
+    (tapi/bad-argument! "gio.zlib-compressor/new" "level" :integer "gint" level -2147483648 2147483647))
   (own/adopt (c-g-zlib-compressor-new (tapi/->enum gio.enums/zlib-compressor-format format) level)))
 
 (defn file-info

@@ -55,7 +55,7 @@
   []
   (c-g-socket-listener-get-type))
 
-(defn make
+(defn new
   "g_socket_listener_new
 
   () -> SocketListener"

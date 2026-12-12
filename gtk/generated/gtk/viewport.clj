@@ -39,7 +39,7 @@
 
 (obj/final-type! :GtkViewport)
 
-(defn make
+(defn new
   "gtk_viewport_new
 
   (hadjustment: Adjustment, vadjustment: Adjustment) -> Widget"
@@ -47,9 +47,9 @@
   (let [hadjustment-ptr (obj/checked-ptr hadjustment tc-gtk-adjustment)
         vadjustment-ptr (obj/checked-ptr vadjustment tc-gtk-adjustment)]
     (when (and (some? hadjustment) (nil? hadjustment-ptr))
-      (tapi/bad-argument! "gtk.viewport/make" "hadjustment" :type "GtkAdjustment" hadjustment))
+      (tapi/bad-argument! "gtk.viewport/new" "hadjustment" :type "GtkAdjustment" hadjustment))
     (when (and (some? vadjustment) (nil? vadjustment-ptr))
-      (tapi/bad-argument! "gtk.viewport/make" "vadjustment" :type "GtkAdjustment" vadjustment))
+      (tapi/bad-argument! "gtk.viewport/new" "vadjustment" :type "GtkAdjustment" vadjustment))
     (own/acquire (obj/keep-alive (c-gtk-viewport-new (tapi/->ptr hadjustment-ptr) (tapi/->ptr vadjustment-ptr)) hadjustment vadjustment))))
 
 (defn child

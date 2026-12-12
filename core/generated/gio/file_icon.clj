@@ -29,14 +29,14 @@
   []
   (c-g-file-icon-get-type))
 
-(defn make
+(defn new
   "g_file_icon_new
 
   (file: File) -> FileIcon"
   [file]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (nil? file-ptr)
-      (tapi/bad-argument! "gio.file-icon/make" "file" :type "GFile" file))
+      (tapi/bad-argument! "gio.file-icon/new" "file" :type "GFile" file))
     (own/adopt (obj/keep-alive (c-g-file-icon-new file-ptr) file))))
 
 (defn file

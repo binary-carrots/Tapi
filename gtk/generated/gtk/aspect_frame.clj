@@ -41,17 +41,17 @@
 
 (obj/final-type! :GtkAspectFrame)
 
-(defn make
+(defn new
   "gtk_aspect_frame_new
 
   (xalign: gfloat, yalign: gfloat, ratio: gfloat, obey_child: gboolean) -> Widget"
   [xalign yalign ratio obey-child]
   (when-not (number? xalign)
-    (tapi/bad-argument! "gtk.aspect-frame/make" "xalign" :number "gfloat" xalign))
+    (tapi/bad-argument! "gtk.aspect-frame/new" "xalign" :number "gfloat" xalign))
   (when-not (number? yalign)
-    (tapi/bad-argument! "gtk.aspect-frame/make" "yalign" :number "gfloat" yalign))
+    (tapi/bad-argument! "gtk.aspect-frame/new" "yalign" :number "gfloat" yalign))
   (when-not (number? ratio)
-    (tapi/bad-argument! "gtk.aspect-frame/make" "ratio" :number "gfloat" ratio))
+    (tapi/bad-argument! "gtk.aspect-frame/new" "ratio" :number "gfloat" ratio))
   (own/acquire (c-gtk-aspect-frame-new (double xalign) (double yalign) (double ratio) (tapi/->gboolean obey-child))))
 
 (defn child

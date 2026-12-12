@@ -36,7 +36,7 @@
 
 (obj/final-type! :AdwButtonRow)
 
-(defn make
+(defn new
   "adw_button_row_new
 
   () -> Gtk.Widget"

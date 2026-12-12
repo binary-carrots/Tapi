@@ -55,7 +55,7 @@
     (is (= {:x 3.0 :y 4.0} (boxed/fields (point/from-map {:x 3 :y 4}))))))
 
 (deftest bitfields-agree-with-c
-  (let [d (date/make-dmy 9 :december 2026)]
+  (let [d (date/new-dmy 9 :december 2026)]
     (is (= [9 12 2026] [(:day d) (:month d) (:year d)]) "the handle reads C's bits")
     (is (= 1 (:dmy d)))
     (date/add-days! d 30)

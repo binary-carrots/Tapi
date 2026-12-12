@@ -33,13 +33,13 @@
   []
   (c-gtk-custom-filter-get-type))
 
-(defn make
+(defn new
   "gtk_custom_filter_new
 
   (match_func: CustomFilterFunc, user_data: gpointer, user_destroy: GLib.DestroyNotify) -> CustomFilter"
   [match-func]
   (when-not (or (nil? match-func) (fn? match-func))
-    (tapi/bad-argument! "gtk.custom-filter/make" "match-func" :function-or-nil "CustomFilterFunc" match-func))
+    (tapi/bad-argument! "gtk.custom-filter/new" "match-func" :function-or-nil "CustomFilterFunc" match-func))
   (own/adopt (callback/with-callback cb-gtk-custom-filter-func :notified match-func nil (fn [match-func-id] (c-gtk-custom-filter-new (callback/pointer cb-gtk-custom-filter-func match-func) match-func-id (callback/destroy match-func))))))
 
 (defn set-filter-func!

@@ -28,7 +28,7 @@
   []
   (c-gtk-gesture-long-press-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_long_press_new
 
   () -> Gesture"

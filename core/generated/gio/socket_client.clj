@@ -72,7 +72,7 @@
   []
   (c-g-socket-client-get-type))
 
-(defn make
+(defn new
   "g_socket_client_new
 
   () -> SocketClient"

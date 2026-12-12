@@ -28,8 +28,8 @@
    :return {:type {:name ret}}})
 
 (deftest constructors
-  (is (= "make"            (n/base-name (c :constructor "new" {:ret "Widget"}))))
-  (is (= "make-with-label" (n/base-name (c :constructor "new_with_label" {:ret "Widget"}))))
+  (is (= "new"             (n/base-name (c :constructor "new" {:ret "Widget"}))))
+  (is (= "new-with-label"  (n/base-name (c :constructor "new_with_label" {:ret "Widget"}))))
   (is (= "from-string"     (n/base-name (c :constructor "from_string" {:ret "Widget"})))))
 
 (deftest getters

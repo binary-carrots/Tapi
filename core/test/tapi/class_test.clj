@@ -35,7 +35,7 @@
                  (ex-message (err #(class/register! "TapiClassTestBad3" {:signals 1})))))))
 
 (deftest state-and-properties
-  (let [t (class/make Item {:text "a"})]
+  (let [t (class/new Item {:text "a"})]
     (testing "defaults, then the init map"
       (is (= {:text "a" :done false :n 3 :ratio 0.0 :big 0} @(class/state t))))
     (testing "GObject reads and writes the atom"
@@ -61,8 +61,8 @@
       (is (= "Cannot set TapiClassTestItem:n: expected an integer from 0 to 10, got 11"
              (ex-message (err #(swap! (class/state t) assoc :n 11)))))
       (is (= 8 (:n @(class/state t))) "a refused swap! changes nothing"))
-    (testing "make takes properties only"
+    (testing "new takes properties only"
       (is (= "TapiClassTestItem has no property :txt; did you mean :text?"
-             (ex-message (err #(class/make Item {:txt "x"}))))))
+             (ex-message (err #(class/new Item {:txt "x"}))))))
     (is (class/instance? Item t))
     (is (not (class/instance? Item 5)))))

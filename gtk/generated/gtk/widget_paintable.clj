@@ -31,14 +31,14 @@
   []
   (c-gtk-widget-paintable-get-type))
 
-(defn make
+(defn new
   "gtk_widget_paintable_new
 
   (widget: Widget) -> WidgetPaintable"
   [widget]
   (let [widget-ptr (obj/checked-ptr widget tc-gtk-widget)]
     (when (and (some? widget) (nil? widget-ptr))
-      (tapi/bad-argument! "gtk.widget-paintable/make" "widget" :type "GtkWidget" widget))
+      (tapi/bad-argument! "gtk.widget-paintable/new" "widget" :type "GtkWidget" widget))
     (own/adopt (obj/keep-alive (c-gtk-widget-paintable-new (tapi/->ptr widget-ptr)) widget))))
 
 (defn widget

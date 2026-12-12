@@ -33,14 +33,14 @@
   []
   (c-gtk-application-window-get-type))
 
-(defn make
+(defn new
   "gtk_application_window_new
 
   (application: Application) -> Widget"
   [application]
   (let [application-ptr (obj/checked-ptr application tc-gtk-application)]
     (when (nil? application-ptr)
-      (tapi/bad-argument! "gtk.application-window/make" "application" :type "GtkApplication" application))
+      (tapi/bad-argument! "gtk.application-window/new" "application" :type "GtkApplication" application))
     (own/acquire (obj/keep-alive (c-gtk-application-window-new application-ptr) application))))
 
 (defn id

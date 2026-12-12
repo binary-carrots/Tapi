@@ -26,13 +26,13 @@
   []
   (c-gtk-named-action-get-type))
 
-(defn make
+(defn new
   "gtk_named_action_new
 
   (name: utf8) -> NamedAction"
   [name]
   (when-not (string? name)
-    (tapi/bad-argument! "gtk.named-action/make" "name" :string "utf8" name))
+    (tapi/bad-argument! "gtk.named-action/new" "name" :string "utf8" name))
   (own/adopt (c-gtk-named-action-new name)))
 
 (defn action-name

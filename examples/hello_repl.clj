@@ -29,7 +29,7 @@
 
 (defn- make-button []
   (let [clicks (atom 0)]
-    (doto (button/make-with-label "Click me")
+    (doto (button/new-with-label "Click me")
       ;; Widget functions, called on the button's handle
       (widget/add-css-class! "suggested-action")
       (widget/add-css-class! "pill")
@@ -79,7 +79,7 @@
 
 (defn- show! []
   (when-not @win
-    (reset! win (doto (window/make)
+    (reset! win (doto (window/new)
                   (window/set-default-size! 360 300)
                   (window/connect-close-request!
                    ;; false lets GTK go on and destroy the window

@@ -37,13 +37,13 @@
 
 (obj/final-type! :AdwBreakpoint)
 
-(defn make
+(defn new
   "adw_breakpoint_new
 
   (condition: BreakpointCondition) -> Breakpoint"
   [condition]
   (when (nil? condition)
-    (tapi/bad-argument! "adw.breakpoint/make" "condition" :not-nil "Adw.BreakpointCondition" condition))
+    (tapi/bad-argument! "adw.breakpoint/new" "condition" :not-nil "Adw.BreakpointCondition" condition))
   (own/adopt (obj/keep-alive (c-adw-breakpoint-new (boxed/dup (c-adw-breakpoint-condition-get-type) condition)) condition)))
 
 (defn add-setter!

@@ -37,7 +37,7 @@
   []
   (c-gtk-fixed-get-type))
 
-(defn make
+(defn new
   "gtk_fixed_new
 
   () -> Widget"

@@ -39,7 +39,7 @@
   []
   (c-gtk-sort-list-model-get-type))
 
-(defn make
+(defn new
   "gtk_sort_list_model_new
 
   (model: Gio.ListModel, sorter: Sorter) -> SortListModel"
@@ -47,9 +47,9 @@
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)
         sorter-ptr (obj/checked-ptr sorter tc-gtk-sorter)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.sort-list-model/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.sort-list-model/new" "model" :type "GListModel" model))
     (when (and (some? sorter) (nil? sorter-ptr))
-      (tapi/bad-argument! "gtk.sort-list-model/make" "sorter" :type "GtkSorter" sorter))
+      (tapi/bad-argument! "gtk.sort-list-model/new" "sorter" :type "GtkSorter" sorter))
     (own/adopt (obj/keep-alive (c-gtk-sort-list-model-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> sorter-ptr own/ref!))) model sorter))))
 
 (defn incremental?

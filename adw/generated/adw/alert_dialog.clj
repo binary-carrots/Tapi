@@ -71,15 +71,15 @@
   []
   (c-adw-alert-dialog-get-type))
 
-(defn make
+(defn new
   "adw_alert_dialog_new
 
   (heading: utf8, body: utf8) -> Dialog"
   [heading body]
   (when-not (or (nil? heading) (string? heading))
-    (tapi/bad-argument! "adw.alert-dialog/make" "heading" :string-or-nil "utf8" heading))
+    (tapi/bad-argument! "adw.alert-dialog/new" "heading" :string-or-nil "utf8" heading))
   (when-not (or (nil? body) (string? body))
-    (tapi/bad-argument! "adw.alert-dialog/make" "body" :string-or-nil "utf8" body))
+    (tapi/bad-argument! "adw.alert-dialog/new" "body" :string-or-nil "utf8" body))
   (own/acquire (tapi/call-with-cstring heading (fn [heading-p] (tapi/call-with-cstring body (fn [body-p] (c-adw-alert-dialog-new heading-p body-p)))))))
 
 (defn add-response!

@@ -33,15 +33,15 @@
   []
   (c-gsk-paste-node-get-type))
 
-(defn make
+(defn new
   "gsk_paste_node_new
 
   (bounds: Graphene.Rect, depth: gsize) -> PasteNode"
   [bounds depth]
   (when (nil? bounds)
-    (tapi/bad-argument! "gsk.paste-node/make" "bounds" :not-nil "Graphene.Rect" bounds))
+    (tapi/bad-argument! "gsk.paste-node/new" "bounds" :not-nil "Graphene.Rect" bounds))
   (when-not (and (integer? depth) (<= 0 depth 18446744073709551615))
-    (tapi/bad-argument! "gsk.paste-node/make" "depth" :integer "gsize" depth 0 18446744073709551615))
+    (tapi/bad-argument! "gsk.paste-node/new" "depth" :integer "gsize" depth 0 18446744073709551615))
   (obj/keep-alive (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (c-gsk-paste-node-new bounds-p depth))) bounds))
 
 (defn depth

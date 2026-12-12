@@ -84,7 +84,7 @@
   []
   (c-g-task-get-type))
 
-(defn make
+(defn new
   "g_task_new
 
   (source_object: GObject.Object, cancellable: Cancellable, callback: AsyncReadyCallback, callback_data: gpointer) -> Task
@@ -92,19 +92,19 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([source-object callback]
-   (make source-object callback nil))
+   (new source-object callback nil))
   ([source-object callback opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.task/make" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.task/new" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [source-object-ptr (obj/checked-ptr source-object tc-g-object)
            cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when (and (some? source-object) (nil? source-object-ptr))
-         (tapi/bad-argument! "gio.task/make" "source-object" :type "GObject" source-object))
+         (tapi/bad-argument! "gio.task/new" "source-object" :type "GObject" source-object))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.task/make" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.task/new" "cancellable" :type "GCancellable" cancellable))
        (when-not (or (nil? callback) (fn? callback))
-         (tapi/bad-argument! "gio.task/make" "callback" :function-or-nil "AsyncReadyCallback" callback))
+         (tapi/bad-argument! "gio.task/new" "callback" :function-or-nil "AsyncReadyCallback" callback))
        (own/adopt (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-task-new (tapi/->ptr source-object-ptr) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) source-object cancellable))))))
 
 (defn cancellable

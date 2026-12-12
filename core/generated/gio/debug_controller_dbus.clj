@@ -35,7 +35,7 @@
   []
   (c-g-debug-controller-dbus-get-type))
 
-(defn make
+(defn new
   "g_debug_controller_dbus_new
 
   (connection: DBusConnection, cancellable: Cancellable) -> DebugControllerDBus
@@ -43,17 +43,17 @@
   opts, a map, optional:
     :cancellable  default nil"
   ([connection]
-   (make connection nil))
+   (new connection nil))
   ([connection opts]
    (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
-     (tapi/bad-argument! "gio.debug-controller-dbus/make" "opts" :options ":cancellable" opts))
+     (tapi/bad-argument! "gio.debug-controller-dbus/new" "opts" :options ":cancellable" opts))
    (let [cancellable (get opts :cancellable nil)]
      (let [connection-ptr (obj/checked-ptr connection tc-g-dbus-connection)
            cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
        (when (nil? connection-ptr)
-         (tapi/bad-argument! "gio.debug-controller-dbus/make" "connection" :type "GDBusConnection" connection))
+         (tapi/bad-argument! "gio.debug-controller-dbus/new" "connection" :type "GDBusConnection" connection))
        (when (and (some? cancellable) (nil? cancellable-ptr))
-         (tapi/bad-argument! "gio.debug-controller-dbus/make" "cancellable" :type "GCancellable" cancellable))
+         (tapi/bad-argument! "gio.debug-controller-dbus/new" "cancellable" :type "GCancellable" cancellable))
        (let [err (ffi/alloc :pointer)]
          (try
            (let [ret (obj/keep-alive (c-g-debug-controller-dbus-new connection-ptr (tapi/->ptr cancellable-ptr) err) connection cancellable)]

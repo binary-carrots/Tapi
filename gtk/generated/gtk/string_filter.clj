@@ -34,7 +34,7 @@
   []
   (c-gtk-string-filter-get-type))
 
-(defn make
+(defn new
   "gtk_string_filter_new
 
   (expression: Expression) -> StringFilter"

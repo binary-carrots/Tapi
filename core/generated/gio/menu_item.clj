@@ -43,51 +43,51 @@
 
 (obj/final-type! :GMenuItem)
 
-(defn make
+(defn new
   "g_menu_item_new
 
   (label: utf8, detailed_action: utf8) -> MenuItem"
   [label detailed-action]
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gio.menu-item/make" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gio.menu-item/new" "label" :string-or-nil "utf8" label))
   (when-not (or (nil? detailed-action) (string? detailed-action))
-    (tapi/bad-argument! "gio.menu-item/make" "detailed-action" :string-or-nil "utf8" detailed-action))
+    (tapi/bad-argument! "gio.menu-item/new" "detailed-action" :string-or-nil "utf8" detailed-action))
   (own/adopt (tapi/call-with-cstring label (fn [label-p] (tapi/call-with-cstring detailed-action (fn [detailed-action-p] (c-g-menu-item-new label-p detailed-action-p)))))))
 
-(defn make-from-model
+(defn new-from-model
   "g_menu_item_new_from_model
 
   (model: MenuModel, item_index: gint) -> MenuItem"
   [model item-index]
   (let [model-ptr (obj/checked-ptr model tc-g-menu-model)]
     (when (nil? model-ptr)
-      (tapi/bad-argument! "gio.menu-item/make-from-model" "model" :type "GMenuModel" model))
+      (tapi/bad-argument! "gio.menu-item/new-from-model" "model" :type "GMenuModel" model))
     (when-not (and (integer? item-index) (<= -2147483648 item-index 2147483647))
-      (tapi/bad-argument! "gio.menu-item/make-from-model" "item-index" :integer "gint" item-index -2147483648 2147483647))
+      (tapi/bad-argument! "gio.menu-item/new-from-model" "item-index" :integer "gint" item-index -2147483648 2147483647))
     (own/adopt (obj/keep-alive (c-g-menu-item-new-from-model model-ptr item-index) model))))
 
-(defn make-section
+(defn new-section
   "g_menu_item_new_section
 
   (label: utf8, section: MenuModel) -> MenuItem"
   [label section]
   (let [section-ptr (obj/checked-ptr section tc-g-menu-model)]
     (when-not (or (nil? label) (string? label))
-      (tapi/bad-argument! "gio.menu-item/make-section" "label" :string-or-nil "utf8" label))
+      (tapi/bad-argument! "gio.menu-item/new-section" "label" :string-or-nil "utf8" label))
     (when (nil? section-ptr)
-      (tapi/bad-argument! "gio.menu-item/make-section" "section" :type "GMenuModel" section))
+      (tapi/bad-argument! "gio.menu-item/new-section" "section" :type "GMenuModel" section))
     (own/adopt (obj/keep-alive (tapi/call-with-cstring label (fn [label-p] (c-g-menu-item-new-section label-p section-ptr))) section))))
 
-(defn make-submenu
+(defn new-submenu
   "g_menu_item_new_submenu
 
   (label: utf8, submenu: MenuModel) -> MenuItem"
   [label submenu]
   (let [submenu-ptr (obj/checked-ptr submenu tc-g-menu-model)]
     (when-not (or (nil? label) (string? label))
-      (tapi/bad-argument! "gio.menu-item/make-submenu" "label" :string-or-nil "utf8" label))
+      (tapi/bad-argument! "gio.menu-item/new-submenu" "label" :string-or-nil "utf8" label))
     (when (nil? submenu-ptr)
-      (tapi/bad-argument! "gio.menu-item/make-submenu" "submenu" :type "GMenuModel" submenu))
+      (tapi/bad-argument! "gio.menu-item/new-submenu" "submenu" :type "GMenuModel" submenu))
     (own/adopt (obj/keep-alive (tapi/call-with-cstring label (fn [label-p] (c-g-menu-item-new-submenu label-p submenu-ptr))) submenu))))
 
 (defn get-attribute-value

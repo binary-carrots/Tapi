@@ -115,12 +115,12 @@
 (class/defclass SubGreet {:parent Greet :type-name "TplSubGreet" :properties {:extra {:type :int :default 3}}})
 
 (defn run []
-  (check "before the resource is registered, make says so"
-         (str/includes? (str (message #(class/make (class/register! "TplNone" {:parent (box/gtype) :template (path "none.ui")}))))
+  (check "before the resource is registered, new says so"
+         (str/includes? (str (message #(class/new (class/register! "TplNone" {:parent (box/gtype) :template (path "none.ui")}))))
                         "no such file in the registered resources"))
   (resource/register-bytes! "t" (compile!))
 
-  (let [g (class/make Greet)]
+  (let [g (class/new Greet)]
     (check "the file's properties are set, the class's own too"
            (= [7 "sunny"] [(box/spacing g) (:mood @(class/state g))]) @(class/state g))
     (check "children by name" (= "Zażółć" (label/label (:greeting g))))
@@ -157,7 +157,7 @@
     (check "a handler that throws is reported" (= [["TplGreet :on-greet" "boom"]] @reported) @reported)
     (class/register! "TplGreet" greet-options))
 
-  (let [s (class/make SubGreet {:extra 5})]
+  (let [s (class/new SubGreet {:extra 5})]
     (reset! calls [])
     (check "a subclass has the template and its children" (= "Zażółć" (label/label (:greeting s))))
     (check "and the state of both classes" (= {:mood "sunny" :extra 5} @(class/state s)) @(class/state s))
@@ -175,11 +175,11 @@
            ["a child of another type" "TplKind" "kind.ui" {:children {:entry (entry/gtype)}} "child :entry is a GtkLabel in the file, not a GtkEntry"]
            ["what only GTK can tell" "TplProperty" "property.ui" {:children {:l (label/gtype)}} "GTK could not build the template"]]]
     (let [c (class/register! tn (merge {:parent (box/gtype) :template (path file)} opts))
-          m (message #(class/make c))]
-      (check (str "make throws for " what) (str/includes? (str m) expected) m)
-      (check "  the second time too" (= m (message #(class/make c))))))
+          m (message #(class/new c))]
+      (check (str "new throws for " what) (str/includes? (str m) expected) m)
+      (check "  the second time too" (= m (message #(class/new c))))))
   (check "and for a broken one inside"
-         (str/includes? (str (message #(class/make (class/register! "TplOuter" {:parent (box/gtype) :template (path "outer.ui")}))))
+         (str/includes? (str (message #(class/new (class/register! "TplOuter" {:parent (box/gtype) :template (path "outer.ui")}))))
                         "TplProperty"))
   (doseq [[what opts expected]
           [["a template of a class that is no widget" {:template (path "x.ui")} ":template needs a widget class"]
@@ -194,7 +194,7 @@
   (dotimes [_ 4] (own/collect!))
   (let [closures (template/closure-count)
         weak     (mapv (fn [_]
-                         (let [g (class/make Greet)]
+                         (let [g (class/new Greet)]
                            (swap! (class/state g) assoc :self g :child (:greeting g))   ; a cycle
                            (click! (:ok g))
                            (track (obj/ptr g))))

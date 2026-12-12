@@ -33,14 +33,14 @@
 
 (obj/final-type! :AdwSpinnerPaintable)
 
-(defn make
+(defn new
   "adw_spinner_paintable_new
 
   (widget: Gtk.Widget) -> SpinnerPaintable"
   [widget]
   (let [widget-ptr (obj/checked-ptr widget tc-gtk-widget)]
     (when (and (some? widget) (nil? widget-ptr))
-      (tapi/bad-argument! "adw.spinner-paintable/make" "widget" :type "GtkWidget" widget))
+      (tapi/bad-argument! "adw.spinner-paintable/new" "widget" :type "GtkWidget" widget))
     (own/adopt (obj/keep-alive (c-adw-spinner-paintable-new (tapi/->ptr widget-ptr)) widget))))
 
 (defn widget

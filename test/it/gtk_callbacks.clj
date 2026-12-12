@@ -42,8 +42,8 @@
 (defn settle! [] (own/collect!) (own/collect!))
 
 (defn- strings-store [& ss]
-  (let [store (list-store/make (string-object/gtype))]
-    (doseq [s ss] (list-store/append! store (string-object/make s)))
+  (let [store (list-store/new (string-object/gtype))]
+    (doseq [s ss] (list-store/append! store (string-object/new s)))
     store))
 
 (defn- store-strings [store]
@@ -86,20 +86,20 @@
         made   (atom 0)
         slot   (atom nil)]
     ((fn []
-       (let [lst (list-box/make)]
+       (let [lst (list-box/new)]
          (reset! slot (track (obj/ptr lst)))
          (list-box/bind-model! lst store (fn [item]
                                            (swap! made inc)
                                            ;; captures the list box: a cycle through C
                                            (widget/set-tooltip-text! lst "bound")
-                                           (label/make (string-object/string item))))
+                                           (label/new (string-object/string item))))
          (window/set-child! w lst))))
     (settle!)
     (check "notified: the factory made a row per item" (= 2 @made) @made)
     (let [lst (window/child w)
           row (list-box/get-row-at-index lst 1)]
       (check "notified: its widgets are in the rows" (= "two" (label/label (list-box-row/child row))))
-      (list-store/append! store (string-object/make "three"))
+      (list-store/append! store (string-object/new "three"))
       (check "notified: still registered after collections, called for new items" (= 3 @made) @made)
       (check "notified: one registry entry while bound" (= (inc baseline) (callback/callback-count))))
     (window/set-child! w nil)
@@ -111,7 +111,7 @@
 (defn cancelled! [baseline]
   ;; g_cancellable_connect: GIR says GObject.Callback; Tapi gives it the
   ;; real signature, void (*)(GCancellable*, gpointer)
-  (let [c    (cancellable/make)
+  (let [c    (cancellable/new)
         seen (atom [])
         id   (cancellable/connect c (fn [x] (swap! seen conj x)))]
     (check "cancelled: connect answers a handler id" (pos? id) id)
@@ -124,7 +124,7 @@
     (check "cancelled: unregistered by disconnect" (= baseline (callback/callback-count))
            [baseline (callback/callback-count)]))
   ;; on a cancellable already cancelled, C calls it at once and answers 0
-  (let [c    (doto (cancellable/make) (cancellable/cancel!))
+  (let [c    (doto (cancellable/new) (cancellable/cancel!))
         seen (atom 0)
         id   (cancellable/connect c (fn [_] (swap! seen inc)))]
     (check "cancelled: already cancelled -> called at once, id 0" (and (= 1 @seen) (zero? id)) [@seen id])
@@ -159,8 +159,8 @@
            [baseline (callback/callback-count)])))
 
 (defn nil-callback! [baseline]
-  (let [lst (list-box/make)]
-    (list-box/bind-model! lst (strings-store "x") (fn [item] (label/make "x")))
+  (let [lst (list-box/new)]
+    (list-box/bind-model! lst (strings-store "x") (fn [item] (label/new "x")))
     (list-box/bind-model! lst nil nil)
     (check "nil: binding nil drops the previous factory" (= baseline (callback/callback-count))
            [baseline (callback/callback-count)])))
@@ -233,13 +233,13 @@
   (let [status (atom nil)
         after  (atom nil)]
     ((fn []
-       (let [app (gtk-app/make "org.cljgi.Callbacks" #{:non-unique})]
+       (let [app (gtk-app/new "org.cljgi.Callbacks" #{:non-unique})]
          (gio-app/connect-activate!
           app
           (fn [a]
             (settle!)
             (let [baseline (callback/callback-count)
-                  w        (doto (window/make) (window/set-application! a) (window/present!))]
+                  w        (doto (window/new) (window/set-application! a) (window/present!))]
               ;; a GList borrowed from GTK (transfer=none)
               (check "the application's windows, as a vector of the handles we hold"
                      (= [w] (gtk-app/windows a)) (gtk-app/windows a))

@@ -39,7 +39,7 @@
   []
   (c-gtk-constraint-guide-get-type))
 
-(defn make
+(defn new
   "gtk_constraint_guide_new
 
   () -> ConstraintGuide"

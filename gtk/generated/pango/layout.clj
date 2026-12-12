@@ -113,14 +113,14 @@
   []
   (c-pango-layout-get-type))
 
-(defn make
+(defn new
   "pango_layout_new
 
   (context: Context) -> Layout"
   [context]
   (let [context-ptr (obj/checked-ptr context tc-pango-context)]
     (when (nil? context-ptr)
-      (tapi/bad-argument! "pango.layout/make" "context" :type "PangoContext" context))
+      (tapi/bad-argument! "pango.layout/new" "context" :type "PangoContext" context))
     (own/adopt (obj/keep-alive (c-pango-layout-new context-ptr) context))))
 
 (defn context-changed!

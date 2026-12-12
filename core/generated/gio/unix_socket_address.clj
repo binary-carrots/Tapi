@@ -33,22 +33,22 @@
   []
   (c-g-unix-socket-address-get-type))
 
-(defn make
+(defn new
   "g_unix_socket_address_new
 
   (path: utf8) -> SocketAddress"
   [path]
   (when-not (string? path)
-    (tapi/bad-argument! "gio.unix-socket-address/make" "path" :string "utf8" path))
+    (tapi/bad-argument! "gio.unix-socket-address/new" "path" :string "utf8" path))
   (own/adopt (c-g-unix-socket-address-new path)))
 
-(defn make-with-type
+(defn new-with-type
   "g_unix_socket_address_new_with_type
 
   (path: gchar[], path_len: gint, type: UnixSocketAddressType) -> SocketAddress"
   [path type]
   (when-not (tapi/bytes-like? path)
-    (tapi/bad-argument! "gio.unix-socket-address/make-with-type" "path" :bytes "gchar[]" path))
+    (tapi/bad-argument! "gio.unix-socket-address/new-with-type" "path" :bytes "gchar[]" path))
   (own/adopt (tapi/call-with-bytes path (fn [path-p path-n] (c-g-unix-socket-address-new-with-type path-p path-n (tapi/->enum gio.enums/unix-socket-address-type type))))))
 
 (defn address-type

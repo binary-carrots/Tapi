@@ -30,7 +30,7 @@
   []
   (c-gtk-gesture-pan-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_pan_new
 
   (orientation: Orientation) -> Gesture"

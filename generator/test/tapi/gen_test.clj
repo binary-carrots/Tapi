@@ -398,7 +398,7 @@
 
 (deftest wrappers
   (testing "constructor"
-    (is (has? "(defn make\n"))
+    (is (has? "(defn new\n"))
     (is (has? "(ffi/defcfn ^:private c-demo-thing-new \"demo_thing_new\" [] :pointer)")))
   (testing "command returns self; nullable string goes through call-with-cstring"
     (is (has? "(defn set-title!"))

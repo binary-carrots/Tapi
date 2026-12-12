@@ -50,32 +50,32 @@
   []
   (c-gtk-css-section-get-type))
 
-(defn make
+(defn new
   "gtk_css_section_new
 
   (file: Gio.File, start: CssLocation, end: CssLocation) -> CssSection"
   [file start end]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (and (some? file) (nil? file-ptr))
-      (tapi/bad-argument! "gtk.css-section/make" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.css-section/new" "file" :type "GFile" file))
     (when (nil? start)
-      (tapi/bad-argument! "gtk.css-section/make" "start" :not-nil "Gtk.CssLocation" start))
+      (tapi/bad-argument! "gtk.css-section/new" "start" :not-nil "Gtk.CssLocation" start))
     (when (nil? end)
-      (tapi/bad-argument! "gtk.css-section/make" "end" :not-nil "Gtk.CssLocation" end))
+      (tapi/bad-argument! "gtk.css-section/new" "end" :not-nil "Gtk.CssLocation" end))
     (boxed/adopt (c-gtk-css-section-get-type) (obj/keep-alive (boxed/call-with rec-gtk-css-location start (fn [start-p] (boxed/call-with rec-gtk-css-location end (fn [end-p] (c-gtk-css-section-new (tapi/->ptr file-ptr) start-p end-p))))) file start end))))
 
-(defn make-with-bytes
+(defn new-with-bytes
   "gtk_css_section_new_with_bytes
 
   (file: Gio.File, bytes: GLib.Bytes, start: CssLocation, end: CssLocation) -> CssSection"
   [file bytes start end]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (and (some? file) (nil? file-ptr))
-      (tapi/bad-argument! "gtk.css-section/make-with-bytes" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.css-section/new-with-bytes" "file" :type "GFile" file))
     (when (nil? start)
-      (tapi/bad-argument! "gtk.css-section/make-with-bytes" "start" :not-nil "Gtk.CssLocation" start))
+      (tapi/bad-argument! "gtk.css-section/new-with-bytes" "start" :not-nil "Gtk.CssLocation" start))
     (when (nil? end)
-      (tapi/bad-argument! "gtk.css-section/make-with-bytes" "end" :not-nil "Gtk.CssLocation" end))
+      (tapi/bad-argument! "gtk.css-section/new-with-bytes" "end" :not-nil "Gtk.CssLocation" end))
     (boxed/adopt (c-gtk-css-section-get-type) (obj/keep-alive (boxed/call-with rec-gtk-css-location start (fn [start-p] (boxed/call-with rec-gtk-css-location end (fn [end-p] (c-gtk-css-section-new-with-bytes (tapi/->ptr file-ptr) (tapi/->ptr (boxed/ptr bytes)) start-p end-p))))) file bytes start end))))
 
 (defn bytes

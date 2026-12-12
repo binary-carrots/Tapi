@@ -39,7 +39,7 @@
   []
   (c-gtk-center-layout-get-type))
 
-(defn make
+(defn new
   "gtk_center_layout_new
 
   () -> LayoutManager"

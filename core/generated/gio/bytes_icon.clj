@@ -32,13 +32,13 @@
 
 (obj/final-type! :GBytesIcon)
 
-(defn make
+(defn new
   "g_bytes_icon_new
 
   (bytes: GLib.Bytes) -> BytesIcon"
   [bytes]
   (when (nil? bytes)
-    (tapi/bad-argument! "gio.bytes-icon/make" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "gio.bytes-icon/new" "bytes" :not-nil "GLib.Bytes" bytes))
   (own/adopt (obj/keep-alive (c-g-bytes-icon-new (boxed/ptr bytes)) bytes)))
 
 (defn bytes

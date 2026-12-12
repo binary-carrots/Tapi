@@ -90,7 +90,7 @@
 ;; The window
 
 (defn- slider [name]
-  (doto (scale/make-with-range :horizontal 0 1 0.01)
+  (doto (scale/new-with-range :horizontal 0 1 0.01)
     (scale/set-digits! 2)
     (scale/set-draw-value! true)
     (scale/set-value-pos! :right)
@@ -99,16 +99,16 @@
 
 (defn- build [app]
   (let [color    (atom nil)
-        button   (color-button/make (doto (color-dialog/make)
+        button   (color-button/new (doto (color-dialog/new)
                                       (color-dialog/set-with-alpha! true)))
-        input    (doto (entry/make)
+        input    (doto (entry/new)
                    (entry/set-placeholder-text! "A colour: orchid, #336699, rgb(10,200,80)")
                    (widget/set-hexpand! true))
         sliders  (into {} (map (juxt identity (comp slider name))) channels)
-        swatch   (label/make "")
-        info     (doto (label/make "") (label/set-selectable! true)
+        swatch   (label/new "")
+        info     (doto (label/new "") (label/set-selectable! true)
                    (widget/add-css-class! "dim-label"))
-        family   (doto (box/make :horizontal 12) (widget/set-halign! :center))
+        family   (doto (box/new :horizontal 12) (widget/set-halign! :center))
         ;; Every control writes the colour through show!; show! sets the
         ;; others. Setting a slider or the button emits their change signals
         ;; again, so show! ignores a colour it already shows.
@@ -125,12 +125,12 @@
                        (box/remove! family w))
                      (doseq [[n sc] (scheme c)]
                        (box/append! family
-                                    (doto (box/make :vertical 2)
-                                      (box/append! (doto (label/make "")
+                                    (doto (box/new :vertical 2)
+                                      (box/append! (doto (label/new "")
                                                      (label/set-markup! (swatch-markup sc 6))))
-                                      (box/append! (doto (label/make n)
+                                      (box/append! (doto (label/new n)
                                                      (widget/add-css-class! "caption")))
-                                      (box/append! (doto (label/make (hex sc))
+                                      (box/append! (doto (label/new (hex sc))
                                                      (label/set-selectable! true)
                                                      (widget/add-css-class! "dim-label"))))))))]
     (gobject/connect-notify! button :rgba
@@ -144,33 +144,33 @@
                                  (do (widget/remove-css-class! e "error") (show! c))
                                  (widget/add-css-class! e "error"))))
     (show! (parse-color "rebeccapurple"))
-    (doto (window/make)
+    (doto (window/new)
       (window/set-application! app)
       (window/set-title! "Colours")
       (window/set-default-size! 560 0)
       (window/set-child!
-       (doto (box/make :vertical 12)
+       (doto (box/new :vertical 12)
          (widget/set-margin-start! 18) (widget/set-margin-end! 18)
          (widget/set-margin-top! 18) (widget/set-margin-bottom! 18)
-         (box/append! (doto (box/make :horizontal 6)
+         (box/append! (doto (box/new :horizontal 6)
                         (box/append! button)
                         (box/append! input)))
          (box/append! swatch)
          (box/append! info)
          (box/append! (reduce (fn [b k]
                                 (doto b
-                                  (box/append! (doto (box/make :horizontal 6)
-                                                 (box/append! (doto (label/make (str/capitalize (name k)))
+                                  (box/append! (doto (box/new :horizontal 6)
+                                                 (box/append! (doto (label/new (str/capitalize (name k)))
                                                                 (label/set-width-chars! 6)
                                                                 (label/set-xalign! 0)))
                                                  (box/append! (sliders k))))))
-                              (box/make :vertical 0)
+                              (box/new :vertical 0)
                               channels))
          (box/append! family)))
       (window/present!))))
 
 (defn -main [& args]
-  (let [app (gtk-app/make "org.tapi.Colors" #{})]
+  (let [app (gtk-app/new "org.tapi.Colors" #{})]
     (gio-app/connect-activate! app build)
     (let [code (gio-app/run app (cons "colors" args))]
       (own/shutdown!)

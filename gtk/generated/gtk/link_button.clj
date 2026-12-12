@@ -36,24 +36,24 @@
 
 (obj/final-type! :GtkLinkButton)
 
-(defn make
+(defn new
   "gtk_link_button_new
 
   (uri: utf8) -> Widget"
   [uri]
   (when-not (string? uri)
-    (tapi/bad-argument! "gtk.link-button/make" "uri" :string "utf8" uri))
+    (tapi/bad-argument! "gtk.link-button/new" "uri" :string "utf8" uri))
   (own/acquire (c-gtk-link-button-new uri)))
 
-(defn make-with-label
+(defn new-with-label
   "gtk_link_button_new_with_label
 
   (uri: utf8, label: utf8) -> Widget"
   [uri label]
   (when-not (string? uri)
-    (tapi/bad-argument! "gtk.link-button/make-with-label" "uri" :string "utf8" uri))
+    (tapi/bad-argument! "gtk.link-button/new-with-label" "uri" :string "utf8" uri))
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gtk.link-button/make-with-label" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gtk.link-button/new-with-label" "label" :string-or-nil "utf8" label))
   (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-link-button-new-with-label uri label-p)))))
 
 (defn uri

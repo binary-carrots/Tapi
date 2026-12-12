@@ -29,7 +29,7 @@
 
 (obj/final-type! :AdwPasswordEntryRow)
 
-(defn make
+(defn new
   "adw_password_entry_row_new
 
   () -> Gtk.Widget"

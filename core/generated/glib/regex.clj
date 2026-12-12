@@ -55,13 +55,13 @@
   []
   (c-g-regex-get-type))
 
-(defn make
+(defn new
   "g_regex_new
 
   (pattern: utf8, compile_options: RegexCompileFlags, match_options: RegexMatchFlags) -> Regex"
   [pattern compile-options match-options]
   (when-not (string? pattern)
-    (tapi/bad-argument! "glib.regex/make" "pattern" :string "utf8" pattern))
+    (tapi/bad-argument! "glib.regex/new" "pattern" :string "utf8" pattern))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-regex-new pattern (tapi/->flags glib.enums/regex-compile-flags compile-options) (tapi/->flags glib.enums/regex-match-flags match-options) err)]

@@ -20,7 +20,7 @@
   []
   (c-gsk-cairo-renderer-get-type))
 
-(defn make
+(defn new
   "gsk_cairo_renderer_new
 
   () -> Renderer"

@@ -59,7 +59,7 @@
   []
   (c-adw-dialog-get-type))
 
-(defn make
+(defn new
   "adw_dialog_new
 
   () -> Dialog"

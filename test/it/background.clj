@@ -16,10 +16,10 @@
 
 (defn -main [& _]
   (let [result (atom nil)
-        app    (doto (gtk-app/make "org.cljgi.Background" #{})
+        app    (doto (gtk-app/new "org.cljgi.Background" #{})
                  (gio-app/connect-activate!
                   (fn [app]
-                    (doto (window/make)
+                    (doto (window/new)
                       (window/set-application! app)
                       (window/present!))
                     (glib/timeout-add-seconds

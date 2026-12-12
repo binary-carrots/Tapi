@@ -29,7 +29,7 @@
   "Shows `title` on `overlay`. With `undo`, the toast gets an Undo button
   that calls it."
   [overlay title & [undo]]
-  (let [t (doto (toast/make title)
+  (let [t (doto (toast/new title)
             (toast/set-timeout! 3)                          ; seconds
             (toast/connect-dismissed! (fn [self] (println "dismissed:" (toast/title self)))))]
     (when undo
@@ -42,13 +42,13 @@
   (str @sent " message" (when (not= 1 @sent) "s") " sent"))
 
 (defn- activate [app]
-  (let [page    (doto (status-page/make)
+  (let [page    (doto (status-page/new)
                   (status-page/set-icon-name! "mail-send-symbolic")
                   (status-page/set-title! "Toasts")
                   (status-page/set-description! (status-text)))
-        overlay (doto (toast-overlay/make)
+        overlay (doto (toast-overlay/new)
                   (toast-overlay/set-child! page))
-        send    (doto (button/make-with-label "Send")
+        send    (doto (button/new-with-label "Send")
                   (widget/add-css-class! "pill")
                   (widget/add-css-class! "suggested-action")
                   (widget/set-halign! :center))
@@ -64,16 +64,16 @@
                       (refresh)
                       (show-toast! overlay "Message restored to drafts")))))
     (status-page/set-child! page send)
-    (doto (adw-app-window/make app)
-      (adw-app-window/set-content! (doto (toolbar-view/make)
-                                 (toolbar-view/add-top-bar! (header-bar/make))
+    (doto (adw-app-window/new app)
+      (adw-app-window/set-content! (doto (toolbar-view/new)
+                                 (toolbar-view/add-top-bar! (header-bar/new))
                                  (toolbar-view/set-content! overlay)))
       (window/set-title! "Toasts")
       (window/set-default-size! 420 480)
       (window/present!))))
 
 (defn -main [& args]
-  (let [app    (doto (adw-app/make "org.cljgi.AdwToast" #{})
+  (let [app    (doto (adw-app/new "org.cljgi.AdwToast" #{})
                  (gio-app/connect-activate! activate))
         status (gio-app/run app (cons "adw-toast" args))]
     (own/shutdown!)

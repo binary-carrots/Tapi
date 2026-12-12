@@ -48,14 +48,14 @@
   []
   (c-gtk-font-dialog-button-get-type))
 
-(defn make
+(defn new
   "gtk_font_dialog_button_new
 
   (dialog: FontDialog) -> Widget"
   [dialog]
   (let [dialog-ptr (obj/checked-ptr dialog tc-gtk-font-dialog)]
     (when (and (some? dialog) (nil? dialog-ptr))
-      (tapi/bad-argument! "gtk.font-dialog-button/make" "dialog" :type "GtkFontDialog" dialog))
+      (tapi/bad-argument! "gtk.font-dialog-button/new" "dialog" :type "GtkFontDialog" dialog))
     (own/acquire (obj/keep-alive (c-gtk-font-dialog-button-new (tapi/->ptr (some-> dialog-ptr own/ref!))) dialog))))
 
 (defn dialog

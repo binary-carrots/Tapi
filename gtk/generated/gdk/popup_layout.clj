@@ -44,13 +44,13 @@
   []
   (c-gdk-popup-layout-get-type))
 
-(defn make
+(defn new
   "gdk_popup_layout_new
 
   (anchor_rect: Rectangle, rect_anchor: Gravity, surface_anchor: Gravity) -> PopupLayout"
   [anchor-rect rect-anchor surface-anchor]
   (when (nil? anchor-rect)
-    (tapi/bad-argument! "gdk.popup-layout/make" "anchor-rect" :not-nil "Gdk.Rectangle" anchor-rect))
+    (tapi/bad-argument! "gdk.popup-layout/new" "anchor-rect" :not-nil "Gdk.Rectangle" anchor-rect))
   (boxed/adopt (c-gdk-popup-layout-get-type) (obj/keep-alive (boxed/call-with rec-gdk-rectangle anchor-rect (fn [anchor-rect-p] (c-gdk-popup-layout-new anchor-rect-p (tapi/->enum gdk.enums/gravity rect-anchor) (tapi/->enum gdk.enums/gravity surface-anchor)))) anchor-rect)))
 
 (defn copy

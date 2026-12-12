@@ -57,24 +57,24 @@
   []
   (c-gdk-content-provider-get-type))
 
-(defn make-for-bytes
+(defn new-for-bytes
   "gdk_content_provider_new_for_bytes
 
   (mime_type: utf8, bytes: GLib.Bytes) -> ContentProvider"
   [mime-type bytes]
   (when-not (string? mime-type)
-    (tapi/bad-argument! "gdk.content-provider/make-for-bytes" "mime-type" :string "utf8" mime-type))
+    (tapi/bad-argument! "gdk.content-provider/new-for-bytes" "mime-type" :string "utf8" mime-type))
   (when (nil? bytes)
-    (tapi/bad-argument! "gdk.content-provider/make-for-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "gdk.content-provider/new-for-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
   (own/adopt (obj/keep-alive (c-gdk-content-provider-new-for-bytes mime-type (boxed/ptr bytes)) bytes)))
 
-(defn make-for-value
+(defn new-for-value
   "gdk_content_provider_new_for_value
 
   (value: GObject.Value) -> ContentProvider"
   [value]
   (when (nil? value)
-    (tapi/bad-argument! "gdk.content-provider/make-for-value" "value" :not-nil "GObject.Value" value))
+    (tapi/bad-argument! "gdk.content-provider/new-for-value" "value" :not-nil "GObject.Value" value))
   (own/adopt (obj/keep-alive (c-gdk-content-provider-new-for-value (boxed/ptr value)) value)))
 
 (defn content-changed!

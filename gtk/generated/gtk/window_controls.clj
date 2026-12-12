@@ -36,7 +36,7 @@
   []
   (c-gtk-window-controls-get-type))
 
-(defn make
+(defn new
   "gtk_window_controls_new
 
   (side: PackType) -> Widget"

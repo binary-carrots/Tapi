@@ -60,7 +60,7 @@
   []
   (c-gtk-gl-area-get-type))
 
-(defn make
+(defn new
   "gtk_gl_area_new
 
   () -> Widget"

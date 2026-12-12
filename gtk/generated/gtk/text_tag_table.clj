@@ -44,7 +44,7 @@
 
 (obj/final-type! :GtkTextTagTable)
 
-(defn make
+(defn new
   "gtk_text_tag_table_new
 
   () -> TextTagTable"

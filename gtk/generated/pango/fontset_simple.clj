@@ -28,13 +28,13 @@
   []
   (c-pango-fontset-simple-get-type))
 
-(defn make
+(defn new
   "pango_fontset_simple_new
 
   (language: Language) -> FontsetSimple"
   [language]
   (when (nil? language)
-    (tapi/bad-argument! "pango.fontset-simple/make" "language" :not-nil "Pango.Language" language))
+    (tapi/bad-argument! "pango.fontset-simple/new" "language" :not-nil "Pango.Language" language))
   (own/adopt (obj/keep-alive (c-pango-fontset-simple-new (boxed/ptr language)) language)))
 
 (defn append!

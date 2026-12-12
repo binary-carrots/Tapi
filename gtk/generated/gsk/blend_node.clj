@@ -27,15 +27,15 @@
   []
   (c-gsk-blend-node-get-type))
 
-(defn make
+(defn new
   "gsk_blend_node_new
 
   (bottom: RenderNode, top: RenderNode, blend_mode: BlendMode) -> BlendNode"
   [bottom top blend-mode]
   (when (nil? bottom)
-    (tapi/bad-argument! "gsk.blend-node/make" "bottom" :not-nil "Gsk.RenderNode" bottom))
+    (tapi/bad-argument! "gsk.blend-node/new" "bottom" :not-nil "Gsk.RenderNode" bottom))
   (when (nil? top)
-    (tapi/bad-argument! "gsk.blend-node/make" "top" :not-nil "Gsk.RenderNode" top))
+    (tapi/bad-argument! "gsk.blend-node/new" "top" :not-nil "Gsk.RenderNode" top))
   (c-gsk-blend-node-new bottom top (tapi/->enum gsk.enums/blend-mode blend-mode)))
 
 (defn blend-mode

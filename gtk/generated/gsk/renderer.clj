@@ -42,14 +42,14 @@
   []
   (c-gsk-renderer-get-type))
 
-(defn make-for-surface
+(defn new-for-surface
   "gsk_renderer_new_for_surface
 
   (surface: Gdk.Surface) -> Renderer"
   [surface]
   (let [surface-ptr (obj/checked-ptr surface tc-gdk-surface)]
     (when (nil? surface-ptr)
-      (tapi/bad-argument! "gsk.renderer/make-for-surface" "surface" :type "GdkSurface" surface))
+      (tapi/bad-argument! "gsk.renderer/new-for-surface" "surface" :type "GdkSurface" surface))
     (own/adopt (obj/keep-alive (c-gsk-renderer-new-for-surface surface-ptr) surface))))
 
 (defn surface

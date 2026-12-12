@@ -54,16 +54,16 @@
 
 (obj/final-type! :GtkPrintUnixDialog)
 
-(defn make
+(defn new
   "gtk_print_unix_dialog_new
 
   (title: utf8, parent: Window) -> Widget"
   [title parent]
   (let [parent-ptr (obj/checked-ptr parent tc-gtk-window)]
     (when-not (or (nil? title) (string? title))
-      (tapi/bad-argument! "gtk.print-unix-dialog/make" "title" :string-or-nil "utf8" title))
+      (tapi/bad-argument! "gtk.print-unix-dialog/new" "title" :string-or-nil "utf8" title))
     (when (and (some? parent) (nil? parent-ptr))
-      (tapi/bad-argument! "gtk.print-unix-dialog/make" "parent" :type "GtkWindow" parent))
+      (tapi/bad-argument! "gtk.print-unix-dialog/new" "parent" :type "GtkWindow" parent))
     (own/acquire (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-print-unix-dialog-new title-p (tapi/->ptr parent-ptr)))) parent))))
 
 (defn add-custom-tab!

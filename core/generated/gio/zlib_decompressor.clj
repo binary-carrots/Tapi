@@ -29,7 +29,7 @@
   []
   (c-g-zlib-decompressor-get-type))
 
-(defn make
+(defn new
   "g_zlib_decompressor_new
 
   (format: ZlibCompressorFormat) -> ZlibDecompressor"

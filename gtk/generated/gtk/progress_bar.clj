@@ -45,7 +45,7 @@
 
 (obj/final-type! :GtkProgressBar)
 
-(defn make
+(defn new
   "gtk_progress_bar_new
 
   () -> Widget"

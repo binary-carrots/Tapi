@@ -56,14 +56,14 @@
   []
   (c-g-main-context-get-type))
 
-(defn make
+(defn new
   "g_main_context_new
 
   () -> MainContext"
   []
   (boxed/adopt (c-g-main-context-get-type) (c-g-main-context-new)))
 
-(defn make-with-flags
+(defn new-with-flags
   "g_main_context_new_with_flags
 
   (flags: MainContextFlags) -> MainContext"

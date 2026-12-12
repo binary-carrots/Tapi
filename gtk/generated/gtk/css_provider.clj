@@ -39,7 +39,7 @@
   []
   (c-gtk-css-provider-get-type))
 
-(defn make
+(defn new
   "gtk_css_provider_new
 
   () -> CssProvider"

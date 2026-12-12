@@ -38,11 +38,11 @@
    :flags (binding/flags bd)})
 
 (defn- activate [app]
-  (let [hickey   (button/make-with-label "Hickey")
-        unbind   (button/make-with-label "Unbind title")
-        w        (doto (window/make)
+  (let [hickey   (button/new-with-label "Hickey")
+        unbind   (button/new-with-label "Unbind title")
+        w        (doto (window/new)
                    (window/set-default-size! 640 480)
-                   (window/set-child! (doto (box/make :vertical 12)
+                   (window/set-child! (doto (box/new :vertical 12)
                                         (prop/set! :halign :center :valign :center)
                                         (box/append! hickey)
                                         (box/append! unbind)))
@@ -74,7 +74,7 @@
     (window/present! w)))
 
 (defn -main [& args]
-  (let [app    (doto (gtk-app/make "org.cljgi.NotifyBindings" #{})
+  (let [app    (doto (gtk-app/new "org.cljgi.NotifyBindings" #{})
                  (gio-app/connect-activate! activate))
         status (gio-app/run app (cons "notify-bindings" args))]
     (println "final settings:" @settings)

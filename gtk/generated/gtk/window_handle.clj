@@ -31,7 +31,7 @@
   []
   (c-gtk-window-handle-get-type))
 
-(defn make
+(defn new
   "gtk_window_handle_new
 
   () -> Widget"

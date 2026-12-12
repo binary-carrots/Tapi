@@ -21,7 +21,7 @@
   []
   (c-gtk-overlay-layout-get-type))
 
-(defn make
+(defn new
   "gtk_overlay_layout_new
 
   () -> LayoutManager"

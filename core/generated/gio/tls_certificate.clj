@@ -44,13 +44,13 @@
   []
   (c-g-tls-certificate-get-type))
 
-(defn make-from-file
+(defn new-from-file
   "g_tls_certificate_new_from_file
 
   (file: filename) -> TlsCertificate"
   [file]
   (when-not (string? file)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-file" "file" :string "filename" file))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-file" "file" :string "filename" file))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-tls-certificate-new-from-file file err)]
@@ -59,15 +59,15 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-file-with-password
+(defn new-from-file-with-password
   "g_tls_certificate_new_from_file_with_password
 
   (file: filename, password: utf8) -> TlsCertificate"
   [file password]
   (when-not (string? file)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-file-with-password" "file" :string "filename" file))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-file-with-password" "file" :string "filename" file))
   (when-not (string? password)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-file-with-password" "password" :string "utf8" password))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-file-with-password" "password" :string "utf8" password))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-tls-certificate-new-from-file-with-password file password err)]
@@ -76,15 +76,15 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-files
+(defn new-from-files
   "g_tls_certificate_new_from_files
 
   (cert_file: filename, key_file: filename) -> TlsCertificate"
   [cert-file key-file]
   (when-not (string? cert-file)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-files" "cert-file" :string "filename" cert-file))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-files" "cert-file" :string "filename" cert-file))
   (when-not (string? key-file)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-files" "key-file" :string "filename" key-file))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-files" "key-file" :string "filename" key-file))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-tls-certificate-new-from-files cert-file key-file err)]
@@ -93,15 +93,15 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-pem
+(defn new-from-pem
   "g_tls_certificate_new_from_pem
 
   (data: utf8, length: gssize) -> TlsCertificate"
   [data length]
   (when-not (string? data)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-pem" "data" :string "utf8" data))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-pem" "data" :string "utf8" data))
   (when-not (and (integer? length) (<= -9223372036854775808 length 9223372036854775807))
-    (tapi/bad-argument! "gio.tls-certificate/make-from-pem" "length" :integer "gssize" length -9223372036854775808 9223372036854775807))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-pem" "length" :integer "gssize" length -9223372036854775808 9223372036854775807))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-tls-certificate-new-from-pem data length err)]
@@ -110,15 +110,15 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-pkcs11-uris
+(defn new-from-pkcs11-uris
   "g_tls_certificate_new_from_pkcs11_uris
 
   (pkcs11_uri: utf8, private_key_pkcs11_uri: utf8) -> TlsCertificate"
   [pkcs11-uri private-key-pkcs11-uri]
   (when-not (string? pkcs11-uri)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-pkcs11-uris" "pkcs11-uri" :string "utf8" pkcs11-uri))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-pkcs11-uris" "pkcs11-uri" :string "utf8" pkcs11-uri))
   (when-not (or (nil? private-key-pkcs11-uri) (string? private-key-pkcs11-uri))
-    (tapi/bad-argument! "gio.tls-certificate/make-from-pkcs11-uris" "private-key-pkcs11-uri" :string-or-nil "utf8" private-key-pkcs11-uri))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-pkcs11-uris" "private-key-pkcs11-uri" :string-or-nil "utf8" private-key-pkcs11-uri))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (tapi/call-with-cstring private-key-pkcs11-uri (fn [private-key-pkcs11-uri-p] (c-g-tls-certificate-new-from-pkcs11-uris pkcs11-uri private-key-pkcs11-uri-p err)))]
@@ -127,15 +127,15 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-pkcs12
+(defn new-from-pkcs12
   "g_tls_certificate_new_from_pkcs12
 
   (data: guint8[], length: gsize, password: utf8) -> TlsCertificate"
   [data password]
   (when-not (tapi/bytes-like? data)
-    (tapi/bad-argument! "gio.tls-certificate/make-from-pkcs12" "data" :bytes "guint8[]" data))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-pkcs12" "data" :bytes "guint8[]" data))
   (when-not (or (nil? password) (string? password))
-    (tapi/bad-argument! "gio.tls-certificate/make-from-pkcs12" "password" :string-or-nil "utf8" password))
+    (tapi/bad-argument! "gio.tls-certificate/new-from-pkcs12" "password" :string-or-nil "utf8" password))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (tapi/call-with-bytes data (fn [data-p data-n] (tapi/call-with-cstring password (fn [password-p] (c-g-tls-certificate-new-from-pkcs12 data-p data-n password-p err)))))]

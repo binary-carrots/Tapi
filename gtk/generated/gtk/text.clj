@@ -80,21 +80,21 @@
 
 (obj/final-type! :GtkText)
 
-(defn make
+(defn new
   "gtk_text_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-text-new)))
 
-(defn make-with-buffer
+(defn new-with-buffer
   "gtk_text_new_with_buffer
 
   (buffer: EntryBuffer) -> Widget"
   [buffer]
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-entry-buffer)]
     (when (nil? buffer-ptr)
-      (tapi/bad-argument! "gtk.text/make-with-buffer" "buffer" :type "GtkEntryBuffer" buffer))
+      (tapi/bad-argument! "gtk.text/new-with-buffer" "buffer" :type "GtkEntryBuffer" buffer))
     (own/acquire (obj/keep-alive (c-gtk-text-new-with-buffer buffer-ptr) buffer))))
 
 (defn compute-cursor-extents

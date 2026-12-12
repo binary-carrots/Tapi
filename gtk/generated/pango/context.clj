@@ -63,7 +63,7 @@
   []
   (c-pango-context-get-type))
 
-(defn make
+(defn new
   "pango_context_new
 
   () -> Context"

@@ -57,29 +57,29 @@
   []
   (c-gtk-svg-get-type))
 
-(defn make
+(defn new
   "gtk_svg_new
 
   () -> Svg"
   []
   (own/adopt (c-gtk-svg-new)))
 
-(defn make-from-bytes
+(defn new-from-bytes
   "gtk_svg_new_from_bytes
 
   (bytes: GLib.Bytes) -> Svg"
   [bytes]
   (when (nil? bytes)
-    (tapi/bad-argument! "gtk.svg/make-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "gtk.svg/new-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
   (own/adopt (obj/keep-alive (c-gtk-svg-new-from-bytes (boxed/ptr bytes)) bytes)))
 
-(defn make-from-resource
+(defn new-from-resource
   "gtk_svg_new_from_resource
 
   (path: utf8) -> Svg"
   [path]
   (when-not (string? path)
-    (tapi/bad-argument! "gtk.svg/make-from-resource" "path" :string "utf8" path))
+    (tapi/bad-argument! "gtk.svg/new-from-resource" "path" :string "utf8" path))
   (own/adopt (c-gtk-svg-new-from-resource path)))
 
 (defn features

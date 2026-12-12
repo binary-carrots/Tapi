@@ -43,7 +43,7 @@
 
 (obj/final-type! :GSubprocessLauncher)
 
-(defn make
+(defn new
   "g_subprocess_launcher_new
 
   (flags: SubprocessFlags) -> SubprocessLauncher"

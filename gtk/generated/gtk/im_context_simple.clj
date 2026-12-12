@@ -26,7 +26,7 @@
   []
   (c-gtk-im-context-simple-get-type))
 
-(defn make
+(defn new
   "gtk_im_context_simple_new
 
   () -> IMContext"

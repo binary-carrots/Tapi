@@ -32,17 +32,17 @@
   []
   (c-g-network-service-get-type))
 
-(defn make
+(defn new
   "g_network_service_new
 
   (service: utf8, protocol: utf8, domain: utf8) -> NetworkService"
   [service protocol domain]
   (when-not (string? service)
-    (tapi/bad-argument! "gio.network-service/make" "service" :string "utf8" service))
+    (tapi/bad-argument! "gio.network-service/new" "service" :string "utf8" service))
   (when-not (string? protocol)
-    (tapi/bad-argument! "gio.network-service/make" "protocol" :string "utf8" protocol))
+    (tapi/bad-argument! "gio.network-service/new" "protocol" :string "utf8" protocol))
   (when-not (string? domain)
-    (tapi/bad-argument! "gio.network-service/make" "domain" :string "utf8" domain))
+    (tapi/bad-argument! "gio.network-service/new" "domain" :string "utf8" domain))
   (own/adopt (c-g-network-service-new service protocol domain)))
 
 (defn domain

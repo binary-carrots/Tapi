@@ -32,13 +32,13 @@
   []
   (c-pango-tab-array-get-type))
 
-(defn make
+(defn new
   "pango_tab_array_new
 
   (initial_size: gint, positions_in_pixels: gboolean) -> TabArray"
   [initial-size positions-in-pixels]
   (when-not (and (integer? initial-size) (<= -2147483648 initial-size 2147483647))
-    (tapi/bad-argument! "pango.tab-array/make" "initial-size" :integer "gint" initial-size -2147483648 2147483647))
+    (tapi/bad-argument! "pango.tab-array/new" "initial-size" :integer "gint" initial-size -2147483648 2147483647))
   (boxed/adopt (c-pango-tab-array-get-type) (c-pango-tab-array-new initial-size (tapi/->gboolean positions-in-pixels))))
 
 (defn copy

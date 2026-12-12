@@ -27,20 +27,20 @@
   []
   (c-gtk-text-child-anchor-get-type))
 
-(defn make
+(defn new
   "gtk_text_child_anchor_new
 
   () -> TextChildAnchor"
   []
   (own/adopt (c-gtk-text-child-anchor-new)))
 
-(defn make-with-replacement
+(defn new-with-replacement
   "gtk_text_child_anchor_new_with_replacement
 
   (character: utf8) -> TextChildAnchor"
   [character]
   (when-not (string? character)
-    (tapi/bad-argument! "gtk.text-child-anchor/make-with-replacement" "character" :string "utf8" character))
+    (tapi/bad-argument! "gtk.text-child-anchor/new-with-replacement" "character" :string "utf8" character))
   (own/adopt (c-gtk-text-child-anchor-new-with-replacement character)))
 
 (defn deleted?

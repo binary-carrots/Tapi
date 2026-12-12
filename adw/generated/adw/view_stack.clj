@@ -52,7 +52,7 @@
 
 (obj/final-type! :AdwViewStack)
 
-(defn make
+(defn new
   "adw_view_stack_new
 
   () -> Gtk.Widget"

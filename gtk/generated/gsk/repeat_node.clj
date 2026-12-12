@@ -35,15 +35,15 @@
   []
   (c-gsk-repeat-node-get-type))
 
-(defn make
+(defn new
   "gsk_repeat_node_new
 
   (bounds: Graphene.Rect, child: RenderNode, child_bounds: Graphene.Rect) -> RepeatNode"
   [bounds child child-bounds]
   (when (nil? bounds)
-    (tapi/bad-argument! "gsk.repeat-node/make" "bounds" :not-nil "Graphene.Rect" bounds))
+    (tapi/bad-argument! "gsk.repeat-node/new" "bounds" :not-nil "Graphene.Rect" bounds))
   (when (nil? child)
-    (tapi/bad-argument! "gsk.repeat-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.repeat-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (obj/keep-alive (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (boxed/call-with rec-graphene-rect child-bounds (fn [child-bounds-p] (c-gsk-repeat-node-new bounds-p child (tapi/->ptr child-bounds-p)))))) bounds child-bounds))
 
 (defn child

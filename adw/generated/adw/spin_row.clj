@@ -55,31 +55,31 @@
 
 (obj/final-type! :AdwSpinRow)
 
-(defn make
+(defn new
   "adw_spin_row_new
 
   (adjustment: Gtk.Adjustment, climb_rate: gdouble, digits: guint) -> Gtk.Widget"
   [adjustment climb-rate digits]
   (let [adjustment-ptr (obj/checked-ptr adjustment tc-gtk-adjustment)]
     (when (and (some? adjustment) (nil? adjustment-ptr))
-      (tapi/bad-argument! "adw.spin-row/make" "adjustment" :type "GtkAdjustment" adjustment))
+      (tapi/bad-argument! "adw.spin-row/new" "adjustment" :type "GtkAdjustment" adjustment))
     (when-not (number? climb-rate)
-      (tapi/bad-argument! "adw.spin-row/make" "climb-rate" :number "gdouble" climb-rate))
+      (tapi/bad-argument! "adw.spin-row/new" "climb-rate" :number "gdouble" climb-rate))
     (when-not (and (integer? digits) (<= 0 digits 4294967295))
-      (tapi/bad-argument! "adw.spin-row/make" "digits" :integer "guint" digits 0 4294967295))
+      (tapi/bad-argument! "adw.spin-row/new" "digits" :integer "guint" digits 0 4294967295))
     (own/acquire (obj/keep-alive (c-adw-spin-row-new (tapi/->ptr adjustment-ptr) (double climb-rate) digits) adjustment))))
 
-(defn make-with-range
+(defn new-with-range
   "adw_spin_row_new_with_range
 
   (min: gdouble, max: gdouble, step: gdouble) -> Gtk.Widget"
   [min max step]
   (when-not (number? min)
-    (tapi/bad-argument! "adw.spin-row/make-with-range" "min" :number "gdouble" min))
+    (tapi/bad-argument! "adw.spin-row/new-with-range" "min" :number "gdouble" min))
   (when-not (number? max)
-    (tapi/bad-argument! "adw.spin-row/make-with-range" "max" :number "gdouble" max))
+    (tapi/bad-argument! "adw.spin-row/new-with-range" "max" :number "gdouble" max))
   (when-not (number? step)
-    (tapi/bad-argument! "adw.spin-row/make-with-range" "step" :number "gdouble" step))
+    (tapi/bad-argument! "adw.spin-row/new-with-range" "step" :number "gdouble" step))
   (own/acquire (c-adw-spin-row-new-with-range (double min) (double max) (double step))))
 
 (defn configure!

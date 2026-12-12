@@ -62,7 +62,7 @@
   []
   (c-gtk-font-dialog-get-type))
 
-(defn make
+(defn new
   "gtk_font_dialog_new
 
   () -> FontDialog"

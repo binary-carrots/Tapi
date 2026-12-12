@@ -40,16 +40,16 @@
   []
   (c-gtk-map-list-model-get-type))
 
-(defn make
+(defn new
   "gtk_map_list_model_new
 
   (model: Gio.ListModel, map_func: MapListModelMapFunc, user_data: gpointer, user_destroy: GLib.DestroyNotify) -> MapListModel"
   [model map-func]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.map-list-model/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.map-list-model/new" "model" :type "GListModel" model))
     (when-not (or (nil? map-func) (fn? map-func))
-      (tapi/bad-argument! "gtk.map-list-model/make" "map-func" :function-or-nil "MapListModelMapFunc" map-func))
+      (tapi/bad-argument! "gtk.map-list-model/new" "map-func" :function-or-nil "MapListModelMapFunc" map-func))
     (own/adopt (obj/keep-alive (callback/with-callback cb-gtk-map-list-model-map-func :notified map-func nil (fn [map-func-id] (c-gtk-map-list-model-new (tapi/->ptr (some-> model-ptr own/ref!)) (callback/pointer cb-gtk-map-list-model-map-func map-func) map-func-id (callback/destroy map-func)))) model))))
 
 (defn model

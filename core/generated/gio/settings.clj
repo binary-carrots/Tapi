@@ -84,64 +84,64 @@
   []
   (c-g-settings-get-type))
 
-(defn make
+(defn new
   "g_settings_new
 
   (schema_id: utf8) -> Settings"
   [schema-id]
   (when-not (string? schema-id)
-    (tapi/bad-argument! "gio.settings/make" "schema-id" :string "utf8" schema-id))
+    (tapi/bad-argument! "gio.settings/new" "schema-id" :string "utf8" schema-id))
   (own/adopt (c-g-settings-new schema-id)))
 
-(defn make-full
+(defn new-full
   "g_settings_new_full
 
   (schema: SettingsSchema, backend: SettingsBackend, path: utf8) -> Settings"
   [schema backend path]
   (let [backend-ptr (obj/checked-ptr backend tc-g-settings-backend)]
     (when (nil? schema)
-      (tapi/bad-argument! "gio.settings/make-full" "schema" :not-nil "Gio.SettingsSchema" schema))
+      (tapi/bad-argument! "gio.settings/new-full" "schema" :not-nil "Gio.SettingsSchema" schema))
     (when (and (some? backend) (nil? backend-ptr))
-      (tapi/bad-argument! "gio.settings/make-full" "backend" :type "GSettingsBackend" backend))
+      (tapi/bad-argument! "gio.settings/new-full" "backend" :type "GSettingsBackend" backend))
     (when-not (or (nil? path) (string? path))
-      (tapi/bad-argument! "gio.settings/make-full" "path" :string-or-nil "utf8" path))
+      (tapi/bad-argument! "gio.settings/new-full" "path" :string-or-nil "utf8" path))
     (own/adopt (obj/keep-alive (tapi/call-with-cstring path (fn [path-p] (c-g-settings-new-full (boxed/ptr schema) (tapi/->ptr backend-ptr) path-p))) schema backend))))
 
-(defn make-with-backend
+(defn new-with-backend
   "g_settings_new_with_backend
 
   (schema_id: utf8, backend: SettingsBackend) -> Settings"
   [schema-id backend]
   (let [backend-ptr (obj/checked-ptr backend tc-g-settings-backend)]
     (when-not (string? schema-id)
-      (tapi/bad-argument! "gio.settings/make-with-backend" "schema-id" :string "utf8" schema-id))
+      (tapi/bad-argument! "gio.settings/new-with-backend" "schema-id" :string "utf8" schema-id))
     (when (nil? backend-ptr)
-      (tapi/bad-argument! "gio.settings/make-with-backend" "backend" :type "GSettingsBackend" backend))
+      (tapi/bad-argument! "gio.settings/new-with-backend" "backend" :type "GSettingsBackend" backend))
     (own/adopt (obj/keep-alive (c-g-settings-new-with-backend schema-id backend-ptr) backend))))
 
-(defn make-with-backend-and-path
+(defn new-with-backend-and-path
   "g_settings_new_with_backend_and_path
 
   (schema_id: utf8, backend: SettingsBackend, path: utf8) -> Settings"
   [schema-id backend path]
   (let [backend-ptr (obj/checked-ptr backend tc-g-settings-backend)]
     (when-not (string? schema-id)
-      (tapi/bad-argument! "gio.settings/make-with-backend-and-path" "schema-id" :string "utf8" schema-id))
+      (tapi/bad-argument! "gio.settings/new-with-backend-and-path" "schema-id" :string "utf8" schema-id))
     (when (nil? backend-ptr)
-      (tapi/bad-argument! "gio.settings/make-with-backend-and-path" "backend" :type "GSettingsBackend" backend))
+      (tapi/bad-argument! "gio.settings/new-with-backend-and-path" "backend" :type "GSettingsBackend" backend))
     (when-not (string? path)
-      (tapi/bad-argument! "gio.settings/make-with-backend-and-path" "path" :string "utf8" path))
+      (tapi/bad-argument! "gio.settings/new-with-backend-and-path" "path" :string "utf8" path))
     (own/adopt (obj/keep-alive (c-g-settings-new-with-backend-and-path schema-id backend-ptr path) backend))))
 
-(defn make-with-path
+(defn new-with-path
   "g_settings_new_with_path
 
   (schema_id: utf8, path: utf8) -> Settings"
   [schema-id path]
   (when-not (string? schema-id)
-    (tapi/bad-argument! "gio.settings/make-with-path" "schema-id" :string "utf8" schema-id))
+    (tapi/bad-argument! "gio.settings/new-with-path" "schema-id" :string "utf8" schema-id))
   (when-not (string? path)
-    (tapi/bad-argument! "gio.settings/make-with-path" "path" :string "utf8" path))
+    (tapi/bad-argument! "gio.settings/new-with-path" "path" :string "utf8" path))
   (own/adopt (c-g-settings-new-with-path schema-id path)))
 
 (defn apply!

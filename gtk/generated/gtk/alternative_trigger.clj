@@ -31,7 +31,7 @@
   []
   (c-gtk-alternative-trigger-get-type))
 
-(defn make
+(defn new
   "gtk_alternative_trigger_new
 
   (first: ShortcutTrigger, second: ShortcutTrigger) -> ShortcutTrigger"
@@ -39,9 +39,9 @@
   (let [first-ptr (obj/checked-ptr first tc-gtk-shortcut-trigger)
         second-ptr (obj/checked-ptr second tc-gtk-shortcut-trigger)]
     (when (nil? first-ptr)
-      (tapi/bad-argument! "gtk.alternative-trigger/make" "first" :type "GtkShortcutTrigger" first))
+      (tapi/bad-argument! "gtk.alternative-trigger/new" "first" :type "GtkShortcutTrigger" first))
     (when (nil? second-ptr)
-      (tapi/bad-argument! "gtk.alternative-trigger/make" "second" :type "GtkShortcutTrigger" second))
+      (tapi/bad-argument! "gtk.alternative-trigger/new" "second" :type "GtkShortcutTrigger" second))
     (own/adopt (obj/keep-alive (c-gtk-alternative-trigger-new (own/ref! first-ptr) (own/ref! second-ptr)) first second))))
 
 (defn first

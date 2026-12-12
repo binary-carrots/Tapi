@@ -44,13 +44,13 @@
   []
   (c-gdk-texture-get-type))
 
-(defn make-from-bytes
+(defn new-from-bytes
   "gdk_texture_new_from_bytes
 
   (bytes: GLib.Bytes) -> Texture"
   [bytes]
   (when (nil? bytes)
-    (tapi/bad-argument! "gdk.texture/make-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "gdk.texture/new-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (obj/keep-alive (c-gdk-texture-new-from-bytes (boxed/ptr bytes) err) bytes)]
@@ -59,14 +59,14 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-file
+(defn new-from-file
   "gdk_texture_new_from_file
 
   (file: Gio.File) -> Texture"
   [file]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (nil? file-ptr)
-      (tapi/bad-argument! "gdk.texture/make-from-file" "file" :type "GFile" file))
+      (tapi/bad-argument! "gdk.texture/new-from-file" "file" :type "GFile" file))
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-gdk-texture-new-from-file file-ptr err) file)]
@@ -75,13 +75,13 @@
         (finally
           (ffi/free err))))))
 
-(defn make-from-filename
+(defn new-from-filename
   "gdk_texture_new_from_filename
 
   (path: filename) -> Texture"
   [path]
   (when-not (string? path)
-    (tapi/bad-argument! "gdk.texture/make-from-filename" "path" :string "filename" path))
+    (tapi/bad-argument! "gdk.texture/new-from-filename" "path" :string "filename" path))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-gdk-texture-new-from-filename path err)]
@@ -90,13 +90,13 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-resource
+(defn new-from-resource
   "gdk_texture_new_from_resource
 
   (resource_path: utf8) -> Texture"
   [resource-path]
   (when-not (string? resource-path)
-    (tapi/bad-argument! "gdk.texture/make-from-resource" "resource-path" :string "utf8" resource-path))
+    (tapi/bad-argument! "gdk.texture/new-from-resource" "resource-path" :string "utf8" resource-path))
   (own/adopt (c-gdk-texture-new-from-resource resource-path)))
 
 (defn color-state

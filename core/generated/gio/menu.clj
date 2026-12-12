@@ -43,7 +43,7 @@
 
 (obj/final-type! :GMenu)
 
-(defn make
+(defn new
   "g_menu_new
 
   () -> Menu"

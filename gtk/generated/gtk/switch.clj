@@ -35,7 +35,7 @@
 
 (obj/final-type! :GtkSwitch)
 
-(defn make
+(defn new
   "gtk_switch_new
 
   () -> Widget"

@@ -65,7 +65,7 @@
 
 (obj/final-type! :AdwSidebar)
 
-(defn make
+(defn new
   "adw_sidebar_new
 
   () -> Gtk.Widget"

@@ -51,7 +51,7 @@
 
 (obj/final-type! :GtkCalendar)
 
-(defn make
+(defn new
   "gtk_calendar_new
 
   () -> Widget"

@@ -37,7 +37,7 @@
 
 (obj/final-type! :AdwClampLayout)
 
-(defn make
+(defn new
   "adw_clamp_layout_new
 
   () -> Gtk.LayoutManager"

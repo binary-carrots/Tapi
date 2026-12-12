@@ -24,12 +24,12 @@
   []
   (c-gtk-accessible-list-get-type))
 
-(defn make-from-list
+(defn new-from-list
   "gtk_accessible_list_new_from_list
 
   (list: GLib.List<Accessible>) -> AccessibleList"
   [list]
-  (boxed/adopt (c-gtk-accessible-list-get-type) (tapi/call-with-object-list "gtk.accessible-list/make-from-list" "list" "GtkAccessible" :list list (fn [x] (obj/checked-ptr x tc-gtk-accessible)) (fn [list-p] (c-gtk-accessible-list-new-from-list list-p)))))
+  (boxed/adopt (c-gtk-accessible-list-get-type) (tapi/call-with-object-list "gtk.accessible-list/new-from-list" "list" "GtkAccessible" :list list (fn [x] (obj/checked-ptr x tc-gtk-accessible)) (fn [list-p] (c-gtk-accessible-list-new-from-list list-p)))))
 
 (defn objects
   "gtk_accessible_list_get_objects

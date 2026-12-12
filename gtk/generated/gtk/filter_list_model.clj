@@ -39,7 +39,7 @@
   []
   (c-gtk-filter-list-model-get-type))
 
-(defn make
+(defn new
   "gtk_filter_list_model_new
 
   (model: Gio.ListModel, filter: Filter) -> FilterListModel"
@@ -47,9 +47,9 @@
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)
         filter-ptr (obj/checked-ptr filter tc-gtk-filter)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.filter-list-model/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.filter-list-model/new" "model" :type "GListModel" model))
     (when (and (some? filter) (nil? filter-ptr))
-      (tapi/bad-argument! "gtk.filter-list-model/make" "filter" :type "GtkFilter" filter))
+      (tapi/bad-argument! "gtk.filter-list-model/new" "filter" :type "GtkFilter" filter))
     (own/adopt (obj/keep-alive (c-gtk-filter-list-model-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> filter-ptr own/ref!))) model filter))))
 
 (defn filter

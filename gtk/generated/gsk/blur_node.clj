@@ -25,15 +25,15 @@
   []
   (c-gsk-blur-node-get-type))
 
-(defn make
+(defn new
   "gsk_blur_node_new
 
   (child: RenderNode, radius: gfloat) -> BlurNode"
   [child radius]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.blur-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.blur-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when-not (number? radius)
-    (tapi/bad-argument! "gsk.blur-node/make" "radius" :number "gfloat" radius))
+    (tapi/bad-argument! "gsk.blur-node/new" "radius" :number "gfloat" radius))
   (c-gsk-blur-node-new child (double radius)))
 
 (defn child

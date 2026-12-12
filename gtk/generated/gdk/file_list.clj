@@ -23,12 +23,12 @@
   []
   (c-gdk-file-list-get-type))
 
-(defn make-from-list
+(defn new-from-list
   "gdk_file_list_new_from_list
 
   (files: GLib.SList<Gio.File>) -> FileList"
   [files]
-  (boxed/adopt (c-gdk-file-list-get-type) (tapi/call-with-object-list "gdk.file-list/make-from-list" "files" "GFile" :slist files (fn [x] (obj/checked-ptr x tc-g-file)) (fn [files-p] (c-gdk-file-list-new-from-list files-p)))))
+  (boxed/adopt (c-gdk-file-list-get-type) (tapi/call-with-object-list "gdk.file-list/new-from-list" "files" "GFile" :slist files (fn [x] (obj/checked-ptr x tc-g-file)) (fn [files-p] (c-gdk-file-list-new-from-list files-p)))))
 
 (defn files
   "gdk_file_list_get_files

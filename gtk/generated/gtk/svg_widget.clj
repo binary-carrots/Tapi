@@ -37,7 +37,7 @@
   []
   (c-gtk-svg-widget-get-type))
 
-(defn make
+(defn new
   "gtk_svg_widget_new
 
   () -> SvgWidget"

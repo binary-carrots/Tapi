@@ -33,7 +33,7 @@
 
 (obj/final-type! :AdwSwitchRow)
 
-(defn make
+(defn new
   "adw_switch_row_new
 
   () -> Gtk.Widget"

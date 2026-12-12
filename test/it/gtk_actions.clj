@@ -67,7 +67,7 @@
 (gtk-init)
 (own/claim-main-thread!)
 
-(def app (gtk-app/make "org.cljgi.ActionsTest" #{:non-unique}))
+(def app (gtk-app/new "org.cljgi.ActionsTest" #{:non-unique}))
 ;; an application answers as an action group once registered (non-unique:
 ;; no D-Bus name to own)
 (gio.application/register app nil)
@@ -94,9 +94,9 @@
   (check "parameterless actions run their function with no arguments"
          (= [:add :quit] @ran) @ran)
   (reset! ran [])
-  (action-group/activate-action! app "zoom" (variant/make "i" 150))
+  (action-group/activate-action! app "zoom" (variant/new "i" 150))
   ;; a plain vector would infer to av: a typed parameter wants a typed handle
-  (action-group/activate-action! app "pick" (variant/make "(si)" ["a" 1]))
+  (action-group/activate-action! app "pick" (variant/new "(si)" ["a" 1]))
   (check "a parameter arrives as its Clojure value"
          (= [[:zoom 150] [:pick ["a" 1]]] @ran) @ran)
   (check "the shortcut is set for app.add-item"
@@ -133,9 +133,9 @@
 ;; ---------------------------------------------------------------------------
 ;; A window's actions, and a button bound by name
 
-(let [w     (app-window/make app)
+(let [w     (app-window/new app)
       ran   (atom 0)
-      btn   (button/make-with-label "go")]
+      btn   (button/new-with-label "go")]
   (action/install! w {:close {:accels ["<Control>w"] :on-activate #(swap! ran inc)}})
   (check "a window's actions are win., with accels through its application"
          (and (= "win.close" (action/qualify w :close))
@@ -151,8 +151,8 @@
 ;; ---------------------------------------------------------------------------
 ;; A widget's own group
 
-(let [outer (box/make :vertical 0)
-      inner (button/make-with-label "delete")
+(let [outer (box/new :vertical 0)
+      inner (button/new-with-label "delete")
       ran   (atom [])]
   (box/append! outer inner)
   (check "install! with a prefix answers the widget"
@@ -175,9 +175,9 @@
   (check "and enabling it again sensitive" (widget/is-sensitive? inner)))
 
 (let [slot  (atom nil)
-      outer (box/make :vertical 0)]
+      outer (box/new :vertical 0)]
   ((fn []
-     (let [row (box/make :vertical 0)]
+     (let [row (box/new :vertical 0)]
        (reset! slot (track (tapi.object/ptr row)))
        (action/install! row :todo {:delete #(box/remove! outer row)})
        (box/append! outer row))))
@@ -190,10 +190,10 @@
 
 (let [stale (atom 0)]
   (dotimes [_ 50]
-    (action/install! (box/make :vertical 0) :gone {:x identity}))
+    (action/install! (box/new :vertical 0) :gone {:x identity}))
   (dotimes [_ 4] (own/collect!))
   (dotimes [_ 200]
-    (when-not (thrown #(action/qualify (box/make :vertical 0) :gone :x))
+    (when-not (thrown #(action/qualify (box/new :vertical 0) :gone :x))
       (swap! stale inc)))
   (check "a freed widget's group is forgotten: a new widget at its address has no actions"
          (zero? @stale) @stale))
@@ -204,9 +204,9 @@
 (defn- make-doc
   "A Doc whose group (in its state) has save, a stateful dirty and rename."
   [ran]
-  (let [doc   (class/make Doc {:title "notes"})
+  (let [doc   (class/new Doc {:title "notes"})
         dirty (atom false)
-        group (action/install! (simple-action-group/make)
+        group (action/install! (simple-action-group/new)
                 {:save   #(do (swap! ran conj [:save doc]) (reset! dirty false))
                  :dirty  {:state dirty}
                  :rename {:parameter :string
@@ -217,8 +217,8 @@
 (let [ran   (atom [])
       doc   (make-doc ran)
       group (:group @(class/state doc))
-      outer (box/make :vertical 0)
-      btn   (button/make-with-label "save")]
+      outer (box/new :vertical 0)
+      btn   (button/new-with-label "save")]
   (check "install! on a group answers the group"
          (action-group/has-action? group "save"))
   (box/append! outer btn)
@@ -242,7 +242,7 @@
   (check "and enabling it again sensitive" (widget/is-sensitive? btn)))
 
 (let [slot  (atom nil)
-      outer (box/make :vertical 0)]
+      outer (box/new :vertical 0)]
   ((fn []
      (let [doc (make-doc (atom []))]
        (reset! slot (track (tapi.object/ptr doc)))
@@ -258,11 +258,11 @@
 ;; ---------------------------------------------------------------------------
 ;; Class actions: every instance of a widget class has them
 
-(let [row  (class/make Row)
-      row2 (class/make Row)
-      del  (button/make-with-label "delete")
-      del2 (button/make-with-label "delete")
-      size (button/make-with-label "size")]
+(let [row  (class/new Row)
+      row2 (class/new Row)
+      del  (button/new-with-label "delete")
+      del2 (button/new-with-label "delete")
+      size (button/new-with-label "size")]
   (box/append! row del)
   (box/append! row size)
   (box/append! row2 del2)
@@ -298,17 +298,17 @@
   (widget/activate-action row "todo.delete" nil)
   (check "and the class action still runs" (= [:delete row] (last @class-ran))))
 
-(let [big (class/make BigRow)]
+(let [big (class/new BigRow)]
   (widget/activate-action big "todo.delete" nil)
   (check "a subclass inherits the class actions"
          (= [:delete big] (last @class-ran)) (last @class-ran)))
 
 (doseq [[label f pred]
         [["a group action with a class action's name"
-          #(action/install! (class/make Row) :todo {:delete identity})
+          #(action/install! (class/new Row) :todo {:delete identity})
           #(re-find #"has a class action todo.delete already" (:message %))]
          ["class actions on a class that is not a widget's"
-          #(class/make NotAWidget)
+          #(class/new NotAWidget)
           #(re-find #"needs a widget class" (:message %))]
          [":actions in defclass on a class that is not a widget's, at once"
           #(class/register! "ItGtkActionsNotAWidget" {:actions {:x {:y identity}}})
@@ -318,16 +318,16 @@
           #(action/install-class! {:gtype 1} :x {:y identity})
           #(re-find #"needs a widget class" (:message %))]
          ["a property action for a property the class does not have"
-          #(class/make (class-with "ItGtkActionsNoProp" {:y {:property :gone}}))
+          #(class/new (class-with "ItGtkActionsNoProp" {:y {:property :gone}}))
           #(re-find #"has no property :gone" (:message %))]
          [":state on a class action"
-          #(class/make (class-with "ItGtkActionsState" {:y {:state true}}))
+          #(class/new (class-with "ItGtkActionsState" {:y {:state true}}))
           #(re-find #"their state is a property" (:message %))]
          [":property with :on-activate"
-          #(class/make (class-with "ItGtkActionsBoth" {:y {:property :done :on-activate identity}}))
+          #(class/new (class-with "ItGtkActionsBoth" {:y {:property :done :on-activate identity}}))
           #(re-find #"takes no :on-activate or :parameter" (:message %))]
          ["a class action with nothing to do"
-          #(class/make (class-with "ItGtkActionsNothing" {:y {:parameter :int}}))
+          #(class/new (class-with "ItGtkActionsNothing" {:y {:parameter :int}}))
           #(re-find #"needs :on-activate or :property" (:message %))]
          [":actions that is not a map of prefix -> actions"
           #(class/register! "ItGtkActionsShape" {:parent (box/gtype) :actions {:delete identity}})
@@ -339,11 +339,11 @@
 ;; set-action!: the action's own parameter type, and clearing
 
 (let [zoom (atom nil)
-      b    (button/make-with-label "zoom")
-      c    (gtk.check-button/make-with-label "b")
-      w    (app-window/make app)]
+      b    (button/new-with-label "zoom")
+      c    (gtk.check-button/new-with-label "b")
+      w    (app-window/new app)]
   ;; app. actions reach widgets inside one of the application's windows
-  (window/set-child! w (doto (box/make :vertical 0) (box/append! b) (box/append! c)))
+  (window/set-child! w (doto (box/new :vertical 0) (box/append! b) (box/append! c)))
   (action/install! app {:zoom2 {:parameter :int :on-activate #(reset! zoom %)}
                         :mode  {:parameter :string :state "a"}})
   (action/set-action! b app :zoom2 150)
@@ -382,37 +382,37 @@
           #(= :tapi/bad-action (:type %))]
          ["a state with no type to infer" #(action/install! app {:x {:state []}})
           #(= :tapi/bad-action (:type %))]
-         ["accels on a widget group" #(action/install! (box/make :vertical 0) :p {:x {:accels ["a"] :on-activate identity}})
+         ["accels on a widget group" #(action/install! (box/new :vertical 0) :p {:x {:accels ["a"] :on-activate identity}})
           #(= :tapi/bad-action (:type %))]
          ["accels with a parameter" #(action/install! app {:x {:parameter :int :accels ["<Control>z"] :on-activate identity}})
           #(= :tapi/bad-action (:type %))]
-         ["a widget without a prefix" #(action/install! (box/make :vertical 0) {:x identity})
+         ["a widget without a prefix" #(action/install! (box/new :vertical 0) {:x identity})
           #(re-find #"give a prefix" (:message %))]
-         ["a prefix with a dot" #(action/install! (box/make :vertical 0) "a.b" {:x identity})
+         ["a prefix with a dot" #(action/install! (box/new :vertical 0) "a.b" {:x identity})
           #(= :tapi/bad-action (:type %))]
          ["set-action! to an action that does not exist"
-          #(action/set-action! (button/make) app :nope) #(re-find #"no action :nope" (:message %))]
+          #(action/set-action! (button/new) app :nope) #(re-find #"no action :nope" (:message %))]
          ["set-action! without the value a parameter needs"
-          #(action/set-action! (button/make) app :zoom) #(re-find #"type i; give a value" (:message %))]
+          #(action/set-action! (button/new) app :zoom) #(re-find #"type i; give a value" (:message %))]
          ["set-action! with a value for an action that takes none"
-          #(action/set-action! (button/make) app :quit 1) #(re-find #"takes no parameter" (:message %))]
+          #(action/set-action! (button/new) app :quit 1) #(re-find #"takes no parameter" (:message %))]
          ["set-action! with a value that does not fit"
-          #(action/set-action! (button/make) app :zoom "big") #(= :tapi/bad-action (:type %))]
+          #(action/set-action! (button/new) app :zoom "big") #(= :tapi/bad-action (:type %))]
          ["set-action! on a widget that is not actionable"
-          #(action/set-action! (box/make :vertical 0) app :quit) #(= :tapi/bad-action (:type %))]
+          #(action/set-action! (box/new :vertical 0) app :quit) #(= :tapi/bad-action (:type %))]
          ["a widget's action without its prefix"
-          #(action/qualify (box/make :vertical 0) :x) #(= :tapi/bad-action (:type %))]
+          #(action/qualify (box/new :vertical 0) :x) #(= :tapi/bad-action (:type %))]
          ["a group's action without a prefix"
-          #(action/qualify (action/install! (simple-action-group/make) {:x identity}) :x)
+          #(action/qualify (action/install! (simple-action-group/new) {:x identity}) :x)
           #(re-find #"named by it, its prefix and the name" (:message %))]
          ["a group's action that is not there"
-          #(action/qualify (action/install! (simple-action-group/make) {:x identity}) :doc :y)
+          #(action/qualify (action/install! (simple-action-group/new) {:x identity}) :doc :y)
           #(re-find #"has no action :y" (:message %))]
          ["accels on a group, which has no application"
-          #(action/install! (simple-action-group/make) {:x {:accels ["<Control>x"] :on-activate identity}})
+          #(action/install! (simple-action-group/new) {:x {:accels ["<Control>x"] :on-activate identity}})
           #(re-find #":accels need" (:message %))]
          ["a prefix the widget has no actions under"
-          #(action/qualify (box/make :vertical 0) :p :x) #(re-find #"no actions installed" (:message %))]]]
+          #(action/qualify (box/new :vertical 0) :p :x) #(re-find #"no actions installed" (:message %))]]]
   (let [e (thrown f)]
     (check (str "refused: " label) (and e (pred e)) e)))
 (check "a refused install! adds nothing, even the entries that were fine"

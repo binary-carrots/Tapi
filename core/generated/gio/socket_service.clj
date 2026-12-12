@@ -32,7 +32,7 @@
   []
   (c-g-socket-service-get-type))
 
-(defn make
+(defn new
   "g_socket_service_new
 
   () -> SocketService"

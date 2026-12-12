@@ -38,7 +38,7 @@
   [m]
   (boxed/from-map rec-gtk-border m))
 
-(defn make
+(defn new
   "gtk_border_new
 
   () -> Border"

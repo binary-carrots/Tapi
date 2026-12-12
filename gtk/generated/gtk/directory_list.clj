@@ -48,16 +48,16 @@
   []
   (c-gtk-directory-list-get-type))
 
-(defn make
+(defn new
   "gtk_directory_list_new
 
   (attributes: utf8, file: Gio.File) -> DirectoryList"
   [attributes file]
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when-not (or (nil? attributes) (string? attributes))
-      (tapi/bad-argument! "gtk.directory-list/make" "attributes" :string-or-nil "utf8" attributes))
+      (tapi/bad-argument! "gtk.directory-list/new" "attributes" :string-or-nil "utf8" attributes))
     (when (and (some? file) (nil? file-ptr))
-      (tapi/bad-argument! "gtk.directory-list/make" "file" :type "GFile" file))
+      (tapi/bad-argument! "gtk.directory-list/new" "file" :type "GFile" file))
     (own/adopt (obj/keep-alive (tapi/call-with-cstring attributes (fn [attributes-p] (c-gtk-directory-list-new attributes-p (tapi/->ptr file-ptr)))) file))))
 
 (defn attributes

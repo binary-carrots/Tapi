@@ -31,7 +31,7 @@
   []
   (c-gtk-event-controller-key-get-type))
 
-(defn make
+(defn new
   "gtk_event_controller_key_new
 
   () -> EventController"

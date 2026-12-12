@@ -46,29 +46,29 @@
   []
   (c-gtk-check-button-get-type))
 
-(defn make
+(defn new
   "gtk_check_button_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-check-button-new)))
 
-(defn make-with-label
+(defn new-with-label
   "gtk_check_button_new_with_label
 
   (label: utf8) -> Widget"
   [label]
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gtk.check-button/make-with-label" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gtk.check-button/new-with-label" "label" :string-or-nil "utf8" label))
   (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-check-button-new-with-label label-p)))))
 
-(defn make-with-mnemonic
+(defn new-with-mnemonic
   "gtk_check_button_new_with_mnemonic
 
   (label: utf8) -> Widget"
   [label]
   (when-not (or (nil? label) (string? label))
-    (tapi/bad-argument! "gtk.check-button/make-with-mnemonic" "label" :string-or-nil "utf8" label))
+    (tapi/bad-argument! "gtk.check-button/new-with-mnemonic" "label" :string-or-nil "utf8" label))
   (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-check-button-new-with-mnemonic label-p)))))
 
 (defn active?

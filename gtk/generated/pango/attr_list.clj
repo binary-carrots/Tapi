@@ -47,7 +47,7 @@
   []
   (c-pango-attr-list-get-type))
 
-(defn make
+(defn new
   "pango_attr_list_new
 
   () -> AttrList"

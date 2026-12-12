@@ -53,13 +53,13 @@
   [m]
   (boxed/from-map rec-gio-dbus-node-info m))
 
-(defn make-for-xml
+(defn new-for-xml
   "g_dbus_node_info_new_for_xml
 
   (xml_data: utf8) -> DBusNodeInfo"
   [xml-data]
   (when-not (string? xml-data)
-    (tapi/bad-argument! "gio.dbus-node-info/make-for-xml" "xml-data" :string "utf8" xml-data))
+    (tapi/bad-argument! "gio.dbus-node-info/new-for-xml" "xml-data" :string "utf8" xml-data))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-dbus-node-info-new-for-xml xml-data err)]

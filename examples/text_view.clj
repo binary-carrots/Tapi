@@ -85,38 +85,38 @@
       (buffer/apply-tag! buf t start end))))
 
 (defn -main [& args]
-  (let [app (gtk-app/make "org.tapi.TextView" #{})]
+  (let [app (gtk-app/new "org.tapi.TextView" #{})]
     (gio-app/connect-activate!
      app
      (fn [app]
-       (let [highlight (doto (tag/make "highlight")
+       (let [highlight (doto (tag/new "highlight")
                          ;; a struct property set from a handle built from a map
                          (prop/set! :background-rgba
                                     (rgba/from-map {:red 1 :green 0.85 :blue 0.3 :alpha 1})))
-             buf       (doto (buffer/make (doto (tag-table/make) (tag-table/add highlight)))
+             buf       (doto (buffer/new (doto (tag-table/new) (tag-table/add highlight)))
                          (buffer/set-text! sample -1))
-             v         (doto (view/make-with-buffer buf)
+             v         (doto (view/new-with-buffer buf)
                          (view/set-wrap-mode! :word-char)
                          (view/set-left-margin! 8)
                          (view/set-top-margin! 8)
                          (widget/set-vexpand! true))
-             line      (doto (label/make "") (label/set-xalign! 0)
+             line      (doto (label/new "") (label/set-xalign! 0)
                          (widget/add-css-class! "dim-label"))
              update!   (fn [& _] (label/set-label! line (status v)))
-             upper     (doto (button/make-with-label "Uppercase")
+             upper     (doto (button/new-with-label "Uppercase")
                          (button/connect-clicked! (fn [_] (uppercase-selection! buf))))
-             mark      (doto (button/make-with-label "Highlight")
+             mark      (doto (button/new-with-label "Highlight")
                          (button/connect-clicked! (fn [_] (highlight-selection! buf highlight))))]
          (buffer/connect-changed! buf update!)
          (buffer/connect-mark-set! buf update!)          ; the cursor moved
-         (doto (window/make)
+         (doto (window/new)
            (window/set-application! app)
            (window/set-title! "Text view")
            (window/set-default-size! 560 360)
            (window/set-child!
-            (doto (box/make :vertical 6)
-              (box/append! (doto (scrolled-window/make) (scrolled-window/set-child! v)))
-              (box/append! (doto (box/make :horizontal 6)
+            (doto (box/new :vertical 6)
+              (box/append! (doto (scrolled-window/new) (scrolled-window/set-child! v)))
+              (box/append! (doto (box/new :horizontal 6)
                              (widget/set-margin-start! 6) (widget/set-margin-end! 6)
                              (widget/set-margin-bottom! 6)
                              (box/append! upper) (box/append! mark)

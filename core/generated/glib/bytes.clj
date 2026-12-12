@@ -28,26 +28,26 @@
   []
   (c-g-bytes-get-type))
 
-(defn make
+(defn new
   "g_bytes_new
 
   (data: guint8[], size: gsize) -> Bytes"
   [data]
   (when-not (or (nil? data) (tapi/bytes-like? data))
-    (tapi/bad-argument! "glib.bytes/make" "data" :bytes-or-nil "guint8[]" data))
+    (tapi/bad-argument! "glib.bytes/new" "data" :bytes-or-nil "guint8[]" data))
   (boxed/adopt (c-g-bytes-get-type) (tapi/call-with-bytes data (fn [data-p data-n] (c-g-bytes-new data-p data-n)))))
 
-(defn make-from-bytes
+(defn new-from-bytes
   "g_bytes_new_from_bytes
 
   (bytes: Bytes, offset: gsize, length: gsize) -> Bytes"
   [bytes offset length]
   (when (nil? bytes)
-    (tapi/bad-argument! "glib.bytes/make-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "glib.bytes/new-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
   (when-not (and (integer? offset) (<= 0 offset 18446744073709551615))
-    (tapi/bad-argument! "glib.bytes/make-from-bytes" "offset" :integer "gsize" offset 0 18446744073709551615))
+    (tapi/bad-argument! "glib.bytes/new-from-bytes" "offset" :integer "gsize" offset 0 18446744073709551615))
   (when-not (and (integer? length) (<= 0 length 18446744073709551615))
-    (tapi/bad-argument! "glib.bytes/make-from-bytes" "length" :integer "gsize" length 0 18446744073709551615))
+    (tapi/bad-argument! "glib.bytes/new-from-bytes" "length" :integer "gsize" length 0 18446744073709551615))
   (boxed/adopt (c-g-bytes-get-type) (obj/keep-alive (c-g-bytes-new-from-bytes (boxed/ptr bytes) offset length) bytes)))
 
 (defn compare

@@ -33,7 +33,7 @@
   []
   (c-g-emblemed-icon-get-type))
 
-(defn make
+(defn new
   "g_emblemed_icon_new
 
   (icon: Icon, emblem: Emblem) -> EmblemedIcon"
@@ -41,9 +41,9 @@
   (let [icon-ptr (obj/checked-ptr icon tc-g-icon)
         emblem-ptr (obj/checked-ptr emblem tc-g-emblem)]
     (when (nil? icon-ptr)
-      (tapi/bad-argument! "gio.emblemed-icon/make" "icon" :type "GIcon" icon))
+      (tapi/bad-argument! "gio.emblemed-icon/new" "icon" :type "GIcon" icon))
     (when (and (some? emblem) (nil? emblem-ptr))
-      (tapi/bad-argument! "gio.emblemed-icon/make" "emblem" :type "GEmblem" emblem))
+      (tapi/bad-argument! "gio.emblemed-icon/new" "emblem" :type "GEmblem" emblem))
     (own/adopt (obj/keep-alive (c-g-emblemed-icon-new icon-ptr (tapi/->ptr emblem-ptr)) icon emblem))))
 
 (defn add-emblem!

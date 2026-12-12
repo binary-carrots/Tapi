@@ -32,14 +32,14 @@
   []
   (c-gtk-mount-operation-get-type))
 
-(defn make
+(defn new
   "gtk_mount_operation_new
 
   (parent: Window) -> Gio.MountOperation"
   [parent]
   (let [parent-ptr (obj/checked-ptr parent tc-gtk-window)]
     (when (and (some? parent) (nil? parent-ptr))
-      (tapi/bad-argument! "gtk.mount-operation/make" "parent" :type "GtkWindow" parent))
+      (tapi/bad-argument! "gtk.mount-operation/new" "parent" :type "GtkWindow" parent))
     (own/adopt (obj/keep-alive (c-gtk-mount-operation-new (tapi/->ptr parent-ptr)) parent))))
 
 (defn display

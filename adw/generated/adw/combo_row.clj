@@ -51,7 +51,7 @@
   []
   (c-adw-combo-row-get-type))
 
-(defn make
+(defn new
   "adw_combo_row_new
 
   () -> Gtk.Widget"

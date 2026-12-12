@@ -26,30 +26,30 @@
   []
   (c-adw-spring-params-get-type))
 
-(defn make
+(defn new
   "adw_spring_params_new
 
   (damping_ratio: gdouble, mass: gdouble, stiffness: gdouble) -> SpringParams"
   [damping-ratio mass stiffness]
   (when-not (number? damping-ratio)
-    (tapi/bad-argument! "adw.spring-params/make" "damping-ratio" :number "gdouble" damping-ratio))
+    (tapi/bad-argument! "adw.spring-params/new" "damping-ratio" :number "gdouble" damping-ratio))
   (when-not (number? mass)
-    (tapi/bad-argument! "adw.spring-params/make" "mass" :number "gdouble" mass))
+    (tapi/bad-argument! "adw.spring-params/new" "mass" :number "gdouble" mass))
   (when-not (number? stiffness)
-    (tapi/bad-argument! "adw.spring-params/make" "stiffness" :number "gdouble" stiffness))
+    (tapi/bad-argument! "adw.spring-params/new" "stiffness" :number "gdouble" stiffness))
   (boxed/adopt (c-adw-spring-params-get-type) (c-adw-spring-params-new (double damping-ratio) (double mass) (double stiffness))))
 
-(defn make-full
+(defn new-full
   "adw_spring_params_new_full
 
   (damping: gdouble, mass: gdouble, stiffness: gdouble) -> SpringParams"
   [damping mass stiffness]
   (when-not (number? damping)
-    (tapi/bad-argument! "adw.spring-params/make-full" "damping" :number "gdouble" damping))
+    (tapi/bad-argument! "adw.spring-params/new-full" "damping" :number "gdouble" damping))
   (when-not (number? mass)
-    (tapi/bad-argument! "adw.spring-params/make-full" "mass" :number "gdouble" mass))
+    (tapi/bad-argument! "adw.spring-params/new-full" "mass" :number "gdouble" mass))
   (when-not (number? stiffness)
-    (tapi/bad-argument! "adw.spring-params/make-full" "stiffness" :number "gdouble" stiffness))
+    (tapi/bad-argument! "adw.spring-params/new-full" "stiffness" :number "gdouble" stiffness))
   (boxed/adopt (c-adw-spring-params-get-type) (c-adw-spring-params-new-full (double damping) (double mass) (double stiffness))))
 
 (defn damping

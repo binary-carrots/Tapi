@@ -97,7 +97,7 @@
   (str (utils/user-config-dir) "/tapi-editor.ini"))
 
 (defn- saved-size []
-  (let [k (key-file/make)]
+  (let [k (key-file/new)]
     (try
       (key-file/load-from-file k (settings-file) #{})
       [(key-file/get-integer k "window" "width") (key-file/get-integer k "window" "height")]
@@ -106,7 +106,7 @@
 (defn- save-size! [win]
   (let [[width height] (window/get-default-size win)]
     (try
-      (doto (key-file/make)
+      (doto (key-file/new)
         (key-file/set-integer! "window" "width" width)
         (key-file/set-integer! "window" "height" height)
         (key-file/save-to-file (settings-file)))
@@ -139,7 +139,7 @@
     (window/set-title! self shown)))          ; for the task switcher
 
 (defn- tell! [self message]
-  (toast-overlay/add-toast! (:toasts self) (toast/make message)))
+  (toast-overlay/add-toast! (:toasts self) (toast/new message)))
 
 (defn open-in!
   "Shows `f` in window `self`, replacing what it has."
@@ -197,7 +197,7 @@
            (throw e)))))
 
 (defn- ask-where-to-save! [self saved]
-  (doto (file-dialog/make)
+  (doto (file-dialog/new)
     (file-dialog/set-initial-name! (if (file-of self) (document-name self) "Untitled.txt"))
     (file-dialog/save! self (fn [dialog result]
                               (when-let [f (chosen file-dialog/save-finish dialog result)]
@@ -209,7 +209,7 @@
     (ask-where-to-save! self saved)))
 
 (defn- ask-before-overwriting! [self f saved]
-  (doto (alert/make "File Changed on Disk"
+  (doto (alert/new "File Changed on Disk"
                     (str "“" (file/basename f) "” was changed by another program since you opened it."
                          " Overwriting it loses those changes."))
     (alert/add-response! "cancel" "Cancel")
@@ -222,7 +222,7 @@
                             (save-as! self f nil saved))))))
 
 (defn- ask-before-closing! [self]
-  (doto (alert/make "Save Changes?"
+  (doto (alert/new "Save Changes?"
                     (str "“" (document-name self) "” has changes that will be lost if you do not save them."))
     (alert/add-response! "cancel" "Cancel")
     (alert/add-response! "discard" "Discard")
@@ -273,7 +273,7 @@
     (open-in! (if (and self (untouched? self)) self (new-window! app)) f)))
 
 (defn- ask-what-to-open! [self]
-  (doto (file-dialog/make)
+  (doto (file-dialog/new)
     (file-dialog/open! self (fn [dialog result]
                               (when-let [f (chosen file-dialog/open-finish dialog result)]
                                 (open! (window/application self) self f))))))
@@ -310,7 +310,7 @@
   "Opens an empty window, and answers it."
   [app]
   (let [[width height] (saved-size)
-        self (doto (class/make EditorWindow)
+        self (doto (class/new EditorWindow)
                (window/set-application! app)
                (window/set-default-size! width height))]
     (action/install! self
@@ -336,7 +336,7 @@
   "`flags` besides :handles-open, with which GApplication hands the files
   of the command line, or a file manager, to the `open` signal."
   [flags]
-  (doto (adw-app/make "org.cljgi.Editor" (conj flags :handles-open))
+  (doto (adw-app/new "org.cljgi.Editor" (conj flags :handles-open))
     (gio-app/connect-startup! start-up!)
     (gio-app/connect-activate! (fn [app] (new-window! app)))
     (gio-app/connect-open! (fn [app files _hint]

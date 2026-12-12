@@ -35,13 +35,13 @@
   []
   (c-gsk-stroke-get-type))
 
-(defn make
+(defn new
   "gsk_stroke_new
 
   (line_width: gfloat) -> Stroke"
   [line-width]
   (when-not (number? line-width)
-    (tapi/bad-argument! "gsk.stroke/make" "line-width" :number "gfloat" line-width))
+    (tapi/bad-argument! "gsk.stroke/new" "line-width" :number "gfloat" line-width))
   (boxed/adopt (c-gsk-stroke-get-type) (c-gsk-stroke-new (double line-width))))
 
 (defn copy

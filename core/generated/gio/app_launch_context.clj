@@ -38,7 +38,7 @@
   []
   (c-g-app-launch-context-get-type))
 
-(defn make
+(defn new
   "g_app_launch_context_new
 
   () -> AppLaunchContext"

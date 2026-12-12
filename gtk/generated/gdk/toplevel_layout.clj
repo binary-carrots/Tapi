@@ -32,7 +32,7 @@
   []
   (c-gdk-toplevel-layout-get-type))
 
-(defn make
+(defn new
   "gdk_toplevel_layout_new
 
   () -> ToplevelLayout"

@@ -135,14 +135,14 @@
   []
   (c-gtk-text-buffer-get-type))
 
-(defn make
+(defn new
   "gtk_text_buffer_new
 
   (table: TextTagTable) -> TextBuffer"
   [table]
   (let [table-ptr (obj/checked-ptr table tc-gtk-text-tag-table)]
     (when (and (some? table) (nil? table-ptr))
-      (tapi/bad-argument! "gtk.text-buffer/make" "table" :type "GtkTextTagTable" table))
+      (tapi/bad-argument! "gtk.text-buffer/new" "table" :type "GtkTextTagTable" table))
     (own/adopt (obj/keep-alive (c-gtk-text-buffer-new (tapi/->ptr table-ptr)) table))))
 
 (defn add-commit-notify

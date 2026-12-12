@@ -55,7 +55,7 @@
   []
   (c-gtk-color-dialog-get-type))
 
-(defn make
+(defn new
   "gtk_color_dialog_new
 
   () -> ColorDialog"

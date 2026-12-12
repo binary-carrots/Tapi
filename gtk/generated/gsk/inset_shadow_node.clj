@@ -45,23 +45,23 @@
   []
   (c-gsk-inset-shadow-node-get-type))
 
-(defn make
+(defn new
   "gsk_inset_shadow_node_new
 
   (outline: RoundedRect, color: Gdk.RGBA, dx: gfloat, dy: gfloat, spread: gfloat, blur_radius: gfloat) -> InsetShadowNode"
   [outline color dx dy spread blur-radius]
   (when (nil? outline)
-    (tapi/bad-argument! "gsk.inset-shadow-node/make" "outline" :not-nil "Gsk.RoundedRect" outline))
+    (tapi/bad-argument! "gsk.inset-shadow-node/new" "outline" :not-nil "Gsk.RoundedRect" outline))
   (when (nil? color)
-    (tapi/bad-argument! "gsk.inset-shadow-node/make" "color" :not-nil "Gdk.RGBA" color))
+    (tapi/bad-argument! "gsk.inset-shadow-node/new" "color" :not-nil "Gdk.RGBA" color))
   (when-not (number? dx)
-    (tapi/bad-argument! "gsk.inset-shadow-node/make" "dx" :number "gfloat" dx))
+    (tapi/bad-argument! "gsk.inset-shadow-node/new" "dx" :number "gfloat" dx))
   (when-not (number? dy)
-    (tapi/bad-argument! "gsk.inset-shadow-node/make" "dy" :number "gfloat" dy))
+    (tapi/bad-argument! "gsk.inset-shadow-node/new" "dy" :number "gfloat" dy))
   (when-not (number? spread)
-    (tapi/bad-argument! "gsk.inset-shadow-node/make" "spread" :number "gfloat" spread))
+    (tapi/bad-argument! "gsk.inset-shadow-node/new" "spread" :number "gfloat" spread))
   (when-not (number? blur-radius)
-    (tapi/bad-argument! "gsk.inset-shadow-node/make" "blur-radius" :number "gfloat" blur-radius))
+    (tapi/bad-argument! "gsk.inset-shadow-node/new" "blur-radius" :number "gfloat" blur-radius))
   (obj/keep-alive (boxed/call-with rec-gdk-rgba color (fn [color-p] (c-gsk-inset-shadow-node-new (boxed/ptr outline) color-p (double dx) (double dy) (double spread) (double blur-radius)))) outline color))
 
 (defn blur-radius

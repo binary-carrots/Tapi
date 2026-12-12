@@ -59,7 +59,7 @@
 
 (obj/final-type! :AdwTabOverview)
 
-(defn make
+(defn new
   "adw_tab_overview_new
 
   () -> Gtk.Widget"

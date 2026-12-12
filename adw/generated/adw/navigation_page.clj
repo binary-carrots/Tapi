@@ -44,30 +44,30 @@
   []
   (c-adw-navigation-page-get-type))
 
-(defn make
+(defn new
   "adw_navigation_page_new
 
   (child: Gtk.Widget, title: utf8) -> NavigationPage"
   [child title]
   (let [child-ptr (obj/checked-ptr child tc-gtk-widget)]
     (when (nil? child-ptr)
-      (tapi/bad-argument! "adw.navigation-page/make" "child" :type "GtkWidget" child))
+      (tapi/bad-argument! "adw.navigation-page/new" "child" :type "GtkWidget" child))
     (when-not (string? title)
-      (tapi/bad-argument! "adw.navigation-page/make" "title" :string "utf8" title))
+      (tapi/bad-argument! "adw.navigation-page/new" "title" :string "utf8" title))
     (own/acquire (obj/keep-alive (c-adw-navigation-page-new child-ptr title) child))))
 
-(defn make-with-tag
+(defn new-with-tag
   "adw_navigation_page_new_with_tag
 
   (child: Gtk.Widget, title: utf8, tag: utf8) -> NavigationPage"
   [child title tag]
   (let [child-ptr (obj/checked-ptr child tc-gtk-widget)]
     (when (nil? child-ptr)
-      (tapi/bad-argument! "adw.navigation-page/make-with-tag" "child" :type "GtkWidget" child))
+      (tapi/bad-argument! "adw.navigation-page/new-with-tag" "child" :type "GtkWidget" child))
     (when-not (string? title)
-      (tapi/bad-argument! "adw.navigation-page/make-with-tag" "title" :string "utf8" title))
+      (tapi/bad-argument! "adw.navigation-page/new-with-tag" "title" :string "utf8" title))
     (when-not (string? tag)
-      (tapi/bad-argument! "adw.navigation-page/make-with-tag" "tag" :string "utf8" tag))
+      (tapi/bad-argument! "adw.navigation-page/new-with-tag" "tag" :string "utf8" tag))
     (own/acquire (obj/keep-alive (c-adw-navigation-page-new-with-tag child-ptr title tag) child))))
 
 (defn can-pop?

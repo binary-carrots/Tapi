@@ -50,7 +50,7 @@
   []
   (c-gtk-recent-manager-get-type))
 
-(defn make
+(defn new
   "gtk_recent_manager_new
 
   () -> RecentManager"

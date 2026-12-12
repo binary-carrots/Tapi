@@ -35,13 +35,13 @@
   []
   (c-g-dbus-object-manager-server-get-type))
 
-(defn make
+(defn new
   "g_dbus_object_manager_server_new
 
   (object_path: utf8) -> DBusObjectManagerServer"
   [object-path]
   (when-not (string? object-path)
-    (tapi/bad-argument! "gio.dbus-object-manager-server/make" "object-path" :string "utf8" object-path))
+    (tapi/bad-argument! "gio.dbus-object-manager-server/new" "object-path" :string "utf8" object-path))
   (own/adopt (c-g-dbus-object-manager-server-new object-path)))
 
 (defn export!

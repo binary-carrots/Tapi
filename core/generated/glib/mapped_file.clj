@@ -26,13 +26,13 @@
   []
   (c-g-mapped-file-get-type))
 
-(defn make
+(defn new
   "g_mapped_file_new
 
   (filename: filename, writable: gboolean) -> MappedFile"
   [filename writable]
   (when-not (string? filename)
-    (tapi/bad-argument! "glib.mapped-file/make" "filename" :string "filename" filename))
+    (tapi/bad-argument! "glib.mapped-file/new" "filename" :string "filename" filename))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-mapped-file-new filename (tapi/->gboolean writable) err)]
@@ -41,13 +41,13 @@
       (finally
         (ffi/free err)))))
 
-(defn make-from-fd
+(defn new-from-fd
   "g_mapped_file_new_from_fd
 
   (fd: gint, writable: gboolean) -> MappedFile"
   [fd writable]
   (when-not (and (integer? fd) (<= -2147483648 fd 2147483647))
-    (tapi/bad-argument! "glib.mapped-file/make-from-fd" "fd" :integer "gint" fd -2147483648 2147483647))
+    (tapi/bad-argument! "glib.mapped-file/new-from-fd" "fd" :integer "gint" fd -2147483648 2147483647))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-mapped-file-new-from-fd fd (tapi/->gboolean writable) err)]

@@ -35,18 +35,18 @@
   []
   (c-gtk-slice-list-model-get-type))
 
-(defn make
+(defn new
   "gtk_slice_list_model_new
 
   (model: Gio.ListModel, offset: guint, size: guint) -> SliceListModel"
   [model offset size]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.slice-list-model/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.slice-list-model/new" "model" :type "GListModel" model))
     (when-not (and (integer? offset) (<= 0 offset 4294967295))
-      (tapi/bad-argument! "gtk.slice-list-model/make" "offset" :integer "guint" offset 0 4294967295))
+      (tapi/bad-argument! "gtk.slice-list-model/new" "offset" :integer "guint" offset 0 4294967295))
     (when-not (and (integer? size) (<= 0 size 4294967295))
-      (tapi/bad-argument! "gtk.slice-list-model/make" "size" :integer "guint" size 0 4294967295))
+      (tapi/bad-argument! "gtk.slice-list-model/new" "size" :integer "guint" size 0 4294967295))
     (own/adopt (obj/keep-alive (c-gtk-slice-list-model-new (tapi/->ptr (some-> model-ptr own/ref!)) offset size) model))))
 
 (defn model

@@ -69,8 +69,8 @@
 ;; ---------------------------------------------------------------------------
 ;; GTK reads and writes the atom
 
-(let [t     (class/make Todo {:text "Buy milk"})
-      shown (label/make "")]
+(let [t     (class/new Todo {:text "Buy milk"})
+      shown (label/new "")]
   (gobject/bind-property t :text shown :label #{:sync-create})
   (check "bind-property shows the state (sync-create reads it)" (= "Buy milk" (label/label shown)))
   (swap! (class/state t) assoc :text "Buy bread")
@@ -88,10 +88,10 @@
 ;; ---------------------------------------------------------------------------
 ;; Lifetime: the store holds it, the state lives; removed, it is freed
 
-(let [store (list-store/make (class/gtype Todo))
+(let [store (list-store/new (class/gtype Todo))
       slot  (atom nil)]
   ((fn []
-     (let [t (class/make Todo {:text "kept by the store"})]
+     (let [t (class/new Todo {:text "kept by the store"})]
        (reset! slot (track (obj/ptr t)))
        ;; the state refers back to its own object, and to the store
        (swap! (class/state t) assoc :self t :store store)
@@ -126,23 +126,23 @@
 ;; ---------------------------------------------------------------------------
 ;; Widget subclasses: a parent other than GObject
 
-(let [c (class/make Card {:title "Hello" :spacing 6})]
+(let [c (class/new Card {:title "Hello" :spacing 6})]
   (check "a subclass of GtkBox is a GtkBox, named as defclass says"
          (and (= "ItGtkClassesCard" (obj/type-name c)) (class/instance? Card c))
          (obj/type-name c))
-  (check "make: own properties go into the state, the parent's to GTK"
+  (check "new: own properties go into the state, the parent's to GTK"
          (and (= "Hello" (:title @(class/state c))) (= 6 (box/spacing c)))
          [@(class/state c) (box/spacing c)])
   (check "the parent's functions take it"
-         (let [l (label/make "in a card")]
+         (let [l (label/new "in a card")]
            (box/append! c l)
            (identical? c (widget/parent l))))
   (check ":class-init ran once, with the class structure"
          (= [(class/gtype Card)] @class-inits) @class-inits)
-  (class/make Card)
+  (class/new Card)
   (check "and not again for a second instance" (= 1 (count @class-inits))))
 
-(let [b (class/make BigCard {:title "Big" :size 5 :homogeneous true})]
+(let [b (class/new BigCard {:title "Big" :size 5 :homogeneous true})]
   (check "a class made here as :parent: both classes' properties are in the state"
          (= {:title "Big" :size 5} @(class/state b)) @(class/state b))
   (check "GTK reads both through the properties, and the grandparent's"
@@ -151,13 +151,13 @@
          (= 1 (count @class-inits)) @class-inits))
 
 (check "a property the parent has already is refused, when the class is made"
-       (try (class/make Clash) false
+       (try (class/new Clash) false
             (catch Exception e
               (boolean (re-find #"property :spacing is a property of GtkBox already"
                                 (ex-message e))))))
-(check "a :class-init that throws makes every make throw"
+(check "a :class-init that throws makes every new throw"
        (every? (fn [_]
-                 (try (class/make Broken) false
+                 (try (class/new Broken) false
                       (catch Exception e
                         (= "ItGtkClassesBroken could not be initialized: no good" (ex-message e)))))
                (range 2)))
@@ -168,10 +168,10 @@
        (try (class/register! "ItGtkClassesBad" {:parent (class-gtype "gint")}) false
             (catch Exception e (boolean (re-find #"gint is not a GObject type" (ex-message e))))))
 
-(let [outer (box/make :vertical 0)
+(let [outer (box/new :vertical 0)
       slot  (atom nil)]
   ((fn []
-     (let [c (class/make Card {:title "kept by its parent widget"})]
+     (let [c (class/new Card {:title "kept by its parent widget"})]
        (reset! slot (track (obj/ptr c)))
        (swap! (class/state c) assoc :self c :outer outer)
        (box/append! outer c))))
@@ -191,12 +191,12 @@
 (doseq [[label cls] [["a GtkWidget subclass" Holder]
                      ["a subclass of it" BigHolder]
                      ["a GtkBox subclass" Card]]]
-  (let [kept  (label/make "held by the program")
+  (let [kept  (label/new "held by the program")
         slots (atom nil)]
     ((fn []
-       (let [h     (class/make cls)
-             inner (class/make Holder)
-             leaf  (label/make "a grandchild")]
+       (let [h     (class/new cls)
+             inner (class/new Holder)
+             leaf  (label/new "a grandchild")]
          (widget/set-parent! leaf inner)
          (widget/set-parent! inner h)
          (widget/set-parent! kept h)
@@ -210,9 +210,9 @@
 
 (let [slots (atom nil)]
   ((fn []
-     (let [w (window/make)
-           h (class/make Holder)
-           l (label/make "shown")]
+     (let [w (window/new)
+           h (class/new Holder)
+           l (label/new "shown")]
        (widget/set-parent! l h)
        (window/set-child! w h)
        (window/present! w)

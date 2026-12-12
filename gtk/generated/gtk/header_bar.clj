@@ -42,7 +42,7 @@
 
 (obj/final-type! :GtkHeaderBar)
 
-(defn make
+(defn new
   "gtk_header_bar_new
 
   () -> Widget"

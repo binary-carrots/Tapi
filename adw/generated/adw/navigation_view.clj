@@ -53,7 +53,7 @@
 
 (obj/final-type! :AdwNavigationView)
 
-(defn make
+(defn new
   "adw_navigation_view_new
 
   () -> Gtk.Widget"

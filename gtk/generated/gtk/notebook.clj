@@ -77,7 +77,7 @@
 
 (obj/final-type! :GtkNotebook)
 
-(defn make
+(defn new
   "gtk_notebook_new
 
   () -> Widget"

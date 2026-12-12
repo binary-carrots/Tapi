@@ -31,7 +31,7 @@
   []
   (c-adw-bin-get-type))
 
-(defn make
+(defn new
   "adw_bin_new
 
   () -> Gtk.Widget"

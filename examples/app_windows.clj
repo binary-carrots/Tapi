@@ -22,14 +22,14 @@
   "Opens a new window belonging to `app`."
   [app]
   (let [n     (swap! opened inc)
-        new   (doto (button/make-with-label "New window")
+        new   (doto (button/new-with-label "New window")
                 (button/connect-clicked! (fn [_] (open-window! app))))
-        close (button/make-with-label "Close")
+        close (button/new-with-label "Close")
         ;; no window handle is kept: the application holds each window
-        w     (doto (window/make)
+        w     (doto (window/new)
                 (window/set-title! (str "Window " n))
                 (window/set-default-size! 300 160)
-                (window/set-child! (doto (box/make :vertical 6)
+                (window/set-child! (doto (box/new :vertical 6)
                                      (box/append! new)
                                      (box/append! close)))
                 ;; last: this emits window-added, which prints the title
@@ -40,7 +40,7 @@
 
 (defn -main [& args]
   (let [open (atom 0)                                       ; windows open now
-        app  (doto (gtk-app/make "org.cljgi.AppWindows" #{})
+        app  (doto (gtk-app/new "org.cljgi.AppWindows" #{})
                (gtk-app/connect-window-added!
                 (fn [_ w] (println "opened" (window/title w) "-" (swap! open inc) "open")))
                (gtk-app/connect-window-removed!

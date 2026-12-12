@@ -31,15 +31,15 @@
   []
   (c-g-charset-converter-get-type))
 
-(defn make
+(defn new
   "g_charset_converter_new
 
   (to_charset: utf8, from_charset: utf8) -> CharsetConverter"
   [to-charset from-charset]
   (when-not (string? to-charset)
-    (tapi/bad-argument! "gio.charset-converter/make" "to-charset" :string "utf8" to-charset))
+    (tapi/bad-argument! "gio.charset-converter/new" "to-charset" :string "utf8" to-charset))
   (when-not (string? from-charset)
-    (tapi/bad-argument! "gio.charset-converter/make" "from-charset" :string "utf8" from-charset))
+    (tapi/bad-argument! "gio.charset-converter/new" "from-charset" :string "utf8" from-charset))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (c-g-charset-converter-new to-charset from-charset err)]

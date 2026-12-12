@@ -21,7 +21,7 @@
   []
   (c-gtk-bin-layout-get-type))
 
-(defn make
+(defn new
   "gtk_bin_layout_new
 
   () -> LayoutManager"

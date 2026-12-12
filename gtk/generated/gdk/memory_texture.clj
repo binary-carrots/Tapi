@@ -27,18 +27,18 @@
   []
   (c-gdk-memory-texture-get-type))
 
-(defn make
+(defn new
   "gdk_memory_texture_new
 
   (width: gint, height: gint, format: MemoryFormat, bytes: GLib.Bytes, stride: gsize) -> MemoryTexture"
   [width height format bytes stride]
   (when-not (and (integer? width) (<= -2147483648 width 2147483647))
-    (tapi/bad-argument! "gdk.memory-texture/make" "width" :integer "gint" width -2147483648 2147483647))
+    (tapi/bad-argument! "gdk.memory-texture/new" "width" :integer "gint" width -2147483648 2147483647))
   (when-not (and (integer? height) (<= -2147483648 height 2147483647))
-    (tapi/bad-argument! "gdk.memory-texture/make" "height" :integer "gint" height -2147483648 2147483647))
+    (tapi/bad-argument! "gdk.memory-texture/new" "height" :integer "gint" height -2147483648 2147483647))
   (when (nil? bytes)
-    (tapi/bad-argument! "gdk.memory-texture/make" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "gdk.memory-texture/new" "bytes" :not-nil "GLib.Bytes" bytes))
   (when-not (and (integer? stride) (<= 0 stride 18446744073709551615))
-    (tapi/bad-argument! "gdk.memory-texture/make" "stride" :integer "gsize" stride 0 18446744073709551615))
+    (tapi/bad-argument! "gdk.memory-texture/new" "stride" :integer "gsize" stride 0 18446744073709551615))
   (own/adopt (obj/keep-alive (c-gdk-memory-texture-new width height (tapi/->enum gdk.enums/memory-format format) (boxed/ptr bytes) stride) bytes)))
 

@@ -34,24 +34,24 @@
   []
   (c-g-network-address-get-type))
 
-(defn make
+(defn new
   "g_network_address_new
 
   (hostname: utf8, port: guint16) -> NetworkAddress"
   [hostname port]
   (when-not (string? hostname)
-    (tapi/bad-argument! "gio.network-address/make" "hostname" :string "utf8" hostname))
+    (tapi/bad-argument! "gio.network-address/new" "hostname" :string "utf8" hostname))
   (when-not (and (integer? port) (<= 0 port 65535))
-    (tapi/bad-argument! "gio.network-address/make" "port" :integer "guint16" port 0 65535))
+    (tapi/bad-argument! "gio.network-address/new" "port" :integer "guint16" port 0 65535))
   (own/adopt (c-g-network-address-new hostname port)))
 
-(defn make-loopback
+(defn new-loopback
   "g_network_address_new_loopback
 
   (port: guint16) -> NetworkAddress"
   [port]
   (when-not (and (integer? port) (<= 0 port 65535))
-    (tapi/bad-argument! "gio.network-address/make-loopback" "port" :integer "guint16" port 0 65535))
+    (tapi/bad-argument! "gio.network-address/new-loopback" "port" :integer "guint16" port 0 65535))
   (own/adopt (c-g-network-address-new-loopback port)))
 
 (defn hostname

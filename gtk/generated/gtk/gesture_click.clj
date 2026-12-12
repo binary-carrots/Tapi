@@ -23,7 +23,7 @@
   []
   (c-gtk-gesture-click-get-type))
 
-(defn make
+(defn new
   "gtk_gesture_click_new
 
   () -> Gesture"

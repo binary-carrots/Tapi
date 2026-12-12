@@ -1,5 +1,5 @@
 (ns it.make-all
-  "Makes and frees one object of every Gtk and Adw type whose `make` takes
+  "Makes and frees one object of every Gtk and Adw type whose `new` takes
   no arguments: wrong ownership or a wrong signature shows as a GLib
   warning or a crash. Needs a display:
 
@@ -22,14 +22,14 @@
         f (sort-by str (file-seq (io/file d "generated" lib)))
         :when (and (str/ends-with? (str f) ".clj")
                    (not (str/includes? (str f) "/functions/"))
-                   (str/includes? (slurp f) "\n(defn make\n"))]
+                   (str/includes? (slurp f) "\n(defn new\n"))]
     (slurp f)))
 
 (defn- no-arg-make [src]
-  (when (re-find #"(?s)\n\(defn make\n  \"[^\"]*\"\n  \[\]" src)
+  (when (re-find #"(?s)\n\(defn new\n  \"[^\"]*\"\n  \[\]" src)
     (let [n (symbol (second (re-find #"(?m)^\(ns ([^\s)]+)" src)))]
       (require n)
-      [n (some-> (ns-resolve n 'gtype) deref) (ns-resolve n 'make)])))
+      [n (some-> (ns-resolve n 'gtype) deref) (ns-resolve n 'new)])))
 
 (defn- check! [[n gtype make]]
   (print (str n " ")) (flush)           ; names the culprit of a crash

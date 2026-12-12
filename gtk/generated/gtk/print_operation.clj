@@ -77,7 +77,7 @@
   []
   (c-gtk-print-operation-get-type))
 
-(defn make
+(defn new
   "gtk_print_operation_new
 
   () -> PrintOperation"

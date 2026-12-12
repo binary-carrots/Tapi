@@ -27,7 +27,7 @@
   []
   (c-g-variant-dict-get-type))
 
-(defn make
+(defn new
   "g_variant_dict_new
 
   (from_asv: Variant) -> VariantDict"

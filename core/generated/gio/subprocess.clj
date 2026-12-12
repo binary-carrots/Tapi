@@ -67,13 +67,13 @@
 
 (obj/final-type! :GSubprocess)
 
-(defn make
+(defn new
   "g_subprocess_newv
 
   (argv: filename[], flags: SubprocessFlags) -> Subprocess"
   [argv flags]
   (when-not (tapi/strings? argv)
-    (tapi/bad-argument! "gio.subprocess/make" "argv" :strings "filename[]" argv))
+    (tapi/bad-argument! "gio.subprocess/new" "argv" :strings "filename[]" argv))
   (let [err (ffi/alloc :pointer)]
     (try
       (let [ret (tapi/call-with-strv argv (fn [argv-p] (c-g-subprocess-newv argv-p (tapi/->flags gio.enums/subprocess-flags flags) err)))]

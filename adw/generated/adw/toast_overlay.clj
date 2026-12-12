@@ -36,7 +36,7 @@
 
 (obj/final-type! :AdwToastOverlay)
 
-(defn make
+(defn new
   "adw_toast_overlay_new
 
   () -> Gtk.Widget"

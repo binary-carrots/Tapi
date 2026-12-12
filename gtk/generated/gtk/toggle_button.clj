@@ -34,29 +34,29 @@
   []
   (c-gtk-toggle-button-get-type))
 
-(defn make
+(defn new
   "gtk_toggle_button_new
 
   () -> Widget"
   []
   (own/acquire (c-gtk-toggle-button-new)))
 
-(defn make-with-label
+(defn new-with-label
   "gtk_toggle_button_new_with_label
 
   (label: utf8) -> Widget"
   [label]
   (when-not (string? label)
-    (tapi/bad-argument! "gtk.toggle-button/make-with-label" "label" :string "utf8" label))
+    (tapi/bad-argument! "gtk.toggle-button/new-with-label" "label" :string "utf8" label))
   (own/acquire (c-gtk-toggle-button-new-with-label label)))
 
-(defn make-with-mnemonic
+(defn new-with-mnemonic
   "gtk_toggle_button_new_with_mnemonic
 
   (label: utf8) -> Widget"
   [label]
   (when-not (string? label)
-    (tapi/bad-argument! "gtk.toggle-button/make-with-mnemonic" "label" :string "utf8" label))
+    (tapi/bad-argument! "gtk.toggle-button/new-with-mnemonic" "label" :string "utf8" label))
   (own/acquire (c-gtk-toggle-button-new-with-mnemonic label)))
 
 (defn active?

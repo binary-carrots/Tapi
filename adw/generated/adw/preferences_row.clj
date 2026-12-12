@@ -36,7 +36,7 @@
   []
   (c-adw-preferences-row-get-type))
 
-(defn make
+(defn new
   "adw_preferences_row_new
 
   () -> Gtk.Widget"

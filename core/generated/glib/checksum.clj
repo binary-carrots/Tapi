@@ -25,7 +25,7 @@
   []
   (c-g-checksum-get-type))
 
-(defn make
+(defn new
   "g_checksum_new
 
   (checksum_type: ChecksumType) -> Checksum"

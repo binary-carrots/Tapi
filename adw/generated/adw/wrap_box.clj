@@ -62,7 +62,7 @@
   []
   (c-adw-wrap-box-get-type))
 
-(defn make
+(defn new
   "adw_wrap_box_new
 
   () -> Gtk.Widget"

@@ -32,15 +32,15 @@
   []
   (c-gsk-rounded-clip-node-get-type))
 
-(defn make
+(defn new
   "gsk_rounded_clip_node_new
 
   (child: RenderNode, clip: RoundedRect) -> RoundedClipNode"
   [child clip]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.rounded-clip-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.rounded-clip-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? clip)
-    (tapi/bad-argument! "gsk.rounded-clip-node/make" "clip" :not-nil "Gsk.RoundedRect" clip))
+    (tapi/bad-argument! "gsk.rounded-clip-node/new" "clip" :not-nil "Gsk.RoundedRect" clip))
   (obj/keep-alive (c-gsk-rounded-clip-node-new child (boxed/ptr clip)) clip))
 
 (defn child

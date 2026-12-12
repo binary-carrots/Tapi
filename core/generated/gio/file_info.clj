@@ -97,7 +97,7 @@
   []
   (c-g-file-info-get-type))
 
-(defn make
+(defn new
   "g_file_info_new
 
   () -> FileInfo"

@@ -30,17 +30,17 @@
   []
   (c-gsk-color-matrix-node-get-type))
 
-(defn make
+(defn new
   "gsk_color_matrix_node_new
 
   (child: RenderNode, color_matrix: Graphene.Matrix, color_offset: Graphene.Vec4) -> ColorMatrixNode"
   [child color-matrix color-offset]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.color-matrix-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.color-matrix-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when (nil? color-matrix)
-    (tapi/bad-argument! "gsk.color-matrix-node/make" "color-matrix" :not-nil "Graphene.Matrix" color-matrix))
+    (tapi/bad-argument! "gsk.color-matrix-node/new" "color-matrix" :not-nil "Graphene.Matrix" color-matrix))
   (when (nil? color-offset)
-    (tapi/bad-argument! "gsk.color-matrix-node/make" "color-offset" :not-nil "Graphene.Vec4" color-offset))
+    (tapi/bad-argument! "gsk.color-matrix-node/new" "color-offset" :not-nil "Graphene.Vec4" color-offset))
   (obj/keep-alive (c-gsk-color-matrix-node-new child (boxed/ptr color-matrix) (boxed/ptr color-offset)) color-matrix color-offset))
 
 (defn child

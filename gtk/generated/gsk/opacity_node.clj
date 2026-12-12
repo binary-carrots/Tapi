@@ -25,15 +25,15 @@
   []
   (c-gsk-opacity-node-get-type))
 
-(defn make
+(defn new
   "gsk_opacity_node_new
 
   (child: RenderNode, opacity: gfloat) -> OpacityNode"
   [child opacity]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.opacity-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.opacity-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (when-not (number? opacity)
-    (tapi/bad-argument! "gsk.opacity-node/make" "opacity" :number "gfloat" opacity))
+    (tapi/bad-argument! "gsk.opacity-node/new" "opacity" :number "gfloat" opacity))
   (c-gsk-opacity-node-new child (double opacity)))
 
 (defn child

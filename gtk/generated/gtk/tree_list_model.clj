@@ -42,16 +42,16 @@
   []
   (c-gtk-tree-list-model-get-type))
 
-(defn make
+(defn new
   "gtk_tree_list_model_new
 
   (root: Gio.ListModel, passthrough: gboolean, autoexpand: gboolean, create_func: TreeListModelCreateModelFunc, user_data: gpointer, user_destroy: GLib.DestroyNotify) -> TreeListModel"
   [root passthrough autoexpand create-func]
   (let [root-ptr (obj/checked-ptr root tc-g-list-model)]
     (when (nil? root-ptr)
-      (tapi/bad-argument! "gtk.tree-list-model/make" "root" :type "GListModel" root))
+      (tapi/bad-argument! "gtk.tree-list-model/new" "root" :type "GListModel" root))
     (when-not (fn? create-func)
-      (tapi/bad-argument! "gtk.tree-list-model/make" "create-func" :function "TreeListModelCreateModelFunc" create-func))
+      (tapi/bad-argument! "gtk.tree-list-model/new" "create-func" :function "TreeListModelCreateModelFunc" create-func))
     (own/adopt (obj/keep-alive (callback/with-callback cb-gtk-tree-list-model-create-model-func :notified create-func nil (fn [create-func-id] (c-gtk-tree-list-model-new (own/ref! root-ptr) (tapi/->gboolean passthrough) (tapi/->gboolean autoexpand) (callback/pointer cb-gtk-tree-list-model-create-model-func create-func) create-func-id (callback/destroy create-func)))) root))))
 
 (defn autoexpand?

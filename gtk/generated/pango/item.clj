@@ -40,7 +40,7 @@
   [m]
   (boxed/from-map rec-pango-item m))
 
-(defn make
+(defn new
   "pango_item_new
 
   () -> Item"

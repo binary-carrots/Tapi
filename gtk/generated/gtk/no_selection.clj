@@ -31,14 +31,14 @@
   []
   (c-gtk-no-selection-get-type))
 
-(defn make
+(defn new
   "gtk_no_selection_new
 
   (model: Gio.ListModel) -> NoSelection"
   [model]
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
-      (tapi/bad-argument! "gtk.no-selection/make" "model" :type "GListModel" model))
+      (tapi/bad-argument! "gtk.no-selection/new" "model" :type "GListModel" model))
     (own/adopt (obj/keep-alive (c-gtk-no-selection-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
 
 (defn model

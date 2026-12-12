@@ -34,20 +34,20 @@
   []
   (c-g-unix-fd-list-get-type))
 
-(defn make
+(defn new
   "g_unix_fd_list_new
 
   () -> UnixFDList"
   []
   (own/adopt (c-g-unix-fd-list-new)))
 
-(defn make-from-array
+(defn new-from-array
   "g_unix_fd_list_new_from_array
 
   (fds: gint[], n_fds: gint) -> UnixFDList"
   [fds]
   (when-not (tapi/integers? fds -2147483648 2147483647)
-    (tapi/bad-argument! "gio.unix-fd-list/make-from-array" "fds" :elements "integers from -2147483648 to 2147483647" fds))
+    (tapi/bad-argument! "gio.unix-fd-list/new-from-array" "fds" :elements "integers from -2147483648 to 2147483647" fds))
   (own/adopt (tapi/call-with-array :int identity fds (fn [fds-p fds-n] (c-g-unix-fd-list-new-from-array fds-p fds-n)))))
 
 (defn append

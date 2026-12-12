@@ -24,7 +24,7 @@
   []
   (c-gtk-any-filter-get-type))
 
-(defn make
+(defn new
   "gtk_any_filter_new
 
   () -> AnyFilter"

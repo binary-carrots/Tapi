@@ -30,13 +30,13 @@
   []
   (c-adw-application-get-type))
 
-(defn make
+(defn new
   "adw_application_new
 
   (application_id: utf8, flags: Gio.ApplicationFlags) -> Application"
   [application-id flags]
   (when-not (or (nil? application-id) (string? application-id))
-    (tapi/bad-argument! "adw.application/make" "application-id" :string-or-nil "utf8" application-id))
+    (tapi/bad-argument! "adw.application/new" "application-id" :string-or-nil "utf8" application-id))
   (own/adopt (tapi/call-with-cstring application-id (fn [application-id-p] (c-adw-application-new application-id-p (tapi/->flags gio.enums/application-flags flags))))))
 
 (defn style-manager

@@ -34,13 +34,13 @@
   []
   (c-gtk-custom-sorter-get-type))
 
-(defn make
+(defn new
   "gtk_custom_sorter_new
 
   (sort_func: GLib.CompareDataFunc, user_data: gpointer, user_destroy: GLib.DestroyNotify) -> CustomSorter"
   [sort-func]
   (when-not (or (nil? sort-func) (fn? sort-func))
-    (tapi/bad-argument! "gtk.custom-sorter/make" "sort-func" :function-or-nil "GLib.CompareDataFunc" sort-func))
+    (tapi/bad-argument! "gtk.custom-sorter/new" "sort-func" :function-or-nil "GLib.CompareDataFunc" sort-func))
   (own/adopt (callback/with-callback cb-g-lib-compare-data-func :notified sort-func nil (fn [sort-func-id] (c-gtk-custom-sorter-new (callback/pointer cb-g-lib-compare-data-func sort-func) sort-func-id (callback/destroy sort-func))))))
 
 (defn set-sort-func!

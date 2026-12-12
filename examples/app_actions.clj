@@ -22,7 +22,7 @@
   "Adds a parameterless action `name` to `app`, running (f) when activated,
   with `accels` as its shortcuts. Returns the action."
   [app name accels f]
-  (let [a (doto (action/make name nil)                     ; nil: no parameter
+  (let [a (doto (action/new name nil)                     ; nil: no parameter
             (action/connect-activate! (fn [_ _param] (f))))]
     (action-map/add-action! app a)                          ; Gtk.Application is a GActionMap
     (gtk-app/set-accels-for-action! app (str "app." name) accels)
@@ -30,7 +30,7 @@
 
 (defn -main [& args]
   (let [hello (atom nil)                                    ; the say-hello action
-        app   (gtk-app/make "org.cljgi.AppActions" #{})]
+        app   (gtk-app/new "org.cljgi.AppActions" #{})]
     ;; startup runs once, before the first activation: the place for actions
     (gio-app/connect-startup!
      app
@@ -44,10 +44,10 @@
     (gio-app/connect-activate!
      app
      (fn [app]
-       (let [say     (doto (button/make-with-label "Say hello")
+       (let [say     (doto (button/new-with-label "Say hello")
                        (actionable/set-action-name! "app.say-hello"))
-             disable (button/make-with-label "Disable hello")
-             quit    (doto (button/make-with-label "Quit")
+             disable (button/new-with-label "Disable hello")
+             quit    (doto (button/new-with-label "Quit")
                        (actionable/set-action-name! "app.quit"))]
          (button/connect-clicked!
           disable
@@ -55,11 +55,11 @@
             (let [on? (= "Enable hello" (button/label self))]
               (action/set-enabled! @hello on?)
               (button/set-label! self (if on? "Disable hello" "Enable hello")))))
-         (doto (window/make)
+         (doto (window/new)
            (window/set-application! app)
            (window/set-title! "Actions")
            (window/set-default-size! 320 200)
-           (window/set-child! (doto (box/make :vertical 6)
+           (window/set-child! (doto (box/new :vertical 6)
                                 (box/append! say)
                                 (box/append! disable)
                                 (box/append! quit)))

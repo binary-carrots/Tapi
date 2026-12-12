@@ -27,13 +27,13 @@
   []
   (c-gsk-transform-node-get-type))
 
-(defn make
+(defn new
   "gsk_transform_node_new
 
   (child: RenderNode, transform: Transform) -> TransformNode"
   [child transform]
   (when (nil? child)
-    (tapi/bad-argument! "gsk.transform-node/make" "child" :not-nil "Gsk.RenderNode" child))
+    (tapi/bad-argument! "gsk.transform-node/new" "child" :not-nil "Gsk.RenderNode" child))
   (obj/keep-alive (c-gsk-transform-node-new child (tapi/->ptr (boxed/ptr transform))) transform))
 
 (defn child

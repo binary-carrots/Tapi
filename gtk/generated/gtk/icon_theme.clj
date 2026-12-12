@@ -47,7 +47,7 @@
 
 (obj/final-type! :GtkIconTheme)
 
-(defn make
+(defn new
   "gtk_icon_theme_new
 
   () -> IconTheme"

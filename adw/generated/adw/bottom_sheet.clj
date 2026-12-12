@@ -56,7 +56,7 @@
 
 (obj/final-type! :AdwBottomSheet)
 
-(defn make
+(defn new
   "adw_bottom_sheet_new
 
   () -> Gtk.Widget"

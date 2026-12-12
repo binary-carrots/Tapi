@@ -38,20 +38,20 @@
   []
   (c-gtk-accessible-hyperlink-get-type))
 
-(defn make
+(defn new
   "gtk_accessible_hyperlink_new
 
   (parent: AccessibleHypertext, index: guint, uri: utf8, bounds: AccessibleTextRange) -> AccessibleHyperlink"
   [parent index uri bounds]
   (let [parent-ptr (obj/checked-ptr parent tc-gtk-accessible-hypertext)]
     (when (nil? parent-ptr)
-      (tapi/bad-argument! "gtk.accessible-hyperlink/make" "parent" :type "GtkAccessibleHypertext" parent))
+      (tapi/bad-argument! "gtk.accessible-hyperlink/new" "parent" :type "GtkAccessibleHypertext" parent))
     (when-not (and (integer? index) (<= 0 index 4294967295))
-      (tapi/bad-argument! "gtk.accessible-hyperlink/make" "index" :integer "guint" index 0 4294967295))
+      (tapi/bad-argument! "gtk.accessible-hyperlink/new" "index" :integer "guint" index 0 4294967295))
     (when-not (string? uri)
-      (tapi/bad-argument! "gtk.accessible-hyperlink/make" "uri" :string "utf8" uri))
+      (tapi/bad-argument! "gtk.accessible-hyperlink/new" "uri" :string "utf8" uri))
     (when (nil? bounds)
-      (tapi/bad-argument! "gtk.accessible-hyperlink/make" "bounds" :not-nil "Gtk.AccessibleTextRange" bounds))
+      (tapi/bad-argument! "gtk.accessible-hyperlink/new" "bounds" :not-nil "Gtk.AccessibleTextRange" bounds))
     (own/adopt (obj/keep-alive (boxed/call-with rec-gtk-accessible-text-range bounds (fn [bounds-p] (c-gtk-accessible-hyperlink-new parent-ptr index uri bounds-p))) parent bounds))))
 
 (defn set-platform-state!

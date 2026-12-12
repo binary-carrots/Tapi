@@ -55,7 +55,7 @@
   []
   (c-gdk-dmabuf-texture-builder-get-type))
 
-(defn make
+(defn new
   "gdk_dmabuf_texture_builder_new
 
   () -> DmabufTextureBuilder"

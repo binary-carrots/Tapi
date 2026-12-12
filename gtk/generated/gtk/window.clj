@@ -104,7 +104,7 @@
   []
   (c-gtk-window-get-type))
 
-(defn make
+(defn new
   "gtk_window_new
 
   () -> Widget"

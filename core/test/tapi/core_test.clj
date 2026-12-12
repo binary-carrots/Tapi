@@ -57,10 +57,10 @@
 
 (deftest argument-errors
   (testing "a value of the wrong kind says what it got, and no range"
-    (is (= ["gtk.box/make: spacing must be an integer (gint), got the string \"6\""
-            {:type :tapi/bad-argument :function 'gtk.box/make :param :spacing
+    (is (= ["gtk.box/new: spacing must be an integer (gint), got the string \"6\""
+            {:type :tapi/bad-argument :function 'gtk.box/new :param :spacing
              :expected "an integer (gint)" :value "6"}]
-           (bad-arg "gtk.box/make" "spacing" :integer "gint" "6" -2147483648 2147483647))))
+           (bad-arg "gtk.box/new" "spacing" :integer "gint" "6" -2147483648 2147483647))))
   (testing "an integer out of range names the bound it broke, with :min and :max"
     (is (= ["f: n must be at most 255 (guint8), got 256" {:min 0 :max 255}]
            (update (bad-arg "f" "n" :integer "guint8" 256 0 255) 1 select-keys [:min :max])))

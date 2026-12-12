@@ -27,15 +27,15 @@
   []
   (c-gsk-mask-node-get-type))
 
-(defn make
+(defn new
   "gsk_mask_node_new
 
   (source: RenderNode, mask: RenderNode, mask_mode: MaskMode) -> MaskNode"
   [source mask mask-mode]
   (when (nil? source)
-    (tapi/bad-argument! "gsk.mask-node/make" "source" :not-nil "Gsk.RenderNode" source))
+    (tapi/bad-argument! "gsk.mask-node/new" "source" :not-nil "Gsk.RenderNode" source))
   (when (nil? mask)
-    (tapi/bad-argument! "gsk.mask-node/make" "mask" :not-nil "Gsk.RenderNode" mask))
+    (tapi/bad-argument! "gsk.mask-node/new" "mask" :not-nil "Gsk.RenderNode" mask))
   (c-gsk-mask-node-new source mask (tapi/->enum gsk.enums/mask-mode mask-mode)))
 
 (defn mask

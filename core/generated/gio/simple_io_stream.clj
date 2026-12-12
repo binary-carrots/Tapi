@@ -27,7 +27,7 @@
 
 (obj/final-type! :GSimpleIOStream)
 
-(defn make
+(defn new
   "g_simple_io_stream_new
 
   (input_stream: InputStream, output_stream: OutputStream) -> IOStream"
@@ -35,8 +35,8 @@
   (let [input-stream-ptr (obj/checked-ptr input-stream tc-g-input-stream)
         output-stream-ptr (obj/checked-ptr output-stream tc-g-output-stream)]
     (when (nil? input-stream-ptr)
-      (tapi/bad-argument! "gio.simple-io-stream/make" "input-stream" :type "GInputStream" input-stream))
+      (tapi/bad-argument! "gio.simple-io-stream/new" "input-stream" :type "GInputStream" input-stream))
     (when (nil? output-stream-ptr)
-      (tapi/bad-argument! "gio.simple-io-stream/make" "output-stream" :type "GOutputStream" output-stream))
+      (tapi/bad-argument! "gio.simple-io-stream/new" "output-stream" :type "GOutputStream" output-stream))
     (own/adopt (obj/keep-alive (c-g-simple-io-stream-new input-stream-ptr output-stream-ptr) input-stream output-stream))))
 

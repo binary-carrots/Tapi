@@ -30,20 +30,20 @@
   []
   (c-g-memory-input-stream-get-type))
 
-(defn make
+(defn new
   "g_memory_input_stream_new
 
   () -> InputStream"
   []
   (own/adopt (c-g-memory-input-stream-new)))
 
-(defn make-from-bytes
+(defn new-from-bytes
   "g_memory_input_stream_new_from_bytes
 
   (bytes: GLib.Bytes) -> InputStream"
   [bytes]
   (when (nil? bytes)
-    (tapi/bad-argument! "gio.memory-input-stream/make-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
+    (tapi/bad-argument! "gio.memory-input-stream/new-from-bytes" "bytes" :not-nil "GLib.Bytes" bytes))
   (own/adopt (obj/keep-alive (c-g-memory-input-stream-new-from-bytes (boxed/ptr bytes)) bytes)))
 
 (defn add-bytes!

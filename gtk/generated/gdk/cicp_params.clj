@@ -37,7 +37,7 @@
   []
   (c-gdk-cicp-params-get-type))
 
-(defn make
+(defn new
   "gdk_cicp_params_new
 
   () -> CicpParams"

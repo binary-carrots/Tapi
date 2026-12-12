@@ -44,14 +44,14 @@
   []
   (c-gtk-color-dialog-button-get-type))
 
-(defn make
+(defn new
   "gtk_color_dialog_button_new
 
   (dialog: ColorDialog) -> Widget"
   [dialog]
   (let [dialog-ptr (obj/checked-ptr dialog tc-gtk-color-dialog)]
     (when (and (some? dialog) (nil? dialog-ptr))
-      (tapi/bad-argument! "gtk.color-dialog-button/make" "dialog" :type "GtkColorDialog" dialog))
+      (tapi/bad-argument! "gtk.color-dialog-button/new" "dialog" :type "GtkColorDialog" dialog))
     (own/acquire (obj/keep-alive (c-gtk-color-dialog-button-new (tapi/->ptr (some-> dialog-ptr own/ref!))) dialog))))
 
 (defn dialog

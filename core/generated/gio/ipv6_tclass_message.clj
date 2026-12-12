@@ -27,13 +27,13 @@
   []
   (c-g-ipv6-tclass-message-get-type))
 
-(defn make
+(defn new
   "g_ipv6_tclass_message_new
 
   (dscp: guint8, ecn: EcnCodePoint) -> SocketControlMessage"
   [dscp ecn]
   (when-not (and (integer? dscp) (<= 0 dscp 255))
-    (tapi/bad-argument! "gio.ipv6-tclass-message/make" "dscp" :integer "guint8" dscp 0 255))
+    (tapi/bad-argument! "gio.ipv6-tclass-message/new" "dscp" :integer "guint8" dscp 0 255))
   (own/adopt (c-g-ipv6-tclass-message-new dscp (tapi/->enum gio.enums/ecn-code-point ecn))))
 
 (defn dscp

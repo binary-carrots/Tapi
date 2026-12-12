@@ -47,7 +47,7 @@
   []
   (c-gtk-drawing-area-get-type))
 
-(defn make
+(defn new
   "gtk_drawing_area_new
 
   () -> Widget"

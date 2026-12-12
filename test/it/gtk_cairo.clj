@@ -151,14 +151,14 @@
     (pc/context-set-resolution! pctx 144)
     (check "a resolution set and read back" (= 144.0 (pc/context-get-resolution pctx))
            (pc/context-get-resolution pctx))
-    (check "a layout made from that context" (some? (layout/make pctx)))
+    (check "a layout made from that context" (some? (layout/new pctx)))
     (pc/update-context! c pctx)))
 
 (check "the default font map is cairo's FreeType one" (= :ft (font-map/font-type (font-map/default)))
        (font-map/font-type (font-map/default)))
 (let [m (font-map/new-for-font-type :ft)]
   (check "new-for-font-type, a cairo.FontType keyword" (= :ft (font-map/font-type m)))
-  (check "a Pango context from that font map" (= m (pango-context/font-map (pango-context/set-font-map! (pango-context/make) m)))))
+  (check "a Pango context from that font map" (= m (pango-context/font-map (pango-context/set-font-map! (pango-context/new) m)))))
 
 (doseq [[label f pred]
         [["a misspelt font type" #(font-map/new-for-font-type :fft)
@@ -177,8 +177,8 @@
 
 (let [baseline (callback/callback-count)
       calls    (atom [])
-      a        (doto (area/make) (area/set-content-width! 120) (area/set-content-height! 80))
-      w        (doto (window/make) (window/set-child! a) (window/present!))]
+      a        (doto (area/new) (area/set-content-width! 120) (area/set-content-height! 80))
+      w        (doto (window/new) (window/set-child! a) (window/present!))]
   (area/set-draw-func! a (fn [self c width height]
                            (swap! calls conj {:self self :boxed (boxed/boxed? c) :w width :h height
                                               :allocated [(widget/width self) (widget/height self)]})

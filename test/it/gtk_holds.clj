@@ -54,8 +54,8 @@
   (let [fired (atom 0) slots (atom []) ctrls (atom [])]
     ((fn []
        (dotimes [_ 50]
-         (let [row  (box/make :vertical 0)
-               ctrl (gesture-click/make)]
+         (let [row  (box/new :vertical 0)
+               ctrl (gesture-click/new)]
            (gobject/connect-notify! ctrl :button (fn [& _] (swap! fired inc) (obj/ptr row)))
            (widget/add-controller! row ctrl)
            (box/append! outer row)
@@ -76,13 +76,13 @@
 (defn- list-factory! [outer]
   (let [slots (atom {})]
     ((fn []
-       (let [store (list-store/make (string-object/gtype))
-             f     (factory/make)
+       (let [store (list-store/new (string-object/gtype))
+             f     (factory/new)
              view  (atom nil)]
-         (list-store/append! store (string-object/make "one"))
+         (list-store/append! store (string-object/new "one"))
          ;; the factory's handler captures the view, through the atom
          (factory/connect-setup! f (fn [& _] (obj/ptr @view)))
-         (reset! view (list-view/make (no-selection/make store) f))
+         (reset! view (list-view/new (no-selection/new store) f))
          (box/append! outer @view)
          (reset! slots {:view (track (obj/ptr @view)) :factory (track (obj/ptr f))}))))
     (settle!)
@@ -97,9 +97,9 @@
 (defn- shared-group! [outer]
   (let [fired (atom 0) slots (atom {}) w2-ptr (atom nil)]
     ((fn []
-       (let [w1    (box/make :vertical 0)
-             w2    (box/make :vertical 0)
-             group (action/install! (simple-action-group/make)
+       (let [w1    (box/new :vertical 0)
+             w2    (box/new :vertical 0)
+             group (action/install! (simple-action-group/new)
                      {:ping #(do (swap! fired inc) (obj/ptr w2))})]
          ;; w2 first: a group remembering only its last holder (w1) would
          ;; be lost once w1 goes
@@ -126,8 +126,8 @@
 (defn- text-buffer! [outer]
   (let [fired (atom 0) slots (atom {}) buf-ptr (atom nil)]
     ((fn []
-       (let [view (text-view/make)
-             buf  (text-buffer/make nil)]
+       (let [view (text-view/new)
+             buf  (text-buffer/new nil)]
          (text-buffer/connect-changed! buf (fn [& _] (swap! fired inc) (obj/ptr view)))
          (text-view/set-buffer! view buf)
          (box/append! outer view)
@@ -146,8 +146,8 @@
 (defn- toasts! [outer]
   (let [slots (atom {})]
     ((fn []
-       (let [overlay (toast-overlay/make)
-             t       (toast/make "hello")]
+       (let [overlay (toast-overlay/new)
+             t       (toast/new "hello")]
          (toast/connect-dismissed! t (fn [& _] (obj/ptr overlay)))
          (toast-overlay/add-toast! overlay t)
          (box/append! outer overlay)
@@ -161,17 +161,17 @@
            [(alive? (:overlay @slots)) (alive? (:toast @slots))])))
 
 (defn- refusals! []
-  (let [view (list-view/make nil nil)]
+  (let [view (list-view/new nil nil)]
     (check "a nil factory holds nothing, and is no error"
            (identical? view (list-view/set-factory! view nil)))))
 
 (defn -main [& _]
   (let [status (atom nil)
-        app    (adw-app/make "org.cljgi.Holds" #{:non-unique})]
+        app    (adw-app/new "org.cljgi.Holds" #{:non-unique})]
     (gio-app/connect-activate!
      app
      (fn [a]
-       (let [outer (box/make :vertical 0)]
+       (let [outer (box/new :vertical 0)]
          (controllers! outer)
          (list-factory! outer)
          (shared-group! outer)

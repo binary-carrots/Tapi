@@ -68,7 +68,7 @@
   []
   (c-gsk-path-builder-get-type))
 
-(defn make
+(defn new
   "gsk_path_builder_new
 
   () -> PathBuilder"

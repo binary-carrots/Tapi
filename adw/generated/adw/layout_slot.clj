@@ -31,13 +31,13 @@
 
 (obj/final-type! :AdwLayoutSlot)
 
-(defn make
+(defn new
   "adw_layout_slot_new
 
   (id: utf8) -> Gtk.Widget"
   [id]
   (when-not (string? id)
-    (tapi/bad-argument! "adw.layout-slot/make" "id" :string "utf8" id))
+    (tapi/bad-argument! "adw.layout-slot/new" "id" :string "utf8" id))
   (own/acquire (c-adw-layout-slot-new id)))
 
 (defn slot-id

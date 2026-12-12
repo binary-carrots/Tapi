@@ -34,7 +34,7 @@
   []
   (c-gtk-shortcut-get-type))
 
-(defn make
+(defn new
   "gtk_shortcut_new
 
   (trigger: ShortcutTrigger, action: ShortcutAction) -> Shortcut"
@@ -42,9 +42,9 @@
   (let [trigger-ptr (obj/checked-ptr trigger tc-gtk-shortcut-trigger)
         action-ptr (obj/checked-ptr action tc-gtk-shortcut-action)]
     (when (and (some? trigger) (nil? trigger-ptr))
-      (tapi/bad-argument! "gtk.shortcut/make" "trigger" :type "GtkShortcutTrigger" trigger))
+      (tapi/bad-argument! "gtk.shortcut/new" "trigger" :type "GtkShortcutTrigger" trigger))
     (when (and (some? action) (nil? action-ptr))
-      (tapi/bad-argument! "gtk.shortcut/make" "action" :type "GtkShortcutAction" action))
+      (tapi/bad-argument! "gtk.shortcut/new" "action" :type "GtkShortcutAction" action))
     (own/adopt (obj/keep-alive (c-gtk-shortcut-new (tapi/->ptr (some-> trigger-ptr own/ref!)) (tapi/->ptr (some-> action-ptr own/ref!))) trigger action))))
 
 (defn action

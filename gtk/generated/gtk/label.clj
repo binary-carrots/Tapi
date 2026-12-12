@@ -89,22 +89,22 @@
 
 (obj/final-type! :GtkLabel)
 
-(defn make
+(defn new
   "gtk_label_new
 
   (str: utf8) -> Widget"
   [str]
   (when-not (or (nil? str) (string? str))
-    (tapi/bad-argument! "gtk.label/make" "str" :string-or-nil "utf8" str))
+    (tapi/bad-argument! "gtk.label/new" "str" :string-or-nil "utf8" str))
   (own/acquire (tapi/call-with-cstring str (fn [str-p] (c-gtk-label-new str-p)))))
 
-(defn make-with-mnemonic
+(defn new-with-mnemonic
   "gtk_label_new_with_mnemonic
 
   (str: utf8) -> Widget"
   [str]
   (when-not (or (nil? str) (string? str))
-    (tapi/bad-argument! "gtk.label/make-with-mnemonic" "str" :string-or-nil "utf8" str))
+    (tapi/bad-argument! "gtk.label/new-with-mnemonic" "str" :string-or-nil "utf8" str))
   (own/acquire (tapi/call-with-cstring str (fn [str-p] (c-gtk-label-new-with-mnemonic str-p)))))
 
 (defn attributes

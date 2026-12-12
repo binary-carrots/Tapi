@@ -25,7 +25,7 @@
   []
   (c-g-main-loop-get-type))
 
-(defn make
+(defn new
   "g_main_loop_new
 
   (context: MainContext, is_running: gboolean) -> MainLoop"
