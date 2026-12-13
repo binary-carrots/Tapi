@@ -158,3 +158,42 @@ fix above; append + remove after it is 6.3-6.5 µs):
 | connect a handler             |         | 2.5 µs  | 87 µs*           | 3.2 µs     |
 
 (\* PyGObject's handlers piling up, as in the first table.)
+
+## java-gi, and where append + remove goes (2026-12-13)
+
+java-gi 1.0.0-RC3 called from Clojure 1.12 on JDK 25 (`dev/javagi`,
+`cd dev/javagi && clojure -M:run`), the same operations, counts and
+warm-up, fast state (C append + remove 827 ns just before):
+
+| Operation                     | Tapi    | java-gi |
+|-------------------------------|---------|---------|
+| setter (set_margin_top)       | 40 ns   | 49 ns   |
+| getter (get_margin_top)       | 35 ns   | 34.5 ns |
+| new button + free             | 27.3 µs | 27.3 µs |
+|   (incl. collection)          | 37.2 µs | 33.7 µs |
+| emit "clicked" -> handler     | 2.05 µs | 1.39 µs |
+| append + remove child (box)   | 6.4 µs  | 0.90 µs |
+| connect a handler             | 2.5 µs  | 12.3 µs |
+
+java-gi does not follow a widget's parent, so append + remove is GTK's
+own cost plus its call overhead.
+
+Jolt's callback entry is cheap: a C loop calling a foreign-callable with
+three pointer arguments costs 120 ns a call, 130 ns with :collect-safe,
+150 ns inside a :blocking call. The note above that put ~1.55 µs of emit
+on Jolt's entry was wrong: the time is Tapi's work inside its callbacks.
+
+`dev/profile_append.clj` takes append + remove apart (6.1 µs):
+
+| Piece                                                   | Cost        |
+|---------------------------------------------------------|-------------|
+| GTK (raw FFI, a widget with no handle)                  | 0.84 µs     |
+| GLib emitting notify::parent to a handler, x2 (+ entry) | 1.36 µs     |
+| Tapi's reroot! inside it, x2                            | ~2.2 µs     |
+| toggle notifications, x2 (entry + bookkeeping)          | ~1.4 µs     |
+| generated wrapper (checks, keep-alive)                  | ~0.3 µs     |
+
+Of reroot!'s ~0.84 µs called directly, unroot! + root! are 0.5 µs (five
+swap!s on maps keyed by pointers); widget-parent's two FFI calls 63 ns.
+The toggle fires before GTK sets the parent on append and after it
+clears it on remove, so the toggle callback cannot root in the parent.
