@@ -120,3 +120,41 @@ two runs each, nothing else running, committed tree against the new one:
 The release moves out of the free and into the collection (the idle
 source runs it), so "new button + free" drops and "incl. collection"
 gains about 2-3 µs. An earlier 76 µs reading overlapped a stress run.
+
+## Append + remove regression, bisected (2026-12-13)
+
+Append + remove was 6.4 µs on 2026-12-08 and 8.0 µs at 4422114. Bisected
+over the 56 commits between, each commit's own `dev/bench.clj` (bindings
+generated in the worktree where they were not committed), best of 2:
+
+- good up to 94a25bc (6.1 µs), bad from 7b6c99f (7.9 µs), "Objects a
+  widget holds ... (tapi.holds)". Confirmed twice.
+- That commit let a handle have several holders: `holders` values became
+  sets, `hosts-of` a `keep` over a map, `root!` and `unroot!` `doseq`s
+  over sets. They run on every toggle notification and every
+  notify::parent, four times per append + remove.
+- Fixed by `reduce`/`reduce-kv` in place of the lazy sequences (8.0 ->
+  7.4 µs) and by storing a single holder as a bare pointer, a set only
+  for several (-> 6.3-6.5 µs). Behaviour unchanged.
+
+Measuring trap: this machine (governor `powersave`) switches between a
+fast and a slow state for minutes at a time, and in the slow one every
+Tapi figure rises by about a third (append 8.2 instead of 6.0 µs at the
+same commit; new button 36-43 instead of 26-31 µs). Judge a Tapi number
+only next to a C run made just before it (C append + remove: ~825 ns in
+the fast state), and compare commits alternately, not in two batches.
+
+Today's comparison, fast state, GTK 4.24.2, best of 3 (Tapi before the
+fix above; append + remove after it is 6.3-6.5 µs):
+
+| Operation                     | C       | Tapi    | PyGObject 3.58.1 | gjs 1.90.2 |
+|-------------------------------|---------|---------|------------------|------------|
+| setter (set_margin_top)       | 5.6 ns  | 40 ns   | 514 ns           | 211 ns     |
+| getter (get_margin_top)       | 5.5 ns  | 35 ns   | 462 ns           | 203 ns     |
+| new button + free             | 17.6 µs | 27.3 µs | 24.7 µs          | 18.8 µs    |
+|   (incl. collection)          |         | 37.2 µs |                  | 23.7 µs    |
+| emit "clicked" -> handler     | 0.15 µs | 2.05 µs | 0.92 µs          | 1.14 µs    |
+| append + remove child (box)   | 0.83 µs | 8.1 µs  | 2.2 µs           | 1.7 µs     |
+| connect a handler             |         | 2.5 µs  | 87 µs*           | 3.2 µs     |
+
+(\* PyGObject's handlers piling up, as in the first table.)

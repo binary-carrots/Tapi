@@ -132,7 +132,7 @@
 (defonce ^:private cache (atom {}))     ; ptr -> WeakReference<GIObject>: the canonical handle
 (defonce ^:private held (atom {}))      ; ptr -> handle id, while C holds other references
 (defonce ^:private strong (atom {}))    ; ptr -> GIObject: held, and rooted here (no parent)
-(defonce ^:private holders (atom {}))   ; ptr -> #{ptr}: the handles whose kids root it
+(defonce ^:private holders (atom {}))   ; ptr -> ptr, or #{ptr} for several: the handles whose kids root it
 (defonce ^:private hosts (atom {}))     ; ptr -> {host ptr, its handle's id}: from hold-by!
 (defonce ^:private pinned (atom #{}))   ; handles that are never collected
 (defonce ^:private toggles (atom {}))   ; ptr -> id of the handle whose toggle reference is installed
@@ -151,10 +151,18 @@
   (swap! strong (fn [m]
                   (let [h (get m p)]
                     (if (and h (= id (obj/id h))) (dissoc m p) m))))
+  ;; reduce, not doseq or keep: this runs at every parent change and toggle,
+  ;; and lazy sequences cost there (see dev/BENCH_NOTES.md, 2026-12-13)
   (let [[old _] (swap-vals! holders dissoc p)]
-    (doseq [q (get old p)]
-      (when-let [hq (live q)]
-        (swap! (obj/kids hq) dissoc id)))))
+    (when-let [qs (get old p)]
+      (if (set? qs)
+        (reduce (fn [_ q]
+                  (when-let [hq (live q)]
+                    (swap! (obj/kids hq) dissoc id))
+                  nil)
+                nil qs)
+        (when-let [hq (live qs)]
+          (swap! (obj/kids hq) dissoc id))))))
 
 (defn- forget!
   "Drops the cache and strong entries for `p` that belong to handle `id`. A
@@ -174,21 +182,26 @@
   "The live handles hold-by! named for `p`. Checked by id: another object
   may have the address of a host that was freed."
   [p]
-  (keep (fn [[q id]]
-          (let [hq (live q)]
-            (when (and hq (= id (obj/id hq))) hq)))
-        (get @hosts p)))
+  (if-let [m (get @hosts p)]
+    (reduce-kv (fn [acc q id]
+                 (let [hq (live q)]
+                   (if (and hq (= id (obj/id hq))) (conj acc hq) acc)))
+               [] m)
+    []))
 
 (defn- root!
   "Roots handle `h` of `p`, which C holds: in the kids of each handle of
   `hqs` when there are any (its parent's, or its hosts'), otherwise
   globally. Any one of them keeps it."
   [p h hqs]
-  (if (seq hqs)
-    (do (doseq [hq hqs]
-          (swap! (obj/kids hq) assoc (obj/id h) h))
-        (swap! holders assoc p (set (map obj/ptr hqs))))
-    (swap! strong assoc p h)))
+  (case (count hqs)
+    0 (swap! strong assoc p h)
+    1 (let [hq (nth hqs 0)]
+        (swap! (obj/kids hq) assoc (obj/id h) h)
+        (swap! holders assoc p (obj/ptr hq)))
+    (let [id (obj/id h)]
+      (reduce (fn [_ hq] (swap! (obj/kids hq) assoc id h) nil) nil hqs)
+      (swap! holders assoc p (into #{} (map obj/ptr) hqs)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Toggle notifications
