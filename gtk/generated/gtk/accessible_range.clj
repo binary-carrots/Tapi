@@ -9,13 +9,27 @@
   gtk.accessible"
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-accessible-range-get-type "gtk_accessible_range_get_type" [] :size_t)
 
 (defn gtype
   "The GType of GtkAccessibleRange (gtk_accessible_range_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-accessible-range-get-type))
+
+(defn override-set-current-value!
+  "GtkAccessibleRangeInterface.set_current_value, for :implements (see tapi.class).
+
+  f: (self, value: gdouble)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-range-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleRange.set_current_value" :offset 16
+                                 :args [{:ffi :double :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
 

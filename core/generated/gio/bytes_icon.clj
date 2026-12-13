@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of GBytesIcon (g_bytes_icon_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-bytes-icon-get-type))
 

@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of GNetworkService (g_network_service_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-network-service-get-type))
 

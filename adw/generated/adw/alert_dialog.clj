@@ -67,7 +67,7 @@
 
 (defn gtype
   "The GType of AdwAlertDialog (adw_alert_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-alert-dialog-get-type))
 
@@ -80,7 +80,7 @@
     (tapi/bad-argument! "adw.alert-dialog/new" "heading" :string-or-nil "utf8" heading))
   (when-not (or (nil? body) (string? body))
     (tapi/bad-argument! "adw.alert-dialog/new" "body" :string-or-nil "utf8" body))
-  (own/acquire (tapi/call-with-cstring heading (fn [heading-p] (tapi/call-with-cstring body (fn [body-p] (c-adw-alert-dialog-new heading-p body-p)))))))
+  (own/sink (tapi/call-with-cstring heading (fn [heading-p] (tapi/call-with-cstring body (fn [body-p] (c-adw-alert-dialog-new heading-p body-p)))))))
 
 (defn add-response!
   "adw_alert_dialog_add_response

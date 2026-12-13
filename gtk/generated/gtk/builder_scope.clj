@@ -6,13 +6,42 @@
   "Gtk.BuilderScope (GtkBuilderScope), an interface."
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-builder-scope-get-type "gtk_builder_scope_get_type" [] :size_t)
 
 (defn gtype
   "The GType of GtkBuilderScope (gtk_builder_scope_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-builder-scope-get-type))
 
+(defn override-get-type-from-function!
+  "GtkBuilderScopeInterface.get_type_from_function, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, function_name: utf8)
+
+  f answers a GType."
+  [iface f]
+  (vfunc/override! iface (c-gtk-builder-scope-get-type)
+                   (vfunc/descr {:name "Gtk.BuilderScope.get_type_from_function" :offset 24
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :string :marshal :string}]
+                                 :ret {:ffi :size_t :marshal :none}})
+                   f))
+
+(defn override-get-type-from-name!
+  "GtkBuilderScopeInterface.get_type_from_name, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, type_name: utf8)
+
+  f answers a GType."
+  [iface f]
+  (vfunc/override! iface (c-gtk-builder-scope-get-type)
+                   (vfunc/descr {:name "Gtk.BuilderScope.get_type_from_name" :offset 16
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :string :marshal :string}]
+                                 :ret {:ffi :size_t :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GtkBuilderScopeInterface.create_closure -- virtual function not implemented: it reports a GError

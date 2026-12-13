@@ -11,6 +11,7 @@
             [tapi.callback :as callback]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -195,7 +196,7 @@
 
 (defn gtype
   "The GType of GFile (g_file_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-file-get-type))
 
@@ -3254,3 +3255,278 @@
     (tapi/bad-argument! "gio.file/parse-name" "parse-name" :string "utf8" parse-name))
   (own/adopt (c-g-file-parse-name parse-name)))
 
+(defn override-dup!
+  "GFileIface.dup, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a File."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.dup" :offset 16
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-equal!
+  "GFileIface.equal, for :implements (see tapi.class).
+
+  f: (self, file2: File)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.equal" :offset 32
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-get-basename!
+  "GFileIface.get_basename, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a filename."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_basename" :offset 64
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-parent!
+  "GFileIface.get_parent, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a File."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_parent" :offset 96
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-parse-name!
+  "GFileIface.get_parse_name, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_parse_name" :offset 88
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-path!
+  "GFileIface.get_path, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a filename."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_path" :offset 72
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-relative-path!
+  "GFileIface.get_relative_path, for :implements (see tapi.class).
+
+  f: (self, descendant: File)
+
+  f answers a filename."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_relative_path" :offset 112
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-uri!
+  "GFileIface.get_uri, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_uri" :offset 80
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-uri-scheme!
+  "GFileIface.get_uri_scheme, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.get_uri_scheme" :offset 56
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-has-uri-scheme!
+  "GFileIface.has_uri_scheme, for :implements (see tapi.class).
+
+  f: (self, uri_scheme: utf8)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.has_uri_scheme" :offset 48
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-hash!
+  "GFileIface.hash, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a guint."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.hash" :offset 24
+                                 :args []
+                                 :ret {:ffi :uint :marshal :none}})
+                   f))
+
+(defn override-is-native!
+  "GFileIface.is_native, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.is_native" :offset 40
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-prefix-matches!
+  "GFileIface.prefix_matches, for :implements (see tapi.class).
+
+  f: (self, file: File)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.prefix_matches" :offset 104
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-query-exists!
+  "GFileIface.query_exists, for :implements (see tapi.class).
+
+  f: (self, cancellable: Cancellable)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.query_exists" :offset 840
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-resolve-relative-path!
+  "GFileIface.resolve_relative_path, for :implements (see tapi.class).
+
+  f: (self, relative_path: filename)
+
+  f answers a File."
+  [iface f]
+  (vfunc/override! iface (c-g-file-get-type)
+                   (vfunc/descr {:name "Gio.File.resolve_relative_path" :offset 120
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GFileIface.append_to -- virtual function not implemented: it reports a GError
+;;   GFileIface.append_to_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.append_to_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.copy -- virtual function not implemented: it reports a GError
+;;   GFileIface.copy_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.copy_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.create -- virtual function not implemented: it reports a GError
+;;   GFileIface.create_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.create_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.create_readwrite -- virtual function not implemented: it reports a GError
+;;   GFileIface.create_readwrite_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.create_readwrite_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.delete_file -- virtual function not implemented: it reports a GError
+;;   GFileIface.delete_file_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.delete_file_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.eject_mountable_with_operation -- virtual function not implemented: an argument described by another
+;;   GFileIface.eject_mountable_with_operation_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.enumerate_children -- virtual function not implemented: it reports a GError
+;;   GFileIface.enumerate_children_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.enumerate_children_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.find_enclosing_mount -- virtual function not implemented: it reports a GError
+;;   GFileIface.find_enclosing_mount_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.find_enclosing_mount_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.get_child_for_display_name -- virtual function not implemented: it reports a GError
+;;   GFileIface.make_directory -- virtual function not implemented: it reports a GError
+;;   GFileIface.make_directory_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.make_directory_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.make_symbolic_link -- virtual function not implemented: it reports a GError
+;;   GFileIface.make_symbolic_link_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.make_symbolic_link_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.measure_disk_usage -- virtual function not implemented: it reports a GError
+;;   GFileIface.measure_disk_usage_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.monitor_dir -- virtual function not implemented: it reports a GError
+;;   GFileIface.monitor_file -- virtual function not implemented: it reports a GError
+;;   GFileIface.mount_enclosing_volume -- virtual function not implemented: an argument described by another
+;;   GFileIface.mount_enclosing_volume_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.mount_mountable -- virtual function not implemented: an argument described by another
+;;   GFileIface.mount_mountable_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.move -- virtual function not implemented: it reports a GError
+;;   GFileIface.move_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.move_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.open_readwrite -- virtual function not implemented: it reports a GError
+;;   GFileIface.open_readwrite_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.open_readwrite_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.poll_mountable -- virtual function not implemented: an argument described by another
+;;   GFileIface.poll_mountable_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.query_filesystem_info -- virtual function not implemented: it reports a GError
+;;   GFileIface.query_filesystem_info_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.query_filesystem_info_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.query_info -- virtual function not implemented: it reports a GError
+;;   GFileIface.query_info_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.query_info_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.query_settable_attributes -- virtual function not implemented: it reports a GError
+;;   GFileIface.query_writable_namespaces -- virtual function not implemented: it reports a GError
+;;   GFileIface.read_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.read_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.read_fn -- virtual function not implemented: it reports a GError
+;;   GFileIface.replace -- virtual function not implemented: it reports a GError
+;;   GFileIface.replace_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.replace_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.replace_readwrite -- virtual function not implemented: it reports a GError
+;;   GFileIface.replace_readwrite_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.replace_readwrite_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.set_attribute -- virtual function not implemented: it reports a GError
+;;   GFileIface.set_attributes_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.set_attributes_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.set_attributes_from_info -- virtual function not implemented: it reports a GError
+;;   GFileIface.set_display_name -- virtual function not implemented: it reports a GError
+;;   GFileIface.set_display_name_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.set_display_name_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.start_mountable -- virtual function not implemented: an argument described by another
+;;   GFileIface.start_mountable_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.stop_mountable -- virtual function not implemented: an argument described by another
+;;   GFileIface.stop_mountable_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.trash -- virtual function not implemented: it reports a GError
+;;   GFileIface.trash_async -- virtual function not implemented: an argument described by another
+;;   GFileIface.trash_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.unmount_mountable_with_operation -- virtual function not implemented: an argument described by another
+;;   GFileIface.unmount_mountable_with_operation_finish -- virtual function not implemented: it reports a GError

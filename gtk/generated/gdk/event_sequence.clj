@@ -11,7 +11,7 @@
 
 (defn gtype
   "The GType of GdkEventSequence (gdk_event_sequence_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-event-sequence-get-type))
 

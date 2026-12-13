@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of AdwCarouselIndicatorLines (adw_carousel_indicator_lines_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-carousel-indicator-lines-get-type))
 
@@ -38,7 +38,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-carousel-indicator-lines-new)))
+  (own/sink (c-adw-carousel-indicator-lines-new)))
 
 (defn carousel
   "adw_carousel_indicator_lines_get_carousel

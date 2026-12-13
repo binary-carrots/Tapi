@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of AdwViewStack (adw_view_stack_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-view-stack-get-type))
 
@@ -57,7 +57,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-view-stack-new)))
+  (own/sink (c-adw-view-stack-new)))
 
 (defn add
   "adw_view_stack_add

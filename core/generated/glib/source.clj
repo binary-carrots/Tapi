@@ -66,7 +66,7 @@
 
 (defn gtype
   "The GType of GSource (g_source_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-source-get-type))
 

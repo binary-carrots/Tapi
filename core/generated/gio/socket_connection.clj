@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of GSocketConnection (g_socket_connection_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-socket-connection-get-type))
 

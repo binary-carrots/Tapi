@@ -10,6 +10,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.variant :as variant]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-icon-get-type "g_icon_get_type" [] :size_t)
@@ -24,7 +25,7 @@
 
 (defn gtype
   "The GType of GIcon (g_icon_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-icon-get-type))
 
@@ -95,3 +96,32 @@
       (finally
         (ffi/free err)))))
 
+(defn override-equal!
+  "GIconIface.equal, for :implements (see tapi.class).
+
+  f: (self, icon2: Icon)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-icon-get-type)
+                   (vfunc/descr {:name "Gio.Icon.equal" :offset 24
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-hash!
+  "GIconIface.hash, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a guint."
+  [iface f]
+  (vfunc/override! iface (c-g-icon-get-type)
+                   (vfunc/descr {:name "Gio.Icon.hash" :offset 16
+                                 :args []
+                                 :ret {:ffi :uint :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GIconIface.serialize -- virtual function not implemented: result variant
+;;   GIconIface.to_tokens -- virtual function not implemented: out parameter other than a number, boolean, enum or flags

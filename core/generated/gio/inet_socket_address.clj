@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GInetSocketAddress (g_inet_socket_address_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-inet-socket-address-get-type))
 

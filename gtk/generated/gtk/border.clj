@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GtkBorder (gtk_border_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-border-get-type))
 

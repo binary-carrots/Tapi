@@ -43,7 +43,7 @@
 
 (defn gtype
   "The GType of AdwActionRow (adw_action_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-action-row-get-type))
 
@@ -52,7 +52,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-action-row-new)))
+  (own/sink (c-adw-action-row-new)))
 
 (defn activate!
   "adw_action_row_activate

@@ -18,7 +18,7 @@
 
 (defn gtype
   "The GType of AdwNoneAnimationTarget (adw_none_animation_target_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-none-animation-target-get-type))
 

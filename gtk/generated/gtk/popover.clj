@@ -61,7 +61,7 @@
 
 (defn gtype
   "The GType of GtkPopover (gtk_popover_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-popover-get-type))
 
@@ -70,7 +70,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-popover-new)))
+  (own/sink (c-gtk-popover-new)))
 
 (defn autohide?
   "gtk_popover_get_autohide

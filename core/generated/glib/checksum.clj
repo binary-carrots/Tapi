@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GChecksum (g_checksum_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-checksum-get-type))
 

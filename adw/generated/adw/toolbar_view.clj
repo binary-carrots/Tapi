@@ -45,7 +45,7 @@
 
 (defn gtype
   "The GType of AdwToolbarView (adw_toolbar_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-toolbar-view-get-type))
 
@@ -56,7 +56,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-toolbar-view-new)))
+  (own/sink (c-adw-toolbar-view-new)))
 
 (defn add-bottom-bar!
   "adw_toolbar_view_add_bottom_bar

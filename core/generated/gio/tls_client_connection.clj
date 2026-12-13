@@ -12,6 +12,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-tls-client-connection-get-type "g_tls_client_connection_get_type" [] :size_t)
@@ -26,7 +27,7 @@
 
 (defn gtype
   "The GType of GTlsClientConnection (g_tls_client_connection_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-tls-client-connection-get-type))
 
@@ -86,6 +87,17 @@
           (own/adopt ret))
         (finally
           (ffi/free err))))))
+
+(defn override-copy-session-state!
+  "GTlsClientConnectionInterface.copy_session_state, for :implements (see tapi.class).
+
+  f: (self, source: TlsClientConnection)"
+  [iface f]
+  (vfunc/override! iface (c-g-tls-client-connection-get-type)
+                   (vfunc/descr {:name "Gio.TlsClientConnection.copy_session_state" :offset 16
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
 
 ;; Skipped (not generated yet):
 ;;   g_tls_client_connection_get_accepted_cas -- marshalling not implemented: container

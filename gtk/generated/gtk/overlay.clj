@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkOverlay (gtk_overlay_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-overlay-get-type))
 
@@ -44,7 +44,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-overlay-new)))
+  (own/sink (c-gtk-overlay-new)))
 
 (defn add-overlay!
   "gtk_overlay_add_overlay

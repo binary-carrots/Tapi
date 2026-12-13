@@ -11,6 +11,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -47,7 +48,7 @@
 
 (defn gtype
   "The GType of GVolume (g_volume_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-volume-get-type))
 
@@ -293,3 +294,175 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-can-eject!
+  "GVolumeIface.can_eject, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.can_eject" :offset 80
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-mount!
+  "GVolumeIface.can_mount, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.can_mount" :offset 72
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-changed!
+  "GVolumeIface.changed, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.changed" :offset 16
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-activation-root!
+  "GVolumeIface.get_activation_root, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a File."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_activation_root" :offset 144
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-drive!
+  "GVolumeIface.get_drive, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Drive."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_drive" :offset 56
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-icon!
+  "GVolumeIface.get_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_icon" :offset 40
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-identifier!
+  "GVolumeIface.get_identifier, for :implements (see tapi.class).
+
+  f: (self, kind: utf8)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_identifier" :offset 120
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-mount!
+  "GVolumeIface.get_mount, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Mount."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_mount" :offset 64
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-name!
+  "GVolumeIface.get_name, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_name" :offset 32
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-symbolic-icon!
+  "GVolumeIface.get_symbolic_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_symbolic_icon" :offset 176
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-uuid!
+  "GVolumeIface.get_uuid, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.get_uuid" :offset 48
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-removed!
+  "GVolumeIface.removed, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.removed" :offset 24
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-should-automount!
+  "GVolumeIface.should_automount, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-volume-get-type)
+                   (vfunc/descr {:name "Gio.Volume.should_automount" :offset 136
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GVolumeIface.eject_with_operation -- virtual function not implemented: an argument described by another
+;;   GVolumeIface.eject_with_operation_finish -- virtual function not implemented: it reports a GError
+;;   GVolumeIface.enumerate_identifiers -- virtual function not implemented: result array
+;;   GVolumeIface.get_sort_key -- virtual function not implemented: result string
+;;   GVolumeIface.mount_finish -- virtual function not implemented: it reports a GError
+;;   GVolumeIface.mount_fn -- virtual function not implemented: an argument described by another

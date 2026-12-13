@@ -39,7 +39,7 @@
 
 (defn gtype
   "The GType of GtkBox (gtk_box_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-box-get-type))
 
@@ -50,7 +50,7 @@
   [orientation spacing]
   (when-not (and (integer? spacing) (<= -2147483648 spacing 2147483647))
     (tapi/bad-argument! "gtk.box/new" "spacing" :integer "gint" spacing -2147483648 2147483647))
-  (own/acquire (c-gtk-box-new (tapi/->enum gtk.enums/orientation orientation) spacing)))
+  (own/sink (c-gtk-box-new (tapi/->enum gtk.enums/orientation orientation) spacing)))
 
 (defn append!
   "gtk_box_append

@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkMultiSorter (gtk_multi_sorter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-multi-sorter-get-type))
 

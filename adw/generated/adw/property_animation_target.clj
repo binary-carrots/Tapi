@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of AdwPropertyAnimationTarget (adw_property_animation_target_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-property-animation-target-get-type))
 

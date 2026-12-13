@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of PangoAttrIterator (pango_attr_iterator_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-pango-attr-iterator-get-type))
 

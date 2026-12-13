@@ -47,7 +47,7 @@
 
 (defn gtype
   "The GType of AdwTabBar (adw_tab_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-tab-bar-get-type))
 
@@ -58,7 +58,7 @@
 
   () -> TabBar"
   []
-  (own/acquire (c-adw-tab-bar-new)))
+  (own/sink (c-adw-tab-bar-new)))
 
 (defn autohide?
   "adw_tab_bar_get_autohide

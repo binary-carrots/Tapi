@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GtkWindowGroup (gtk_window_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-window-group-get-type))
 

@@ -37,7 +37,7 @@
 
 (defn gtype
   "The GType of GdkDrag (gdk_drag_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-drag-get-type))
 

@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GtkEnumListItem (gtk_enum_list_item_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-enum-list-item-get-type))
 

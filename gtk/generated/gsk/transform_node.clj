@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GskTransformNode (gsk_transform_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-transform-node-get-type))
 

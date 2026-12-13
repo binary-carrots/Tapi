@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkWidgetPaintable (gtk_widget_paintable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-widget-paintable-get-type))
 

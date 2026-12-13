@@ -15,7 +15,7 @@
 
 (defn gtype
   "The GType of GtkCClosureExpression (gtk_cclosure_expression_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-cclosure-expression-get-type))
 

@@ -34,7 +34,7 @@
 
 (defn gtype
   "The GType of graphene_quad_t (graphene_quad_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-graphene-quad-get-type))
 

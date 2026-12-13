@@ -34,7 +34,7 @@
 
 (defn gtype
   "The GType of GtkGridLayout (gtk_grid_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-grid-layout-get-type))
 

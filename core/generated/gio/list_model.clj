@@ -9,7 +9,8 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
-            [tapi.signal :as signal]))
+            [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-list-model-get-type "g_list_model_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-list-model-get-item-type "g_list_model_get_item_type" [:pointer] :size_t)
@@ -21,7 +22,7 @@
 
 (defn gtype
   "The GType of GListModel (g_list_model_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-list-model-get-type))
 
@@ -81,5 +82,44 @@
   (signal/connect! self "items-changed"
                    (signal/sig {:args [{:ffi :uint :marshal :none} {:ffi :uint :marshal :none} {:ffi :uint :marshal :none}]
                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-item!
+  "GListModelInterface.get_item, for :implements (see tapi.class).
+
+  f: (self, position: guint)
+
+  f answers a GObject.Object."
+  [iface f]
+  (vfunc/override! iface (c-g-list-model-get-type)
+                   (vfunc/descr {:name "Gio.ListModel.get_item" :offset 32
+                                 :args [{:ffi :uint :marshal :none}]
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-item-type!
+  "GListModelInterface.get_item_type, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a GType."
+  [iface f]
+  (vfunc/override! iface (c-g-list-model-get-type)
+                   (vfunc/descr {:name "Gio.ListModel.get_item_type" :offset 16
+                                 :args []
+                                 :ret {:ffi :size_t :marshal :none}})
+                   f))
+
+(defn override-get-n-items!
+  "GListModelInterface.get_n_items, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a guint."
+  [iface f]
+  (vfunc/override! iface (c-g-list-model-get-type)
+                   (vfunc/descr {:name "Gio.ListModel.get_n_items" :offset 24
+                                 :args []
+                                 :ret {:ffi :uint :marshal :none}})
                    f))
 

@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GtkImage (gtk_image_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-image-get-type))
 
@@ -57,7 +57,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-image-new)))
+  (own/sink (c-gtk-image-new)))
 
 (defn new-from-file
   "gtk_image_new_from_file
@@ -66,7 +66,7 @@
   [filename]
   (when-not (string? filename)
     (tapi/bad-argument! "gtk.image/new-from-file" "filename" :string "filename" filename))
-  (own/acquire (c-gtk-image-new-from-file filename)))
+  (own/sink (c-gtk-image-new-from-file filename)))
 
 (defn new-from-gicon
   "gtk_image_new_from_gicon
@@ -76,7 +76,7 @@
   (let [icon-ptr (obj/checked-ptr icon tc-g-icon)]
     (when (nil? icon-ptr)
       (tapi/bad-argument! "gtk.image/new-from-gicon" "icon" :type "GIcon" icon))
-    (own/acquire (obj/keep-alive (c-gtk-image-new-from-gicon icon-ptr) icon))))
+    (own/sink (obj/keep-alive (c-gtk-image-new-from-gicon icon-ptr) icon))))
 
 (defn new-from-icon-name
   "gtk_image_new_from_icon_name
@@ -85,7 +85,7 @@
   [icon-name]
   (when-not (or (nil? icon-name) (string? icon-name))
     (tapi/bad-argument! "gtk.image/new-from-icon-name" "icon-name" :string-or-nil "utf8" icon-name))
-  (own/acquire (tapi/call-with-cstring icon-name (fn [icon-name-p] (c-gtk-image-new-from-icon-name icon-name-p)))))
+  (own/sink (tapi/call-with-cstring icon-name (fn [icon-name-p] (c-gtk-image-new-from-icon-name icon-name-p)))))
 
 (defn new-from-paintable
   "gtk_image_new_from_paintable
@@ -95,7 +95,7 @@
   (let [paintable-ptr (obj/checked-ptr paintable tc-gdk-paintable)]
     (when (and (some? paintable) (nil? paintable-ptr))
       (tapi/bad-argument! "gtk.image/new-from-paintable" "paintable" :type "GdkPaintable" paintable))
-    (own/acquire (obj/keep-alive (c-gtk-image-new-from-paintable (tapi/->ptr paintable-ptr)) paintable))))
+    (own/sink (obj/keep-alive (c-gtk-image-new-from-paintable (tapi/->ptr paintable-ptr)) paintable))))
 
 (defn new-from-resource
   "gtk_image_new_from_resource
@@ -104,7 +104,7 @@
   [resource-path]
   (when-not (string? resource-path)
     (tapi/bad-argument! "gtk.image/new-from-resource" "resource-path" :string "utf8" resource-path))
-  (own/acquire (c-gtk-image-new-from-resource resource-path)))
+  (own/sink (c-gtk-image-new-from-resource resource-path)))
 
 (defn clear!
   "gtk_image_clear

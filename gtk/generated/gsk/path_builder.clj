@@ -64,7 +64,7 @@
 
 (defn gtype
   "The GType of GskPathBuilder (gsk_path_builder_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-path-builder-get-type))
 

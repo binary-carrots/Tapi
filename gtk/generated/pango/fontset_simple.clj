@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of PangoFontsetSimple (pango_fontset_simple_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-pango-fontset-simple-get-type))
 

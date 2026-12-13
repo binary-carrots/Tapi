@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of GtkLevelBar (gtk_level_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-level-bar-get-type))
 
@@ -52,7 +52,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-level-bar-new)))
+  (own/sink (c-gtk-level-bar-new)))
 
 (defn new-for-interval
   "gtk_level_bar_new_for_interval
@@ -63,7 +63,7 @@
     (tapi/bad-argument! "gtk.level-bar/new-for-interval" "min-value" :number "gdouble" min-value))
   (when-not (number? max-value)
     (tapi/bad-argument! "gtk.level-bar/new-for-interval" "max-value" :number "gdouble" max-value))
-  (own/acquire (c-gtk-level-bar-new-for-interval (double min-value) (double max-value))))
+  (own/sink (c-gtk-level-bar-new-for-interval (double min-value) (double max-value))))
 
 (defn add-offset-value!
   "gtk_level_bar_add_offset_value

@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GtkEmojiChooser (gtk_emoji_chooser_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-emoji-chooser-get-type))
 
@@ -31,7 +31,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-emoji-chooser-new)))
+  (own/sink (c-gtk-emoji-chooser-new)))
 
 (defn connect-emoji-picked!
   "Connects f to the `emoji-picked` signal. f is called with the

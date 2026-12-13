@@ -32,7 +32,7 @@
 
 (defn gtype
   "The GType of AdwPreferencesRow (adw_preferences_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-preferences-row-get-type))
 
@@ -41,7 +41,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-preferences-row-new)))
+  (own/sink (c-adw-preferences-row-new)))
 
 (defn title
   "adw_preferences_row_get_title

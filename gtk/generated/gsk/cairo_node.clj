@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of GskCairoNode (gsk_cairo_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-cairo-node-get-type))
 

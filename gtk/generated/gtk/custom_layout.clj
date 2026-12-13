@@ -15,7 +15,7 @@
 
 (defn gtype
   "The GType of GtkCustomLayout (gtk_custom_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-custom-layout-get-type))
 

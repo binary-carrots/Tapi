@@ -18,7 +18,7 @@
 
 (defn gtype
   "The GType of GInitable (g_initable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-initable-get-type))
 
@@ -49,3 +49,5 @@
            (finally
              (ffi/free err))))))))
 
+;; Skipped (not generated yet):
+;;   GInitableIface.init -- virtual function not implemented: it reports a GError

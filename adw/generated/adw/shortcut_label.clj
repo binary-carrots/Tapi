@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of AdwShortcutLabel (adw_shortcut_label_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-shortcut-label-get-type))
 
@@ -41,7 +41,7 @@
   [accelerator]
   (when-not (string? accelerator)
     (tapi/bad-argument! "adw.shortcut-label/new" "accelerator" :string "utf8" accelerator))
-  (own/acquire (c-adw-shortcut-label-new accelerator)))
+  (own/sink (c-adw-shortcut-label-new accelerator)))
 
 (defn accelerator
   "adw_shortcut_label_get_accelerator

@@ -11,7 +11,8 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
-            [tapi.variant :as variant]))
+            [tapi.variant :as variant]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-remote-action-group-get-type "g_remote_action_group_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-remote-action-group-activate-action-full "g_remote_action_group_activate_action_full" [:pointer :string :pointer :pointer] :void)
@@ -21,7 +22,7 @@
 
 (defn gtype
   "The GType of GRemoteActionGroup (g_remote_action_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-remote-action-group-get-type))
 
@@ -56,4 +57,26 @@
       (tapi/bad-argument! "gio.remote-action-group/change-action-state-full!" "platform-data" :not-nil "GLib.Variant" platform-data))
     (variant/call-with value (fn [value-p] (variant/call-with platform-data (fn [platform-data-p] (c-g-remote-action-group-change-action-state-full self-ptr action-name value-p platform-data-p)))))
     self))
+
+(defn override-activate-action-full!
+  "GRemoteActionGroupInterface.activate_action_full, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8, parameter: GLib.Variant, platform_data: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-remote-action-group-get-type)
+                   (vfunc/descr {:name "Gio.RemoteActionGroup.activate_action_full" :offset 16
+                                 :args [{:ffi :string :marshal :string} {:ffi :pointer :marshal :variant} {:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-change-action-state-full!
+  "GRemoteActionGroupInterface.change_action_state_full, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8, value: GLib.Variant, platform_data: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-remote-action-group-get-type)
+                   (vfunc/descr {:name "Gio.RemoteActionGroup.change_action_state_full" :offset 24
+                                 :args [{:ffi :string :marshal :string} {:ffi :pointer :marshal :variant} {:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
 

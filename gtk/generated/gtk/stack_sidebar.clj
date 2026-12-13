@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkStackSidebar (gtk_stack_sidebar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-stack-sidebar-get-type))
 
@@ -38,7 +38,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-stack-sidebar-new)))
+  (own/sink (c-gtk-stack-sidebar-new)))
 
 (defn stack
   "gtk_stack_sidebar_get_stack

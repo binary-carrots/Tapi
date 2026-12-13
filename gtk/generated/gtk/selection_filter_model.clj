@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkSelectionFilterModel (gtk_selection_filter_model_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-selection-filter-model-get-type))
 

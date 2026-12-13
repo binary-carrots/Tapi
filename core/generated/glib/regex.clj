@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of GRegex (g_regex_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-regex-get-type))
 

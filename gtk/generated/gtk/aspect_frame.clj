@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkAspectFrame (gtk_aspect_frame_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-aspect-frame-get-type))
 
@@ -52,7 +52,7 @@
     (tapi/bad-argument! "gtk.aspect-frame/new" "yalign" :number "gfloat" yalign))
   (when-not (number? ratio)
     (tapi/bad-argument! "gtk.aspect-frame/new" "ratio" :number "gfloat" ratio))
-  (own/acquire (c-gtk-aspect-frame-new (double xalign) (double yalign) (double ratio) (tapi/->gboolean obey-child))))
+  (own/sink (c-gtk-aspect-frame-new (double xalign) (double yalign) (double ratio) (tapi/->gboolean obey-child))))
 
 (defn child
   "gtk_aspect_frame_get_child

@@ -37,7 +37,7 @@
 
 (defn gtype
   "The GType of GObject (g_object_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-object-get-type))
 

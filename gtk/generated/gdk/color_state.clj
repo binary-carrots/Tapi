@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GdkColorState (gdk_color_state_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-color-state-get-type))
 

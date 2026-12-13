@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkPopoverMenu (gtk_popover_menu_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-popover-menu-get-type))
 
@@ -49,7 +49,7 @@
   (let [model-ptr (obj/checked-ptr model tc-g-menu-model)]
     (when (and (some? model) (nil? model-ptr))
       (tapi/bad-argument! "gtk.popover-menu/new-from-model" "model" :type "GMenuModel" model))
-    (own/acquire (obj/keep-alive (c-gtk-popover-menu-new-from-model (tapi/->ptr model-ptr)) model))))
+    (own/sink (obj/keep-alive (c-gtk-popover-menu-new-from-model (tapi/->ptr model-ptr)) model))))
 
 (defn new-from-model-full
   "gtk_popover_menu_new_from_model_full
@@ -59,7 +59,7 @@
   (let [model-ptr (obj/checked-ptr model tc-g-menu-model)]
     (when (nil? model-ptr)
       (tapi/bad-argument! "gtk.popover-menu/new-from-model-full" "model" :type "GMenuModel" model))
-    (own/acquire (obj/keep-alive (c-gtk-popover-menu-new-from-model-full model-ptr (tapi/->flags gtk.enums/popover-menu-flags flags)) model))))
+    (own/sink (obj/keep-alive (c-gtk-popover-menu-new-from-model-full model-ptr (tapi/->flags gtk.enums/popover-menu-flags flags)) model))))
 
 (defn add-child
   "gtk_popover_menu_add_child

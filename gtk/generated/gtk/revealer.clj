@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkRevealer (gtk_revealer_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-revealer-get-type))
 
@@ -46,7 +46,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-revealer-new)))
+  (own/sink (c-gtk-revealer-new)))
 
 (defn child
   "gtk_revealer_get_child

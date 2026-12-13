@@ -20,7 +20,7 @@
 
 (defn gtype
   "The GType of GskContainerNode (gsk_container_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-container-node-get-type))
 

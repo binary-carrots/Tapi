@@ -70,7 +70,7 @@
 
 (defn gtype
   "The GType of GDBusMessage (g_dbus_message_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-message-get-type))
 

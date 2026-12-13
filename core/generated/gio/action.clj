@@ -10,6 +10,7 @@
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
             [tapi.variant :as variant]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-action-get-type "g_action_get_type" [] :size_t)
@@ -30,7 +31,7 @@
 
 (defn gtype
   "The GType of GAction (g_action_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-action-get-type))
 
@@ -155,3 +156,44 @@
     (tapi/bad-argument! "gio.action/print-detailed-name" "action-name" :string "utf8" action-name))
   (tapi/take-string (variant/call-with target-value (fn [target-value-p] (c-g-action-print-detailed-name action-name target-value-p)))))
 
+(defn override-activate!
+  "GActionInterface.activate, for :implements (see tapi.class).
+
+  f: (self, parameter: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-get-type)
+                   (vfunc/descr {:name "Gio.Action.activate" :offset 72
+                                 :args [{:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-change-state!
+  "GActionInterface.change_state, for :implements (see tapi.class).
+
+  f: (self, value: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-get-type)
+                   (vfunc/descr {:name "Gio.Action.change_state" :offset 64
+                                 :args [{:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-enabled!
+  "GActionInterface.get_enabled, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-action-get-type)
+                   (vfunc/descr {:name "Gio.Action.get_enabled" :offset 48
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GActionInterface.get_name -- virtual function not implemented: result string
+;;   GActionInterface.get_parameter_type -- virtual function not implemented: result record
+;;   GActionInterface.get_state -- virtual function not implemented: result variant
+;;   GActionInterface.get_state_hint -- virtual function not implemented: result variant
+;;   GActionInterface.get_state_type -- virtual function not implemented: result record

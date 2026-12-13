@@ -15,7 +15,7 @@
 
 (defn gtype
   "The GType of GtkConstraintLayoutChild (gtk_constraint_layout_child_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-constraint-layout-child-get-type))
 

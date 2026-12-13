@@ -43,7 +43,7 @@
 
 (defn gtype
   "The GType of AdwSwipeTracker (adw_swipe_tracker_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-swipe-tracker-get-type))
 

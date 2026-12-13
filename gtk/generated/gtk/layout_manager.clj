@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkLayoutManager (gtk_layout_manager_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-layout-manager-get-type))
 

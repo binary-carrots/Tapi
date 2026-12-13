@@ -53,7 +53,7 @@
 
 (defn gtype
   "The GType of GtkSvg (gtk_svg_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-svg-get-type))
 

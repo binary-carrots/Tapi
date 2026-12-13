@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GSettingsSchemaKey (g_settings_schema_key_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-settings-schema-key-get-type))
 

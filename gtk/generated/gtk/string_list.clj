@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GtkStringList (gtk_string_list_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-string-list-get-type))
 

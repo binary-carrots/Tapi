@@ -11,7 +11,8 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
-            [tapi.object :as obj]))
+            [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-pollable-input-stream-get-type "g_pollable_input_stream_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-source-get-type "g_source_get_type" [] :size_t)
@@ -24,7 +25,7 @@
 
 (defn gtype
   "The GType of GPollableInputStream (g_pollable_input_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-pollable-input-stream-get-type))
 
@@ -69,5 +70,33 @@
       (tapi/bad-argument! "gio.pollable-input-stream/is-readable?" "self" :type "GPollableInputStream" self))
     (tapi/gboolean->bool (obj/keep-alive (c-g-pollable-input-stream-is-readable self-ptr) self))))
 
+(defn override-can-poll!
+  "GPollableInputStreamInterface.can_poll, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-pollable-input-stream-get-type)
+                   (vfunc/descr {:name "Gio.PollableInputStream.can_poll" :offset 16
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-is-readable!
+  "GPollableInputStreamInterface.is_readable, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-pollable-input-stream-get-type)
+                   (vfunc/descr {:name "Gio.PollableInputStream.is_readable" :offset 24
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
 ;; Skipped (not generated yet):
 ;;   g_pollable_input_stream_read_nonblocking -- out parameter not supported: buffer
+;;   GPollableInputStreamInterface.create_source -- virtual function not implemented: result record
+;;   GPollableInputStreamInterface.read_nonblocking -- virtual function not implemented: it reports a GError

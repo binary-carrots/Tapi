@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkWindowHandle (gtk_window_handle_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-window-handle-get-type))
 
@@ -36,7 +36,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-window-handle-new)))
+  (own/sink (c-gtk-window-handle-new)))
 
 (defn child
   "gtk_window_handle_get_child

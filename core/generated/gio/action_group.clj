@@ -10,7 +10,8 @@
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
             [tapi.signal :as signal]
-            [tapi.variant :as variant]))
+            [tapi.variant :as variant]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-action-group-get-type "g_action_group_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-variant-type-get-gtype "g_variant_type_get_gtype" [] :size_t)
@@ -33,7 +34,7 @@
 
 (defn gtype
   "The GType of GActionGroup (g_action_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-action-group-get-type))
 
@@ -274,3 +275,102 @@
                                  :ret {:ffi :void :marshal :none}})
                     f)))
 
+(defn override-action-added!
+  "GActionGroupInterface.action_added, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.action_added" :offset 88
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-action-enabled-changed!
+  "GActionGroupInterface.action_enabled_changed, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8, enabled: gboolean)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.action_enabled_changed" :offset 104
+                                 :args [{:ffi :string :marshal :string} {:ffi :int :marshal :boolean}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-action-removed!
+  "GActionGroupInterface.action_removed, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.action_removed" :offset 96
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-action-state-changed!
+  "GActionGroupInterface.action_state_changed, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8, state: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.action_state_changed" :offset 112
+                                 :args [{:ffi :string :marshal :string} {:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-activate-action!
+  "GActionGroupInterface.activate_action, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8, parameter: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.activate_action" :offset 80
+                                 :args [{:ffi :string :marshal :string} {:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-change-action-state!
+  "GActionGroupInterface.change_action_state, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8, value: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.change_action_state" :offset 72
+                                 :args [{:ffi :string :marshal :string} {:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-action-enabled!
+  "GActionGroupInterface.get_action_enabled, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.get_action_enabled" :offset 32
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-has-action!
+  "GActionGroupInterface.has_action, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-action-group-get-type)
+                   (vfunc/descr {:name "Gio.ActionGroup.has_action" :offset 16
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GActionGroupInterface.get_action_parameter_type -- virtual function not implemented: result record
+;;   GActionGroupInterface.get_action_state -- virtual function not implemented: result variant
+;;   GActionGroupInterface.get_action_state_hint -- virtual function not implemented: result variant
+;;   GActionGroupInterface.get_action_state_type -- virtual function not implemented: result record
+;;   GActionGroupInterface.list_actions -- virtual function not implemented: result array
+;;   GActionGroupInterface.query_action -- virtual function not implemented: out parameter other than a number, boolean, enum or flags

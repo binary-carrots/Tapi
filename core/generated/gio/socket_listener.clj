@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of GSocketListener (g_socket_listener_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-socket-listener-get-type))
 

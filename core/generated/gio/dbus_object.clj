@@ -9,7 +9,8 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
-            [tapi.signal :as signal]))
+            [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-dbus-object-get-type "g_dbus_object_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-dbus-object-get-interface "g_dbus_object_get_interface" [:pointer :string] :pointer)
@@ -20,7 +21,7 @@
 
 (defn gtype
   "The GType of GDBusObject (g_dbus_object_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-object-get-type))
 
@@ -74,3 +75,41 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-get-interface!
+  "GDBusObjectIface.get_interface, for :implements (see tapi.class).
+
+  f: (self, interface_name: utf8)
+
+  f answers a DBusInterface."
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-get-type)
+                   (vfunc/descr {:name "Gio.DBusObject.get_interface" :offset 32
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-interface-added!
+  "GDBusObjectIface.interface_added, for :implements (see tapi.class).
+
+  f: (self, interface_: DBusInterface)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-get-type)
+                   (vfunc/descr {:name "Gio.DBusObject.interface_added" :offset 40
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-interface-removed!
+  "GDBusObjectIface.interface_removed, for :implements (see tapi.class).
+
+  f: (self, interface_: DBusInterface)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-get-type)
+                   (vfunc/descr {:name "Gio.DBusObject.interface_removed" :offset 48
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GDBusObjectIface.get_interfaces -- virtual function not implemented: result container
+;;   GDBusObjectIface.get_object_path -- virtual function not implemented: result string

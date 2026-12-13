@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of AdwShortcutsItem (adw_shortcuts_item_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-shortcuts-item-get-type))
 

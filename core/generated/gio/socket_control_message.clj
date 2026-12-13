@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GSocketControlMessage (g_socket_control_message_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-socket-control-message-get-type))
 

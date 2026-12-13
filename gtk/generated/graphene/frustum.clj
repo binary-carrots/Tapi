@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of graphene_frustum_t (graphene_frustum_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-graphene-frustum-get-type))
 

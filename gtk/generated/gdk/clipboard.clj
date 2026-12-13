@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of GdkClipboard (gdk_clipboard_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-clipboard-get-type))
 

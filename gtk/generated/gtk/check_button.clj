@@ -42,7 +42,7 @@
 
 (defn gtype
   "The GType of GtkCheckButton (gtk_check_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-check-button-get-type))
 
@@ -51,7 +51,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-check-button-new)))
+  (own/sink (c-gtk-check-button-new)))
 
 (defn new-with-label
   "gtk_check_button_new_with_label
@@ -60,7 +60,7 @@
   [label]
   (when-not (or (nil? label) (string? label))
     (tapi/bad-argument! "gtk.check-button/new-with-label" "label" :string-or-nil "utf8" label))
-  (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-check-button-new-with-label label-p)))))
+  (own/sink (tapi/call-with-cstring label (fn [label-p] (c-gtk-check-button-new-with-label label-p)))))
 
 (defn new-with-mnemonic
   "gtk_check_button_new_with_mnemonic
@@ -69,7 +69,7 @@
   [label]
   (when-not (or (nil? label) (string? label))
     (tapi/bad-argument! "gtk.check-button/new-with-mnemonic" "label" :string-or-nil "utf8" label))
-  (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-check-button-new-with-mnemonic label-p)))))
+  (own/sink (tapi/call-with-cstring label (fn [label-p] (c-gtk-check-button-new-with-mnemonic label-p)))))
 
 (defn active?
   "gtk_check_button_get_active

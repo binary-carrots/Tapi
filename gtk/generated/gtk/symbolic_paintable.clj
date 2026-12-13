@@ -15,10 +15,12 @@
 
 (defn gtype
   "The GType of GtkSymbolicPaintable (gtk_symbolic_paintable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-symbolic-paintable-get-type))
 
 ;; Skipped (not generated yet):
 ;;   gtk_symbolic_paintable_snapshot_symbolic -- marshalling not implemented: array
 ;;   gtk_symbolic_paintable_snapshot_with_weight -- marshalling not implemented: array
+;;   GtkSymbolicPaintableInterface.snapshot_symbolic -- virtual function not implemented: an argument described by another
+;;   GtkSymbolicPaintableInterface.snapshot_with_weight -- virtual function not implemented: an argument described by another

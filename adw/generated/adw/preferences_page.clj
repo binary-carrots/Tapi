@@ -45,7 +45,7 @@
 
 (defn gtype
   "The GType of AdwPreferencesPage (adw_preferences_page_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-preferences-page-get-type))
 
@@ -54,7 +54,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-preferences-page-new)))
+  (own/sink (c-adw-preferences-page-new)))
 
 (defn add!
   "adw_preferences_page_add

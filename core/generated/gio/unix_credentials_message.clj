@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GUnixCredentialsMessage (g_unix_credentials_message_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-unix-credentials-message-get-type))
 

@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GtkDropControllerMotion (gtk_drop_controller_motion_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-drop-controller-motion-get-type))
 

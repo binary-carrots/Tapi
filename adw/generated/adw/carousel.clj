@@ -52,7 +52,7 @@
 
 (defn gtype
   "The GType of AdwCarousel (adw_carousel_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-carousel-get-type))
 
@@ -63,7 +63,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-carousel-new)))
+  (own/sink (c-adw-carousel-new)))
 
 (defn append!
   "adw_carousel_append

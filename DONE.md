@@ -161,6 +161,28 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   stop before a chain of releases was done. Tested: `tapi.ownership-test`
   (a release on the main thread waits for the loop; `collect!` counts one
   drained before it), the `models` stress section.
+- A borrowed floating object is not sunk. `own/acquire` (transfer=none)
+  takes a plain g_object_ref; the new `own/sink`, for a constructor's
+  transfer=none result and `class/new`, adopts a floating object and
+  borrows any other. Before, `acquire` sank every floating object, which
+  takes the floating reference over instead of adding one. Found by the
+  `models` stress section: a list view's row (GtkListItemWidget) is still
+  floating when GTK puts the factory's child in it, and the child's
+  `notify::parent` made a handle for the row through `acquire`. That
+  handle then held the row's only reference, was not rooted (its toggle
+  reference was the last), and a collection there released it: freeing
+  the row under GTK when GTK had not parented it yet ("invalid memory
+  reference" in `items-changed!`), or, when it had, dropping the row's
+  and its child's handles while GTK kept them (two handles fewer in about
+  one stress sample in fifteen). Supersedes `class/new` taking a floating
+  object with `acquire` (Virtual functions, above): a handle made during
+  construction now leaves the floating reference for `sink`. Generated
+  constructors call `own/sink` (`gen/convert-expr`, `:constructor?`).
+  Tested: `tapi.ownership-test/floating-objects` (acquire leaves the
+  floating reference, sink takes it, a handle made while floating, sink
+  of an object that is not floating), it.gtk-interfaces (a collection in
+  the child's `notify::parent` keeps the row's handle; with the old
+  `acquire` the suite dies there with an invalid memory reference).
 - Finalization waits for a collection, and that is settled: call the
   object's explicit method, as GLib asks garbage-collected languages to.
   Found with GApplicationCommandLine: GLib answers a remote caller when
@@ -811,6 +833,30 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   so are `class/new` and `variant/new`; they were `make`, because `new` is
   a special form. It is one only unqualified: `button/new` is an ordinary
   call, and nothing in a generated namespace calls its own constructor.
+- Interfaces (`:implements` in `defclass`). A map of interface GType to a
+  function run once with the interface's structure, or nil: C's
+  G_IMPLEMENT_INTERFACE and its iface_init. The generator gives each
+  interface namespace an `override-x!` for each of its functions
+  (`list-model/override-get-item!`), and `vfunc/override!` takes an
+  interface structure as well as a class structure; the parent's version
+  (g_type_interface_peek_parent) is not generated yet. `defclass` refuses
+  a type that is not an interface, one whose prerequisite the class is
+  not (GtkEditable needs a GtkWidget), and an interface property also
+  declared in `:properties`. An interface's properties become keys of the
+  state, of the interface's type (g_object_class_override_property;
+  property ids are global across a class and its interfaces), and a
+  parent that has the property already keeps it. `new` refuses a
+  GListModel missing one of its three functions, which C would call
+  without checking (`required-functions`, GListModel only so far).
+  `prop/check-type!` now checks enums and flags against their members, so
+  an interface's enum property (GtkOrientable's orientation) refuses a
+  bad keyword at the `swap!`. The README's example keeps the notes in a
+  vector the view reads directly. Tested: it.gtk-interfaces (C calling
+  the functions, an interface property notifying once each way, a
+  subclass, a list view showing the model and freeing it with its items,
+  seven refusals; 22 checks, 23 with the floating row, see
+  "A borrowed floating object is not sunk"), and a
+  `models` stress section.
 
 ## Applications and libraries
 

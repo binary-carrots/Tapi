@@ -19,7 +19,7 @@
 
 (defn gtype
   "The GType of GtkGestureClick (gtk_gesture_click_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-gesture-click-get-type))
 

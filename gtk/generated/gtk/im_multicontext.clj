@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GtkIMMulticontext (gtk_im_multicontext_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-im-multicontext-get-type))
 

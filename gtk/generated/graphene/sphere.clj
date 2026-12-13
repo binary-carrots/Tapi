@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of graphene_sphere_t (graphene_sphere_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-graphene-sphere-get-type))
 

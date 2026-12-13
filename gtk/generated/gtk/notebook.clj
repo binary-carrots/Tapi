@@ -71,7 +71,7 @@
 
 (defn gtype
   "The GType of GtkNotebook (gtk_notebook_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-notebook-get-type))
 
@@ -82,7 +82,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-notebook-new)))
+  (own/sink (c-gtk-notebook-new)))
 
 (defn append-page
   "gtk_notebook_append_page

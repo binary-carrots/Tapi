@@ -14,7 +14,7 @@
 
 (defn gtype
   "The GType of GskRepeatingLinearGradientNode (gsk_repeating_linear_gradient_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-repeating-linear-gradient-node-get-type))
 

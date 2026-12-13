@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkColumnViewRow (gtk_column_view_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-column-view-row-get-type))
 

@@ -93,7 +93,7 @@
 
 (defn gtype
   "The GType of PangoAttribute (pango_attribute_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-pango-attribute-get-type))
 

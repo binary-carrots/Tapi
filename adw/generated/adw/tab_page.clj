@@ -53,7 +53,7 @@
 
 (defn gtype
   "The GType of AdwTabPage (adw_tab_page_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-tab-page-get-type))
 

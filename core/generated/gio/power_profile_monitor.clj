@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GPowerProfileMonitor (g_power_profile_monitor_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-power-profile-monitor-get-type))
 

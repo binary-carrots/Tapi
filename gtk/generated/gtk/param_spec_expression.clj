@@ -15,7 +15,7 @@
 
 (defn gtype
   "The GType of GtkParamSpecExpression (gtk_param_expression_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-param-expression-get-type))
 

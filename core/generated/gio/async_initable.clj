@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GAsyncInitable (g_async_initable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-async-initable-get-type))
 
@@ -100,3 +100,6 @@
         (finally
           (ffi/free err))))))
 
+;; Skipped (not generated yet):
+;;   GAsyncInitableIface.init_async -- virtual function not implemented: an argument described by another
+;;   GAsyncInitableIface.init_finish -- virtual function not implemented: it reports a GError

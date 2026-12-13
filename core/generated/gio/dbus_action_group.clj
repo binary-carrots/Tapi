@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GDBusActionGroup (g_dbus_action_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-action-group-get-type))
 

@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of GtkBuilderListItemFactory (gtk_builder_list_item_factory_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-builder-list-item-factory-get-type))
 

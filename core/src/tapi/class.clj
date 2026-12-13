@@ -20,6 +20,22 @@
   does in C, for whatever is set on a class (tapi.action/install-class!,
   tapi.signal/new!). `:signals` and `:actions` are shortcuts for those two.
 
+  A class can implement interfaces, each with a function run once with
+  the interface's structure, as C's G_IMPLEMENT_INTERFACE and its
+  iface_init do. The interface's namespace has an `override-x!` for each
+  of its functions:
+
+      (class/defclass Notes
+        {:implements {(list-model/gtype)
+                      (fn [iface]
+                        (doto iface
+                          (list-model/override-get-item-type! (fn [_] (class/gtype Note)))
+                          (list-model/override-get-n-items! (fn [self] (count (:notes @(class/state self)))))
+                          (list-model/override-get-item! (fn [self i] (get (:notes @(class/state self)) i)))))}})
+
+  Tell the views what changed with `(list-model/items-changed! notes
+  position removed added)`, after the state has changed.
+
   A widget class unparents the children its instances still have when they
   are disposed, after the parent class has let go of its own, as C code
   does by hand in dispose. So a child given with `widget/set-parent!`
@@ -102,6 +118,17 @@
 (ffi/defcfn ^:private install-property "g_object_class_install_property"
   [:pointer :uint :pointer] :void)
 (ffi/defcfn ^:private notify-by-pspec "g_object_notify_by_pspec" [:pointer :pointer] :void)
+(ffi/defcfn ^:private type-fundamental "g_type_fundamental" [:size_t] :size_t)
+(ffi/defcfn ^:private add-interface "g_type_add_interface_static" [:size_t :size_t :pointer] :void)
+(ffi/defcfn ^:private interface-prerequisites "g_type_interface_prerequisites"
+  [:size_t :pointer] :pointer)
+(ffi/defcfn ^:private g-free "g_free" [:pointer] :void)
+(ffi/defcfn ^:private default-interface-ref "g_type_default_interface_ref" [:size_t] :pointer)
+(ffi/defcfn ^:private interface-list-properties "g_object_interface_list_properties"
+  [:pointer :pointer] :pointer)
+(ffi/defcfn ^:private override-property "g_object_class_override_property"
+  [:pointer :uint :string] :void)
+(ffi/defcfn ^:private param-spec-default "g_param_spec_get_default_value" [:pointer] :pointer)
 
 (ffi/defcfn ^:private spec-string "g_param_spec_string"
   [:string :string :string :pointer :int] :pointer)
@@ -194,11 +221,18 @@
     :object  (str "a " (if of (type-name-of of) "GObject") " handle or nil")))
 
 (defn- check-value! [type-name p x]
-  (when-not (suits? p x)
-    (throw (ex-info (str "Cannot set " type-name ":" (:name p) ": expected " (expected p)
-                         ", got " (pr-str x))
-                    {:type :tapi/bad-property-value :object type-name
-                     :property (:key p) :value x}))))
+  (if (= :interface (:kind p))
+    (prop/check-type! (:value-type p) x
+                      (fn [expected & _]
+                        (throw (ex-info (str "Cannot set " type-name ":" (:name p) ": expected "
+                                             expected ", got " (pr-str x))
+                                        {:type :tapi/bad-property-value :object type-name
+                                         :property (:key p) :value x}))))
+    (when-not (suits? p x)
+      (throw (ex-info (str "Cannot set " type-name ":" (:name p) ": expected " (expected p)
+                           ", got " (pr-str x))
+                      {:type :tapi/bad-property-value :object type-name
+                       :property (:key p) :value x})))))
 
 ;; ---------------------------------------------------------------------------
 ;; Registry
@@ -217,8 +251,11 @@
   [c]
   (take-while some? (iterate #(class-of-type (type-parent (:gtype %))) c)))
 
-(defn- all-properties [c]
-  (mapcat :properties (reverse (class-chain c))))
+(defn- all-properties
+  "The properties instances of `c` keep in their state: those of the
+  classes made here it derives from, and of the interfaces they implement."
+  [c]
+  (mapcat #(concat (:properties %) @(:iface-properties %)) (reverse (class-chain c))))
 
 (defn- report! [what e]
   (try (@callback/on-error what e) (catch Exception _ nil)))
@@ -259,12 +296,19 @@
 ;; ---------------------------------------------------------------------------
 ;; GObject's side: class_init, set_property, get_property
 
-(defn- prop-of
-  "The property declaration behind ParamSpec `ps` of the class that owns it,
-  `id` its index there."
-  [ps id]
-  (let [owner (ffi/read ps :size_t abi/param-spec-owner-type)]
-    (nth (:properties (get @classes owner)) (dec id))))
+;; Property ids are unique across every class made here, not only within
+;; one, as set_property gets an interface property's own ParamSpec, whose
+;; owner is the interface: the id alone says which property it is.
+(defonce ^:private property-ids (atom {}))   ; id -> property declaration
+(defonce ^:private last-property-id (atom 0))
+
+(defn- property-id! [p]
+  (let [id (swap! last-property-id inc)]
+    (swap! property-ids assoc id p)
+    id))
+
+(defn- prop-of [_ps id]
+  (get @property-ids id))
 
 (defonce ^:private set-property
   (ffi/foreign-callable
@@ -348,9 +392,43 @@
     :double  (spec-double name name doc (double min) (double max) (double default) param-flags)
     :object  (spec-object name name doc (or of (object-get-type)) param-flags)))
 
+(defn- interface-properties
+  "[name ParamSpec] of each property of interface `it`."
+  [it]
+  (let [n (ffi/alloc :uint32)]
+    (try
+      (let [ps (interface-list-properties (default-interface-ref it) n)
+            k  (ffi/read n :uint32)]
+        (try (vec (for [i (range k)
+                        :let [p (ffi/read ps :pointer (* i (ffi/sizeof :pointer)))]]
+                    [(ffi/ptr->string (ffi/read p :pointer abi/param-spec-name)) p]))
+             (finally (g-free ps))))
+      (finally (ffi/free n)))))
+
+(defn- install-interface-properties!
+  "Gives class `c` the properties of the interfaces it implements that its
+  parent does not have already, as C does with
+  g_object_class_override_property: keys of the state, of the interface's
+  type and default."
+  [klass c]
+  (let [added (for [it (:interfaces c)
+                    [n ps] (interface-properties it)
+                    :when (ffi/null? (find-property klass n))]
+                (let [p {:key        (keyword n)
+                         :name       n
+                         :kind       :interface
+                         :value-type (ffi/read ps :size_t abi/param-spec-value-type)
+                         :default    (prop/read-value (param-spec-default ps))
+                         :pspec      (atom nil)}]
+                  (override-property klass (property-id! p) n)
+                  (reset! (:pspec p) (find-property klass n))
+                  p))]
+    (reset! (:iface-properties c) (vec added))))
+
 (defn- init-class!
   "GObject's class_init: our set_property and get_property, a widget's
-  dispose, a ParamSpec per property, numbered from 1 in declaration order, then the class's own
+  dispose, a ParamSpec per property (ids from property-id!), the
+  interfaces' properties, then the class's own
   :class-init. The parent's class_init has run already: GLib copied its
   class structure into ours, so what we do not set stays the parent's."
   [klass c]
@@ -364,10 +442,11 @@
     (ffi/write klass :pointer set-property abi/object-class-set-property)
     (ffi/write klass :pointer get-property abi/object-class-get-property)
     (install-dispose! klass c)
-    (doseq [[i p] (map-indexed vector (:properties c))]
+    (doseq [p (:properties c)]
       (let [ps (param-spec p)]
         (reset! (:pspec p) ps)
-        (install-property klass (inc i) ps)))
+        (install-property klass (property-id! p) ps)))
+    (install-interface-properties! klass c)
     (when (:template c)
       (template/install! klass c))
     (when-let [f (:class-init c)]
@@ -394,6 +473,86 @@
      nil)
    [:pointer :pointer] :void :collect-safe))
 
+;; Interfaces. GLib calls one init function per interface a class
+;; implements, after class_init, with the interface's structure, which
+;; says which interface it is and for which type.
+
+(def ^:private required-functions
+  "Interfaces whose functions C calls without checking they are set, by
+  type name: [name offset] of each. Kept by hand."
+  {"GListModel" [["get_item_type" (ffi/field-offset abi/list-model-interface :get-item-type)]
+                 ["get_n_items" (ffi/field-offset abi/list-model-interface :get-n-items)]
+                 ["get_item" (ffi/field-offset abi/list-model-interface :get-item)]]})
+
+(defn- check-required! [iface it]
+  (when-let [fs (required-functions (type-name-of it))]
+    (when-let [missing (seq (for [[n off] fs :when (ffi/null? (ffi/read iface :pointer off))] n))]
+      (throw (ex-info (str "a " (type-name-of it) " must have "
+                           (str/join ", " (map first fs)) "; this one has no "
+                           (str/join ", " missing)
+                           " (override them in the function :implements gives "
+                           (type-name-of it) ")")
+                      {:type :tapi/bad-class :interface (type-name-of it)
+                       :missing (vec missing)})))))
+
+(defonce ^:private iface-init
+  ;; GInterfaceInitFunc
+  (ffi/foreign-callable
+   (fn [iface _]
+     (let [it (ffi/read iface :size_t abi/class-type)
+           c  (get @classes (ffi/read iface :size_t abi/interface-instance-type))]
+       (when-not @(:init-error c)
+         (try (when-let [f (get (:implements c) it)] (f iface))
+              (check-required! iface it)
+              (catch Exception e
+                ;; GLib has made the class regardless: every new throws this
+                (reset! (:init-error c) e)
+                (report! (str (:type-name c) " " (type-name-of it) " init") e)))))
+     nil)
+   [:pointer :pointer] :void :collect-safe))
+
+(defn- prerequisites
+  "The types interface `it` requires of a type implementing it."
+  [it]
+  (let [n (ffi/alloc :uint32)]
+    (try
+      (let [p (interface-prerequisites it n)
+            k (ffi/read n :uint32)]
+        (try (vec (for [i (range k)] (ffi/read p :size_t (* i (ffi/sizeof :size_t)))))
+             (finally (g-free p))))
+      (finally (ffi/free n)))))
+
+(def ^:private g-type-interface 8)   ; G_TYPE_INTERFACE
+
+(declare interface-properties)
+
+(defn- implements-option
+  "The :implements of `opts`, checked: {interface GType -> function or nil}.
+  `props` are the class's own property declarations."
+  [type-name parent impl props]
+  (when-not (or (nil? impl)
+                (and (map? impl)
+                     (every? (fn [[k v]] (and (pos-int? k) (or (nil? v) (fn? v) (var? v)))) impl)))
+    (bad-declaration! type-name (str ":implements must be a map of interface GType -> (fn [iface] ...)"
+                                     " or nil, {(list-model/gtype) init}, got " (pr-str impl))))
+  (doseq [it (keys impl)]
+    (when-not (= g-type-interface (type-fundamental it))
+      (bad-declaration! type-name (str ":implements " (type-name-of it) ", which is not an interface"))))
+  (doseq [it (keys impl), pre (prerequisites it)
+          :when (and (zero? (type-is-a parent pre)) (not (contains? impl pre)))]
+    (bad-declaration! type-name (str (type-name-of it) " can only be implemented by a "
+                                     (type-name-of pre) "; :parent " (type-name-of parent)
+                                     " is not one"
+                                     (when (= g-type-interface (type-fundamental pre))
+                                       (str " and " (type-name-of pre) " is not in :implements")))))
+  (let [own (set (map :name props))]
+    (doseq [it (keys impl), [n _] (interface-properties it)
+            :when (own n)]
+      (bad-declaration! type-name (str "property :" n " is " (type-name-of it) "'s, which the class has"
+                                       " through :implements; leave it out of :properties")
+                        {:property (keyword n)})))
+  (or impl {}))
+
 (defonce ^:private class-init
   (ffi/foreign-callable
    (fn [klass _]
@@ -412,6 +571,7 @@
 (defn- same-shape? [a b]
   (and (= (:parent a) (:parent b))
        (= (:signals a) (:signals b))
+       (= (:interfaces a) (:interfaces b))
        (= (map #(dissoc % :pspec) (:properties a)) (map #(dissoc % :pspec) (:properties b)))))
 
 ;; GTypeFlags
@@ -508,7 +668,7 @@
   [type-name {:keys [properties parent] :as opts}]
   (when-not (re-matches #"[A-Za-z_][A-Za-z0-9_+-]{2,}" type-name)
     (bad-declaration! type-name "not a GType name (letters, digits, _ + -, at least 3)"))
-  (when-let [bad (seq (remove #{:properties :parent :class-init :signals :actions :type-name :doc
+  (when-let [bad (seq (remove #{:properties :parent :class-init :signals :actions :implements :type-name :doc
                                    :template :children :callbacks} (keys opts)))]
     (bad-declaration! type-name (str "unknown options " (str/join " " bad))))
   (when-let [s (:signals opts)]
@@ -527,6 +687,8 @@
         want  {:type-name type-name :properties props
                :parent (parent-type type-name parent) :signals (:signals opts)}
         templ (template-options type-name opts)
+        impl  (implements-option type-name (:parent want) (:implements opts) props)
+        want  (assoc want :interfaces (set (keys impl)))
         g     (type-from-name type-name)]
     (check-widget-only! type-name (:parent want) opts)
     (if-not (zero? g)
@@ -535,7 +697,7 @@
           (nil? c) (bad-declaration! type-name "a GType of that name exists already, not made here")
           (same-shape? c want) (do (reset! (:callbacks c) (:callbacks templ)) c)
           :else (bad-declaration! type-name
-                                  "registered already with another parent, other properties or other signals; GLib cannot change a type, restart to redefine it")))
+                                  "registered already with another parent, other properties, signals or interfaces; GLib cannot change a type, restart to redefine it")))
       (let [parent (:parent want)
             q      (ffi/alloc abi/type-query)
             _      (type-query parent q)
@@ -545,11 +707,18 @@
             g      (type-register parent type-name csize class-init isize
                                   (if (:template templ) instance-init 0) 0)
             c      (assoc want :template (:template templ) :children (:children templ)
-                               :callbacks (atom (:callbacks templ))
+                               :callbacks (atom (:callbacks templ)) :implements impl
+                               :iface-properties (atom [])
                                :gtype g :class-init (class-init-fn opts) :init-error (atom nil))]
         (when (zero? g)
           (bad-declaration! type-name "GLib refused to register the type"))
         (swap! classes assoc g c)
+        ;; as G_IMPLEMENT_INTERFACE does, before the class is first used.
+        ;; The info is GLib's from here on: never freed.
+        (doseq [it (keys impl)]
+          (let [info (ffi/alloc abi/interface-info)]
+            (ffi/write info :pointer iface-init (ffi/field-offset abi/interface-info :init))
+            (add-interface g it info)))
         c))))
 
 (defn- default-type-name
@@ -567,6 +736,10 @@
       :class-init  (fn [klass] ...), run once with a pointer to the class
                    structure, when GLib first needs the class (C's
                    class_init), after the properties are installed
+      :implements  {interface init}: the interfaces the class implements,
+                   each with its function (fn [iface] ...), run once with
+                   the interface's structure (C's my_iface_init), or nil
+                   when there is nothing to set: {(orientable/gtype) nil}
       :signals     {name spec}: signals of the class, made before :actions
                    and :class-init. A shortcut for
                    (tapi.signal/new! klass name spec), which says what a
@@ -602,15 +775,19 @@
   as a property of the parent (`prop/set!`, in the map's order)."
   ([c] (tapi.class/new c nil))   ; unqualified, new is the special form
   ([c init]
-   (let [known (set (map :key (all-properties c)))
-         errors (atom [])
+   (let [errors (atom [])
          p     (binding [*template-errors* errors] (object-new (:gtype c) 0 0 0))
-         ;; a floating object (a widget) is not ours yet. Its reference may
-         ;; have been sunk already, for the handle of a function C called
-         ;; while making it; adopt would then drop it.
+         ;; after the first object, which initializes the class and so
+         ;; the interfaces' properties
+         known (set (map :key (all-properties c)))
+         ;; a floating object (a widget) is ours to sink, as a constructor's
+         ;; is; a handle made for it while C made it (a vfunc, a property
+         ;; set) took a plain reference and left the floating one for this
+         ;; (own/sink). Only C code that parented it already sank it, and
+         ;; then it is borrowed.
          h     (if (zero? (type-is-a (:gtype c) (initially-unowned-get-type)))
                  (own/adopt p)
-                 (own/acquire p))
+                 (own/sink p))
          _     (vfunc/mark! (obj/ptr h))
          _     (when-let [e @(:init-error c)]
                  (throw (ex-info (str (:type-name c) " could not be initialized: " (ex-message e))

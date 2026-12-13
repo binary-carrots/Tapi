@@ -53,7 +53,7 @@
 
 (defn gtype
   "The GType of AdwTabOverview (adw_tab_overview_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-tab-overview-get-type))
 
@@ -64,7 +64,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-tab-overview-new)))
+  (own/sink (c-adw-tab-overview-new)))
 
 (defn child
   "adw_tab_overview_get_child

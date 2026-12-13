@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of GskRoundedClipNode (gsk_rounded_clip_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-rounded-clip-node-get-type))
 

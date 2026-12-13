@@ -59,7 +59,7 @@
 
 (defn gtype
   "The GType of GtkScrolledWindow (gtk_scrolled_window_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-scrolled-window-get-type))
 
@@ -70,7 +70,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-scrolled-window-new)))
+  (own/sink (c-gtk-scrolled-window-new)))
 
 (defn child
   "gtk_scrolled_window_get_child

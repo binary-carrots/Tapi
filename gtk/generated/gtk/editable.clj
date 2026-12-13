@@ -14,6 +14,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]
             [gtk.enums]))
 
@@ -54,7 +55,7 @@
 
 (defn gtype
   "The GType of GtkEditable (gtk_editable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-editable-get-type))
 
@@ -433,6 +434,92 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-changed!
+  "GtkEditableInterface.changed, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.changed" :offset 32
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-delete-text!
+  "GtkEditableInterface.delete_text, for :implements (see tapi.class).
+
+  f: (self, start_pos: gint, end_pos: gint)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.delete_text" :offset 24
+                                 :args [{:ffi :int :marshal :none} {:ffi :int :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-do-delete-text!
+  "GtkEditableInterface.do_delete_text, for :implements (see tapi.class).
+
+  f: (self, start_pos: gint, end_pos: gint)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.do_delete_text" :offset 56
+                                 :args [{:ffi :int :marshal :none} {:ffi :int :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-complete-text!
+  "GtkEditableInterface.get_complete_text, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.get_complete_text" :offset 88
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-delegate!
+  "GtkEditableInterface.get_delegate, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Editable."
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.get_delegate" :offset 80
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object}})
+                   f))
+
+(defn override-get-selection-bounds!
+  "GtkEditableInterface.get_selection_bounds, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers [C's result start-pos end-pos]."
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.get_selection_bounds" :offset 64
+                                 :args [{:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}} {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-set-selection-bounds!
+  "GtkEditableInterface.set_selection_bounds, for :implements (see tapi.class).
+
+  f: (self, start_pos: gint, end_pos: gint)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-editable-get-type)
+                   (vfunc/descr {:name "Gtk.Editable.set_selection_bounds" :offset 72
+                                 :args [{:ffi :int :marshal :none} {:ffi :int :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
 ;; Skipped (not generated yet):
 ;;   gtk_editable_insert_text -- out parameter not supported: position
 ;;   connect-insert-text! -- signal marshalling not implemented: out
+;;   GtkEditableInterface.do_insert_text -- out parameter not supported: position
+;;   GtkEditableInterface.get_text -- virtual function not implemented: result string
+;;   GtkEditableInterface.insert_text -- out parameter not supported: position

@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkMediaControls (gtk_media_controls_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-media-controls-get-type))
 
@@ -39,7 +39,7 @@
   (let [stream-ptr (obj/checked-ptr stream tc-gtk-media-stream)]
     (when (and (some? stream) (nil? stream-ptr))
       (tapi/bad-argument! "gtk.media-controls/new" "stream" :type "GtkMediaStream" stream))
-    (own/acquire (obj/keep-alive (c-gtk-media-controls-new (tapi/->ptr stream-ptr)) stream))))
+    (own/sink (obj/keep-alive (c-gtk-media-controls-new (tapi/->ptr stream-ptr)) stream))))
 
 (defn media-stream
   "gtk_media_controls_get_media_stream

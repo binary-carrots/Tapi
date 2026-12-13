@@ -8,7 +8,8 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
-            [tapi.ownership :as own]))
+            [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-action-map-get-type "g_action_map_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-action-map-add-action "g_action_map_add_action" [:pointer :pointer] :void)
@@ -20,7 +21,7 @@
 
 (defn gtype
   "The GType of GActionMap (g_action_map_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-action-map-get-type))
 
@@ -65,6 +66,41 @@
       (tapi/bad-argument! "gio.action-map/remove-action!" "action-name" :string "utf8" action-name))
     (c-g-action-map-remove-action self-ptr action-name)
     self))
+
+(defn override-add-action!
+  "GActionMapInterface.add_action, for :implements (see tapi.class).
+
+  f: (self, action: Action)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-map-get-type)
+                   (vfunc/descr {:name "Gio.ActionMap.add_action" :offset 24
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-lookup-action!
+  "GActionMapInterface.lookup_action, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)
+
+  f answers a Action."
+  [iface f]
+  (vfunc/override! iface (c-g-action-map-get-type)
+                   (vfunc/descr {:name "Gio.ActionMap.lookup_action" :offset 16
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :object}})
+                   f))
+
+(defn override-remove-action!
+  "GActionMapInterface.remove_action, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)"
+  [iface f]
+  (vfunc/override! iface (c-g-action-map-get-type)
+                   (vfunc/descr {:name "Gio.ActionMap.remove_action" :offset 32
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
 
 ;; Skipped (not generated yet):
 ;;   g_action_map_add_action_entries -- marshalling not implemented: array

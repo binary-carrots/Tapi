@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of GConverterOutputStream (g_converter_output_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-converter-output-stream-get-type))
 

@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GtkKeyvalTrigger (gtk_keyval_trigger_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-keyval-trigger-get-type))
 

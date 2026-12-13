@@ -11,6 +11,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -56,7 +57,7 @@
 
 (defn gtype
   "The GType of GDrive (g_drive_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-drive-get-type))
 
@@ -459,3 +460,254 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-can-eject!
+  "GDriveIface.can_eject, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.can_eject" :offset 96
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-poll-for-media!
+  "GDriveIface.can_poll_for_media, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.can_poll_for_media" :offset 104
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-start!
+  "GDriveIface.can_start, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.can_start" :offset 168
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-start-degraded!
+  "GDriveIface.can_start_degraded, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.can_start_degraded" :offset 176
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-stop!
+  "GDriveIface.can_stop, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.can_stop" :offset 200
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-changed!
+  "GDriveIface.changed, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.changed" :offset 16
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-disconnected!
+  "GDriveIface.disconnected, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.disconnected" :offset 24
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-eject-button!
+  "GDriveIface.eject_button, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.eject_button" :offset 32
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-icon!
+  "GDriveIface.get_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.get_icon" :offset 48
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-identifier!
+  "GDriveIface.get_identifier, for :implements (see tapi.class).
+
+  f: (self, kind: utf8)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.get_identifier" :offset 144
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-name!
+  "GDriveIface.get_name, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.get_name" :offset 40
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-start-stop-type!
+  "GDriveIface.get_start_stop_type, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a DriveStartStopType."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.get_start_stop_type" :offset 160
+                                 :args []
+                                 :ret {:ffi :int :marshal :enum :table gio.enums/drive-start-stop-type}})
+                   f))
+
+(defn override-get-symbolic-icon!
+  "GDriveIface.get_symbolic_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.get_symbolic_icon" :offset 256
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-has-media!
+  "GDriveIface.has_media, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.has_media" :offset 80
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-has-volumes!
+  "GDriveIface.has_volumes, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.has_volumes" :offset 56
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-is-media-check-automatic!
+  "GDriveIface.is_media_check_automatic, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.is_media_check_automatic" :offset 88
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-is-media-removable!
+  "GDriveIface.is_media_removable, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.is_media_removable" :offset 72
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-is-removable!
+  "GDriveIface.is_removable, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.is_removable" :offset 264
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-stop-button!
+  "GDriveIface.stop_button, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-drive-get-type)
+                   (vfunc/descr {:name "Gio.Drive.stop_button" :offset 224
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GDriveIface.eject_with_operation -- virtual function not implemented: an argument described by another
+;;   GDriveIface.eject_with_operation_finish -- virtual function not implemented: it reports a GError
+;;   GDriveIface.enumerate_identifiers -- virtual function not implemented: result array
+;;   GDriveIface.get_sort_key -- virtual function not implemented: result string
+;;   GDriveIface.get_volumes -- virtual function not implemented: result container
+;;   GDriveIface.poll_for_media -- virtual function not implemented: an argument described by another
+;;   GDriveIface.poll_for_media_finish -- virtual function not implemented: it reports a GError
+;;   GDriveIface.start -- virtual function not implemented: an argument described by another
+;;   GDriveIface.start_finish -- virtual function not implemented: it reports a GError
+;;   GDriveIface.stop -- virtual function not implemented: an argument described by another
+;;   GDriveIface.stop_finish -- virtual function not implemented: it reports a GError

@@ -20,7 +20,7 @@
 
 (defn gtype
   "The GType of GNativeSocketAddress (g_native_socket_address_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-native-socket-address-get-type))
 

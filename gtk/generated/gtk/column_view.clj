@@ -56,7 +56,7 @@
 
 (defn gtype
   "The GType of GtkColumnView (gtk_column_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-column-view-get-type))
 
@@ -68,7 +68,7 @@
   (let [model-ptr (obj/checked-ptr model tc-gtk-selection-model)]
     (when (and (some? model) (nil? model-ptr))
       (tapi/bad-argument! "gtk.column-view/new" "model" :type "GtkSelectionModel" model))
-    (own/acquire (obj/keep-alive (c-gtk-column-view-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
+    (own/sink (obj/keep-alive (c-gtk-column-view-new (tapi/->ptr (some-> model-ptr own/ref!))) model))))
 
 (defn append-column!
   "gtk_column_view_append_column

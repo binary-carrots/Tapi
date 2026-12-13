@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkConstraintGuide (gtk_constraint_guide_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-constraint-guide-get-type))
 

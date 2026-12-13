@@ -43,7 +43,7 @@
 
 (defn gtype
   "The GType of AdwHeaderBar (adw_header_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-header-bar-get-type))
 
@@ -54,7 +54,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-header-bar-new)))
+  (own/sink (c-adw-header-bar-new)))
 
 (defn centering-policy
   "adw_header_bar_get_centering_policy

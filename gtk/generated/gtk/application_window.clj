@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GtkApplicationWindow (gtk_application_window_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-application-window-get-type))
 
@@ -41,7 +41,7 @@
   (let [application-ptr (obj/checked-ptr application tc-gtk-application)]
     (when (nil? application-ptr)
       (tapi/bad-argument! "gtk.application-window/new" "application" :type "GtkApplication" application))
-    (own/acquire (obj/keep-alive (c-gtk-application-window-new application-ptr) application))))
+    (own/sink (obj/keep-alive (c-gtk-application-window-new application-ptr) application))))
 
 (defn id
   "gtk_application_window_get_id

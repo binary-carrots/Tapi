@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of GdkToplevelLayout (gdk_toplevel_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-toplevel-layout-get-type))
 

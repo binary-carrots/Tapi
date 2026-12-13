@@ -45,6 +45,9 @@
 (ffi/defcfn ^:private type-parent "g_type_parent" [:size_t] :size_t)
 (ffi/defcfn ^:private type-name-of "g_type_name" [:size_t] :string)
 (ffi/defcfn ^:private class-peek "g_type_class_peek" [:size_t] :pointer)
+(ffi/defcfn ^:private type-fundamental "g_type_fundamental" [:size_t] :size_t)
+
+(def ^:private type-interface 8)   ; G_TYPE_INTERFACE
 
 ;; virtual function name -> {GType {:handler f, :replaced pointer}}
 (defonce ^:private overrides (atom {}))
@@ -213,15 +216,31 @@
 (defn- bad! [msg data]
   (throw (ex-info msg (merge {:type :tapi/bad-class} data))))
 
+(defn- implementing-type
+  "The type whose functions `klass` holds: a class structure's own type, or
+  for an interface structure of `owner` the type implementing it; nil
+  when `klass` is neither."
+  [klass owner]
+  (when (and (integer? klass) (>= klass 65536))
+    (let [g (ffi/read klass :size_t abi/class-type)]
+      (if (= type-interface (type-fundamental owner))
+        (when (= g owner) (ffi/read klass :size_t abi/interface-instance-type))
+        (when-not (zero? (type-is-a g owner)) g)))))
+
 (defn override!
-  "Sets the virtual function of descriptor `d` in class structure `klass`
-  to `f` and answers `klass`. `owner` is the GType that declares it."
+  "Sets the virtual function of descriptor `d` in `klass` to `f` and
+  answers `klass`. `owner` is the GType that declares it: a class, and
+  `klass` is a class structure (from :class-init), or an interface, and
+  `klass` is its structure (from :implements in tapi.class)."
   [klass owner {vf :name :keys [offset callable] :as d} f]
-  (let [g (when (and (integer? klass) (>= klass 65536)) (ffi/read klass :size_t abi/class-type))]
-    (when-not (and g (not (zero? (type-is-a g owner))))
-      (bad! (str "override of " vf ": expected the class structure :class-init is given, of a class"
-                 " derived from " (type-name-of owner) ", got "
-                 (if g (str "that of " (type-name-of g)) (pr-str klass)))
+  (let [g (implementing-type klass owner)]
+    (when-not g
+      (bad! (str "override of " vf ": expected "
+                 (if (= type-interface (type-fundamental owner))
+                   (str "the " (type-name-of owner) " structure :implements gives its function")
+                   (str "the class structure :class-init is given, of a class derived from "
+                        (type-name-of owner)))
+                 ", got " (pr-str klass))
             {:vfunc vf :value klass}))
     (when-not (ifn? f)
       (bad! (str "override of " vf ": expected a function, got " (pr-str f)) {:vfunc vf :value f}))

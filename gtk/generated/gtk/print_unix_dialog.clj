@@ -48,7 +48,7 @@
 
 (defn gtype
   "The GType of GtkPrintUnixDialog (gtk_print_unix_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-print-unix-dialog-get-type))
 
@@ -64,7 +64,7 @@
       (tapi/bad-argument! "gtk.print-unix-dialog/new" "title" :string-or-nil "utf8" title))
     (when (and (some? parent) (nil? parent-ptr))
       (tapi/bad-argument! "gtk.print-unix-dialog/new" "parent" :type "GtkWindow" parent))
-    (own/acquire (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-print-unix-dialog-new title-p (tapi/->ptr parent-ptr)))) parent))))
+    (own/sink (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-print-unix-dialog-new title-p (tapi/->ptr parent-ptr)))) parent))))
 
 (defn add-custom-tab!
   "gtk_print_unix_dialog_add_custom_tab

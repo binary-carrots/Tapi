@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GtkToggleButton (gtk_toggle_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-toggle-button-get-type))
 
@@ -39,7 +39,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-toggle-button-new)))
+  (own/sink (c-gtk-toggle-button-new)))
 
 (defn new-with-label
   "gtk_toggle_button_new_with_label
@@ -48,7 +48,7 @@
   [label]
   (when-not (string? label)
     (tapi/bad-argument! "gtk.toggle-button/new-with-label" "label" :string "utf8" label))
-  (own/acquire (c-gtk-toggle-button-new-with-label label)))
+  (own/sink (c-gtk-toggle-button-new-with-label label)))
 
 (defn new-with-mnemonic
   "gtk_toggle_button_new_with_mnemonic
@@ -57,7 +57,7 @@
   [label]
   (when-not (string? label)
     (tapi/bad-argument! "gtk.toggle-button/new-with-mnemonic" "label" :string "utf8" label))
-  (own/acquire (c-gtk-toggle-button-new-with-mnemonic label)))
+  (own/sink (c-gtk-toggle-button-new-with-mnemonic label)))
 
 (defn active?
   "gtk_toggle_button_get_active

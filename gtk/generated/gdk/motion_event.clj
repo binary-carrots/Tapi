@@ -14,7 +14,7 @@
 
 (defn gtype
   "The GType of GdkMotionEvent (gdk_motion_event_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-motion-event-get-type))
 

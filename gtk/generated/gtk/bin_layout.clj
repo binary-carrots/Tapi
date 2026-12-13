@@ -17,7 +17,7 @@
 
 (defn gtype
   "The GType of GtkBinLayout (gtk_bin_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-bin-layout-get-type))
 

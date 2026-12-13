@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of AdwSpringAnimation (adw_spring_animation_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-spring-animation-get-type))
 
@@ -64,7 +64,7 @@
       (tapi/bad-argument! "adw.spring-animation/new" "spring-params" :not-nil "Adw.SpringParams" spring-params))
     (when (nil? target-ptr)
       (tapi/bad-argument! "adw.spring-animation/new" "target" :type "AdwAnimationTarget" target))
-    (own/acquire (obj/keep-alive (c-adw-spring-animation-new widget-ptr (double from) (double to) (boxed/dup (c-adw-spring-params-get-type) spring-params) (own/ref! target-ptr)) widget spring-params target))))
+    (own/sink (obj/keep-alive (c-adw-spring-animation-new widget-ptr (double from) (double to) (boxed/dup (c-adw-spring-params-get-type) spring-params) (own/ref! target-ptr)) widget spring-params target))))
 
 (defn calculate-value
   "adw_spring_animation_calculate_value

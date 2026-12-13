@@ -14,7 +14,7 @@
 
 (defn gtype
   "The GType of GskGLShaderNode (gsk_gl_shader_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-gl-shader-node-get-type))
 

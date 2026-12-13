@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GtkMnemonicTrigger (gtk_mnemonic_trigger_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-mnemonic-trigger-get-type))
 

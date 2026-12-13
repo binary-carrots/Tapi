@@ -20,7 +20,7 @@
 
 (defn gtype
   "The GType of GdkDNDEvent (gdk_dnd_event_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-dnd-event-get-type))
 

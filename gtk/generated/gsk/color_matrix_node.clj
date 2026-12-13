@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of GskColorMatrixNode (gsk_color_matrix_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-color-matrix-node-get-type))
 

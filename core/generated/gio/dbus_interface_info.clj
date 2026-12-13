@@ -59,7 +59,7 @@
 
 (defn gtype
   "The GType of GDBusInterfaceInfo (g_dbus_interface_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-interface-info-get-type))
 

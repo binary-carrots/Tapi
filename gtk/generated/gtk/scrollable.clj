@@ -38,7 +38,7 @@
 
 (defn gtype
   "The GType of GtkScrollable (gtk_scrollable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-scrollable-get-type))
 
@@ -144,3 +144,5 @@
     (c-gtk-scrollable-set-vscroll-policy self-ptr (tapi/->enum gtk.enums/scrollable-policy policy))
     self))
 
+;; Skipped (not generated yet):
+;;   GtkScrollableInterface.get_border -- virtual function not implemented: out parameter other than a number, boolean, enum or flags

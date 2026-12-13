@@ -42,7 +42,7 @@
 
 (defn gtype
   "The GType of GtkShortcutTrigger (gtk_shortcut_trigger_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-shortcut-trigger-get-type))
 

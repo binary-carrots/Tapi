@@ -9,7 +9,8 @@
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
-            [tapi.ownership :as own]))
+            [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-dbus-interface-get-type "g_dbus_interface_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-dbus-interface-info-get-type "g_dbus_interface_info_get_type" [] :size_t)
@@ -28,7 +29,7 @@
 
 (defn gtype
   "The GType of GDBusInterface (g_dbus_interface_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-interface-get-type))
 
@@ -66,3 +67,29 @@
     (obj/keep-alive (c-g-dbus-interface-set-object self-ptr (tapi/->ptr object-ptr)) object)
     self))
 
+(defn override-dup-object!
+  "GDBusInterfaceIface.dup_object, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a DBusObject."
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-interface-get-type)
+                   (vfunc/descr {:name "Gio.DBusInterface.dup_object" :offset 40
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-set-object!
+  "GDBusInterfaceIface.set_object, for :implements (see tapi.class).
+
+  f: (self, object: DBusObject)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-interface-get-type)
+                   (vfunc/descr {:name "Gio.DBusInterface.set_object" :offset 32
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GDBusInterfaceIface.get_info -- virtual function not implemented: result record

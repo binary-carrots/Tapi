@@ -18,7 +18,7 @@
 
 (defn gtype
   "The GType of GtkEventControllerLegacy (gtk_event_controller_legacy_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-event-controller-legacy-get-type))
 

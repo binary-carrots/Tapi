@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GtkGridView (gtk_grid_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-grid-view-get-type))
 
@@ -64,7 +64,7 @@
       (tapi/bad-argument! "gtk.grid-view/new" "model" :type "GtkSelectionModel" model))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.grid-view/new" "factory" :type "GtkListItemFactory" factory))
-    (let [held-by (own/acquire (obj/keep-alive (c-gtk-grid-view-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> factory-ptr own/ref!))) model factory))] (own/hold-after! held-by factory held-by))))
+    (let [held-by (own/sink (obj/keep-alive (c-gtk-grid-view-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> factory-ptr own/ref!))) model factory))] (own/hold-after! held-by factory held-by))))
 
 (defn enable-rubberband?
   "gtk_grid_view_get_enable_rubberband

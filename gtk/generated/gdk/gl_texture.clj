@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GdkGLTexture (gdk_gl_texture_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-gl-texture-get-type))
 

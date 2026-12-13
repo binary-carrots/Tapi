@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GskStrokeNode (gsk_stroke_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-stroke-node-get-type))
 

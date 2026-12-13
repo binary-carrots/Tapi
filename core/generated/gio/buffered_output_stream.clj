@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GBufferedOutputStream (g_buffered_output_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-buffered-output-stream-get-type))
 

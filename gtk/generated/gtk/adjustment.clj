@@ -40,7 +40,7 @@
 
 (defn gtype
   "The GType of GtkAdjustment (gtk_adjustment_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-adjustment-get-type))
 
@@ -61,7 +61,7 @@
     (tapi/bad-argument! "gtk.adjustment/new" "page-increment" :number "gdouble" page-increment))
   (when-not (number? page-size)
     (tapi/bad-argument! "gtk.adjustment/new" "page-size" :number "gdouble" page-size))
-  (own/acquire (c-gtk-adjustment-new (double value) (double lower) (double upper) (double step-increment) (double page-increment) (double page-size))))
+  (own/sink (c-gtk-adjustment-new (double value) (double lower) (double upper) (double step-increment) (double page-increment) (double page-size))))
 
 (defn clamp-page!
   "gtk_adjustment_clamp_page

@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of AdwSpinner (adw_spinner_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-spinner-get-type))
 
@@ -32,5 +32,5 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-spinner-new)))
+  (own/sink (c-adw-spinner-new)))
 

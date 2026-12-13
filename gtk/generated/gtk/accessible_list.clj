@@ -20,7 +20,7 @@
 
 (defn gtype
   "The GType of GtkAccessibleList (gtk_accessible_list_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-accessible-list-get-type))
 

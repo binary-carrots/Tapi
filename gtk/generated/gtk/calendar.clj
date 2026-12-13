@@ -45,7 +45,7 @@
 
 (defn gtype
   "The GType of GtkCalendar (gtk_calendar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-calendar-get-type))
 
@@ -56,7 +56,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-calendar-new)))
+  (own/sink (c-gtk-calendar-new)))
 
 (defn clear-marks!
   "gtk_calendar_clear_marks

@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of AdwViewSwitcherSidebar (adw_view_switcher_sidebar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-view-switcher-sidebar-get-type))
 
@@ -52,7 +52,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-view-switcher-sidebar-new)))
+  (own/sink (c-adw-view-switcher-sidebar-new)))
 
 (defn filter
   "adw_view_switcher_sidebar_get_filter

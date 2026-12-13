@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkSearchBar (gtk_search_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-search-bar-get-type))
 
@@ -46,7 +46,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-search-bar-new)))
+  (own/sink (c-gtk-search-bar-new)))
 
 (defn connect-entry!
   "gtk_search_bar_connect_entry

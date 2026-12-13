@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of GskInsetShadowNode (gsk_inset_shadow_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-inset-shadow-node-get-type))
 

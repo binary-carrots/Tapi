@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of AdwPasswordEntryRow (adw_password_entry_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-password-entry-row-get-type))
 
@@ -34,5 +34,5 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-password-entry-row-new)))
+  (own/sink (c-adw-password-entry-row-new)))
 

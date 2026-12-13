@@ -23,7 +23,7 @@
                                                        :n {:type :int :min 0 :max 10 :default 3}
                                                        :ratio :double :big :int64}})))))
   (testing "with other properties it is refused: GLib cannot change a type"
-    (is (re-find #"registered already with another parent, other properties or other signals"
+    (is (re-find #"registered already with another parent, other properties, signals or interfaces"
                  (ex-message (err #(class/register! "TapiClassTestItem" {:properties {:text :string}}))))))
   (testing "property names are GObject's"
     (is (= "defclass TapiClassTestBad: property :done? is not a GObject property name (lowercase letters, digits and -, starting with a letter; :done would do)"

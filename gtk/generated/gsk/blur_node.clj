@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GskBlurNode (gsk_blur_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-blur-node-get-type))
 

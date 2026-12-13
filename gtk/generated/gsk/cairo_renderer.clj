@@ -16,7 +16,7 @@
 
 (defn gtype
   "The GType of GskCairoRenderer (gsk_cairo_renderer_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-cairo-renderer-get-type))
 

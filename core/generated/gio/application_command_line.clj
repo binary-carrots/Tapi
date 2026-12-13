@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of GApplicationCommandLine (g_application_command_line_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-application-command-line-get-type))
 

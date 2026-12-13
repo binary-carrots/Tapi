@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of AdwLayoutSlot (adw_layout_slot_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-layout-slot-get-type))
 
@@ -38,7 +38,7 @@
   [id]
   (when-not (string? id)
     (tapi/bad-argument! "adw.layout-slot/new" "id" :string "utf8" id))
-  (own/acquire (c-adw-layout-slot-new id)))
+  (own/sink (c-adw-layout-slot-new id)))
 
 (defn slot-id
   "adw_layout_slot_get_slot_id

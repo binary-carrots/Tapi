@@ -14,7 +14,7 @@
 
 (defn gtype
   "The GType of GThreadedResolver (g_threaded_resolver_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-threaded-resolver-get-type))
 

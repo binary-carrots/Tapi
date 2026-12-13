@@ -117,15 +117,16 @@ jolt -A:dev run -m generate all                    # every namespace Tapi ships,
 jolt -A:dev run -m generate Gtk all                # one library
 jolt -A:dev run -m generate GLib functions.main    # free functions of gmain.h -> glib.functions.main
 xvfb-run -a jolt -A:dev run -m it.gtk-smoke        # 158 checks against real GTK
-xvfb-run -a jolt -A:dev run -m it.gtk-leaks        # object lifetime with real widgets, also inside an Application (41 checks)
-xvfb-run -a jolt -A:dev run -m it.gtk-callbacks    # callbacks: sort, bind-model!, tick, async Gio, timeouts (26 checks)
-xvfb-run -a jolt -A:dev run -m it.gtk-classes      # classes defined in Clojure: binding, list store, lifetime (11 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-leaks        # object lifetime with real widgets, also inside an Application (42 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-callbacks    # callbacks: sort, bind-model!, tick, async Gio, timeouts (40 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-classes      # classes defined in Clojure: binding, list store, lifetime (33 checks)
 xvfb-run -a jolt -A:dev run -m it.editor           # the editor example, driven step by step (30 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-templates    # widget classes with a UI file (43 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-signals      # signals of a class's own; connect!/emit! by name (27 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-interfaces   # interfaces: a list model of our own in a list view (23 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-vfuncs       # virtual functions: measuring, drawing, layout managers (20 checks)
-xvfb-run -a jolt -A:dev run -m it.gtk-actions      # actions declared as data (49 checks)
-xvfb-run -a jolt -A:dev run -m it.gtk-structs      # structs: text iterators, bounds, colours, maps (26 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-actions      # actions declared as data (87 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-structs      # structs: text iterators, bounds, colours, maps (28 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-cairo        # drawing: cairo, Pango text, a drawing area (43 checks)
 xvfb-run -a jolt -A:dev run -m it.late-gtk         # GTK loaded after the first GObjects (6 checks)
 xvfb-run -a jolt -A:dev run -m it.make-all         # makes and frees one of each Gtk and Adw type (145 checks)
@@ -563,6 +564,33 @@ library's too (`(signal/connect! b :clicked f)`, `"notify::label"`); the
 generated `connect-x!` functions are the faster way to a library's. A UI
 file can connect to the signal like to any other:
 `<signal name="saved" handler="on-saved"/>`.
+
+A class can implement interfaces (Vala's `class Notes : Object, ListModel`).
+Each interface comes with a function run once with the interface's
+structure, as C's `G_IMPLEMENT_INTERFACE` and its `iface_init` do, and
+the interface's namespace has an `override-x!` for each of its functions:
+
+```clojure
+(class/defclass Notes
+  {:implements {(list-model/gtype)
+                (fn [iface]                                   ; notes_list_model_init
+                  (doto iface
+                    (list-model/override-get-item-type! (fn [self] (class/gtype Note)))
+                    (list-model/override-get-n-items! (fn [self] (count (:notes @(class/state self)))))
+                    (list-model/override-get-item! (fn [self i] (get (:notes @(class/state self)) i)))))
+                (orientable/gtype) nil}})                     ; nothing to set
+
+(swap! (class/state notes) update :notes conj (class/new Note {:text "Buy milk"}))
+(list-model/items-changed! notes 0 0 1)            ; tell the views
+(list-view/new (single-selection/new notes) factory)
+```
+
+The view reads the vector itself: nothing is copied into a store. An
+interface's properties (GtkOrientable's `orientation`) become keys of the
+state, of the interface's type, like the class's own. `defclass` refuses an
+interface whose prerequisite the class is not (GtkEditable needs a
+GtkWidget), and `new` refuses a list model missing one of its three
+functions, which C would call without checking.
 
 A widget can measure, place and draw itself. Each virtual function of a
 type has an `override-x!` in its namespace, for `:class-init` (C's

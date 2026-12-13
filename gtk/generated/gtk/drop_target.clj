@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of GtkDropTarget (gtk_drop_target_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-drop-target-get-type))
 

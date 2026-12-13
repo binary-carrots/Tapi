@@ -42,7 +42,7 @@
 
 (defn gtype
   "The GType of AdwViewStackPage (adw_view_stack_page_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-view-stack-page-get-type))
 

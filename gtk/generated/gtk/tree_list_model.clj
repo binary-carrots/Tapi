@@ -38,7 +38,7 @@
 
 (defn gtype
   "The GType of GtkTreeListModel (gtk_tree_list_model_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-tree-list-model-get-type))
 

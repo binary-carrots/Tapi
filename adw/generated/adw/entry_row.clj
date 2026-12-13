@@ -50,7 +50,7 @@
 
 (defn gtype
   "The GType of AdwEntryRow (adw_entry_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-entry-row-get-type))
 
@@ -59,7 +59,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-entry-row-new)))
+  (own/sink (c-adw-entry-row-new)))
 
 (defn add-prefix!
   "adw_entry_row_add_prefix

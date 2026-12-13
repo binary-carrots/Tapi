@@ -39,7 +39,7 @@
 
 (defn gtype
   "The GType of GtkListBoxRow (gtk_list_box_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-list-box-row-get-type))
 
@@ -48,7 +48,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-list-box-row-new)))
+  (own/sink (c-gtk-list-box-row-new)))
 
 (defn changed!
   "gtk_list_box_row_changed

@@ -12,6 +12,7 @@
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-pollable-output-stream-get-type "g_pollable_output_stream_get_type" [] :size_t)
@@ -26,7 +27,7 @@
 
 (defn gtype
   "The GType of GPollableOutputStream (g_pollable_output_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-pollable-output-stream-get-type))
 
@@ -100,5 +101,34 @@
            (finally
              (ffi/free err))))))))
 
+(defn override-can-poll!
+  "GPollableOutputStreamInterface.can_poll, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-pollable-output-stream-get-type)
+                   (vfunc/descr {:name "Gio.PollableOutputStream.can_poll" :offset 16
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-is-writable!
+  "GPollableOutputStreamInterface.is_writable, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-pollable-output-stream-get-type)
+                   (vfunc/descr {:name "Gio.PollableOutputStream.is_writable" :offset 24
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
 ;; Skipped (not generated yet):
 ;;   g_pollable_output_stream_writev_nonblocking -- marshalling not implemented: array
+;;   GPollableOutputStreamInterface.create_source -- virtual function not implemented: result record
+;;   GPollableOutputStreamInterface.write_nonblocking -- virtual function not implemented: it reports a GError
+;;   GPollableOutputStreamInterface.writev_nonblocking -- virtual function not implemented: it reports a GError

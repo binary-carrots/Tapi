@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GSignalGroup (g_signal_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-signal-group-get-type))
 

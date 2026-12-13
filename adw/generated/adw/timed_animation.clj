@@ -38,7 +38,7 @@
 
 (defn gtype
   "The GType of AdwTimedAnimation (adw_timed_animation_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-timed-animation-get-type))
 
@@ -61,7 +61,7 @@
       (tapi/bad-argument! "adw.timed-animation/new" "duration" :integer "guint" duration 0 4294967295))
     (when (nil? target-ptr)
       (tapi/bad-argument! "adw.timed-animation/new" "target" :type "AdwAnimationTarget" target))
-    (own/acquire (obj/keep-alive (c-adw-timed-animation-new widget-ptr (double from) (double to) duration (own/ref! target-ptr)) widget target))))
+    (own/sink (obj/keep-alive (c-adw-timed-animation-new widget-ptr (double from) (double to) duration (own/ref! target-ptr)) widget target))))
 
 (defn alternate?
   "adw_timed_animation_get_alternate

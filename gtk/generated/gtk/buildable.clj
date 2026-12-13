@@ -8,8 +8,10 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
+(ffi/defcfn ^:private c-g-value-get-type "g_value_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-buildable-get-type "gtk_buildable_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-buildable-get-buildable-id "gtk_buildable_get_buildable_id" [:pointer] :string)
 
@@ -17,7 +19,7 @@
 
 (defn gtype
   "The GType of GtkBuildable (gtk_buildable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-buildable-get-type))
 
@@ -31,3 +33,85 @@
       (tapi/bad-argument! "gtk.buildable/buildable-id" "self" :type "GtkBuildable" self))
     (obj/keep-alive (c-gtk-buildable-get-buildable-id self-ptr) self)))
 
+(defn override-add-child!
+  "GtkBuildableIface.add_child, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, child: GObject.Object, type: utf8)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.add_child" :offset 32
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :pointer :marshal :object} {:ffi :string :marshal :string}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-custom-finished!
+  "GtkBuildableIface.custom_finished, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, child: GObject.Object, tagname: utf8, data: gpointer)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.custom_finished" :offset 72
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :pointer :marshal :object} {:ffi :string :marshal :string} {:ffi :pointer :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-custom-tag-end!
+  "GtkBuildableIface.custom_tag_end, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, child: GObject.Object, tagname: utf8, data: gpointer)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.custom_tag_end" :offset 64
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :pointer :marshal :object} {:ffi :string :marshal :string} {:ffi :pointer :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-internal-child!
+  "GtkBuildableIface.get_internal_child, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, childname: utf8)
+
+  f answers a GObject.Object."
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.get_internal_child" :offset 88
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :object}})
+                   f))
+
+(defn override-parser-finished!
+  "GtkBuildableIface.parser_finished, for :implements (see tapi.class).
+
+  f: (self, builder: Builder)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.parser_finished" :offset 80
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-set-buildable-property!
+  "GtkBuildableIface.set_buildable_property, for :implements (see tapi.class).
+
+  f: (self, builder: Builder, name: utf8, value: GObject.Value)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.set_buildable_property" :offset 40
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :string :marshal :string} {:ffi :pointer :marshal :record :gtype (c-g-value-get-type)}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-set-id!
+  "GtkBuildableIface.set_id, for :implements (see tapi.class).
+
+  f: (self, id: utf8)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-buildable-get-type)
+                   (vfunc/descr {:name "Gtk.Buildable.set_id" :offset 16
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GtkBuildableIface.custom_tag_start -- virtual function not implemented: out parameter other than a number, boolean, enum or flags
+;;   GtkBuildableIface.get_id -- virtual function not implemented: result string

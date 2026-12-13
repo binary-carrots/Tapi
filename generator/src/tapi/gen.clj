@@ -26,8 +26,10 @@
       that name a property take a keyword, and the property names that
       `get_source_property`/`get_target_property` return come back as one
     * GObjects come back as canonical handles (tapi.object): `own/adopt` when
-      the return is transfer=full, `own/acquire` when it is transfer=none,
-      which also sinks a floating constructor result. Object arguments and
+      the return is transfer=full, `own/sink` for a constructor's
+      transfer=none result (a floating one is ours), `own/acquire` for any
+      other transfer=none result (a plain reference: a floating one is left
+      to its owner). Object arguments and
       `self` go through `obj/checked-ptr` with the file's `type-check` for
       their GIR type (`tc-gtk-widget`), bound as `<name>-ptr` before the
       checks: a handle or a raw (borrowed) pointer of that type, a subclass
@@ -804,9 +806,10 @@
                        " " (:transfer d) " (fn [e] " (list-elem-expr d "e") "))")
     :boolean      (str "(tapi/gboolean->bool " expr ")")
     :string-owned (str "(tapi/take-string " expr ")")
-    :object       (if (= :full (:transfer d))
-                    (str "(own/adopt " expr ")")
-                    (str "(own/acquire " expr ")"))
+    :object       (cond
+                    (= :full (:transfer d)) (str "(own/adopt " expr ")")
+                    (:constructor? d)       (str "(own/sink " expr ")")
+                    :else                   (str "(own/acquire " expr ")"))
     :fundamental  (if (:nullable? d) (str "(tapi/ptr->obj " expr ")") expr)
     :record       (cond
                     ;; already a handle: see boxed/returning
@@ -1119,7 +1122,10 @@
             ret-val   (when-not void?
                         (cond->> (if ret-len
                                    (array-expr ret "%RET%" (read-len ret-len))
-                                   (convert-expr ret "%RET%"))
+                                   (convert-expr (cond-> ret
+                                                   (= :constructor (:kind callable))
+                                                   (assoc :constructor? true))
+                                                 "%RET%"))
                           (and (= :string (:marshal ret))
                                (property-name-returns (:name callable)))
                           (format "(keyword %s)")))
@@ -1392,11 +1398,15 @@
 
 (defn- emit-vfunc
   "The two functions of virtual function `v` of class `t`, as emitted
-  results, or one {:skipped reason}."
+  results, or one {:skipped reason}. An interface's has no parent-x: a
+  class implementing it reaches its parent's version another way in C
+  (g_type_interface_peek_parent), not done yet."
   [reg current-ns clj-ns t v]
   (let [qn      (str current-ns "." (:name t))
         vf      (str qn "." (:name v))
-        c-class (str (:c-type t) "Class")
+        iface?  (= :interface (:kind t))
+        c-class (or (:c-type (get reg (str current-ns "." (:type-struct t))))
+                    (str (:c-type t) "Class"))
         kebab   (names/snake->kebab (:name v))
         offset  (get (class-offsets reg (str current-ns "." (:type-struct t)))
                      (layout/field-key (:name v) 0))
@@ -1426,15 +1436,19 @@
             [_ types ret-ffi] (re-find #"\" (\[.*?\]) (:\S+?)(?: :blocking)?\)$" (:cfn e))
             gtypes  (cond-> (set (keep #(when (= :record (:marshal %)) (:get-type %)) args))
                       true (conj (:get-type t)))]
-        [{:name   (str "override-" kebab "!")
+        (cond->
+         [{:name   (str "override-" kebab "!")
           :gtypes gtypes
           :defn   (join-lines
                    [(str "(defn override-" kebab "!")
-                    (str "  \"" c-class "." (:name v) ", for :class-init (see tapi.vfunc).")
+                    (str "  \"" c-class "." (:name v)
+                         (if iface?
+                           ", for :implements (see tapi.class)."
+                           ", for :class-init (see tapi.vfunc)."))
                     ""
                     (str "  f: (" params ")" (escape-doc answer) "\"")
-                    "  [klass f]"
-                    (str "  (vfunc/override! klass (" (cfn-name (:get-type t)) ")")
+                    (if iface? "  [iface f]" "  [klass f]")
+                    (str "  (vfunc/override! " (if iface? "iface" "klass") " (" (cfn-name (:get-type t)) ")")
                     (str "                   (vfunc/descr {:name \"" vf "\" :offset " offset)
                     (str "                                 :args [" (str/join " " (map vfunc-descr args)) "]")
                     (str "                                 :ret " (descr-src ret) "})")
@@ -1447,13 +1461,17 @@
                                 (str/replace-first "\n  [self" "\n  [cls self")
                                 (str/replace-first (str "  \"" (:c-name v) "\n\n  (self")
                                                    (str "  \"" c-class "." (:name v) " of the parent of class cls, the one\n"
-                                                        "  whose function calls this.\n\n  (cls, self")))))]))))
+                                                        "  whose function calls this.\n\n  (cls, self")))))]
+          iface? (subvec 0 1))))))
 
 (defn- emit-vfuncs
-  "Every virtual function class `t` declares, unless it is final."
+  "Every virtual function class or interface `t` declares, unless it is a
+  final class."
   [reg current-ns clj-ns t skip-deprecated?]
-  (when (and (= :class (:kind t)) (:get-type t) (not (final-class? t))
-             (types/gobject-class? reg (str current-ns "." (:name t))))
+  (when (and (:get-type t)
+             (or (= :interface (:kind t))
+                 (and (= :class (:kind t)) (not (final-class? t))
+                      (types/gobject-class? reg (str current-ns "." (:name t))))))
     (mapcat #(emit-vfunc reg current-ns clj-ns t %)
             ;; no C symbol of its own, which skip-callable? asks for
             (remove #(skip-callable? (assoc % :c-name (:name %)) skip-deprecated?)

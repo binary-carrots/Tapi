@@ -10,6 +10,7 @@
             [tapi.callback :as callback]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-proxy-get-type "g_proxy_get_type" [] :size_t)
@@ -34,7 +35,7 @@
 
 (defn gtype
   "The GType of GProxy (g_proxy_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-proxy-get-type))
 
@@ -139,3 +140,20 @@
     (tapi/bad-argument! "gio.proxy/get-default-for-protocol" "protocol" :string "utf8" protocol))
   (own/adopt (c-g-proxy-get-default-for-protocol protocol)))
 
+(defn override-supports-hostname!
+  "GProxyInterface.supports_hostname, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-proxy-get-type)
+                   (vfunc/descr {:name "Gio.Proxy.supports_hostname" :offset 40
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GProxyInterface.connect -- virtual function not implemented: it reports a GError
+;;   GProxyInterface.connect_async -- virtual function not implemented: an argument described by another
+;;   GProxyInterface.connect_finish -- virtual function not implemented: it reports a GError

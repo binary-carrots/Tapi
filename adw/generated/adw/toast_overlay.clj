@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of AdwToastOverlay (adw_toast_overlay_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-toast-overlay-get-type))
 
@@ -41,7 +41,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-toast-overlay-new)))
+  (own/sink (c-adw-toast-overlay-new)))
 
 (defn add-toast!
   "adw_toast_overlay_add_toast

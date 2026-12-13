@@ -12,6 +12,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.variant :as variant]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-actionable-get-type "gtk_actionable_get_type" [] :size_t)
@@ -25,7 +26,7 @@
 
 (defn gtype
   "The GType of GtkActionable (gtk_actionable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-actionable-get-type))
 
@@ -86,3 +87,28 @@
     (c-gtk-actionable-set-detailed-action-name self-ptr detailed-action-name)
     self))
 
+(defn override-set-action-name!
+  "GtkActionableInterface.set_action_name, for :implements (see tapi.class).
+
+  f: (self, action_name: utf8)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-actionable-get-type)
+                   (vfunc/descr {:name "Gtk.Actionable.set_action_name" :offset 24
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-set-action-target-value!
+  "GtkActionableInterface.set_action_target_value, for :implements (see tapi.class).
+
+  f: (self, target_value: GLib.Variant)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-actionable-get-type)
+                   (vfunc/descr {:name "Gtk.Actionable.set_action_target_value" :offset 40
+                                 :args [{:ffi :pointer :marshal :variant}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GtkActionableInterface.get_action_name -- virtual function not implemented: result string
+;;   GtkActionableInterface.get_action_target_value -- virtual function not implemented: result variant

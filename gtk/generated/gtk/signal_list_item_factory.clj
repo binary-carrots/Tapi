@@ -18,7 +18,7 @@
 
 (defn gtype
   "The GType of GtkSignalListItemFactory (gtk_signal_list_item_factory_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-signal-list-item-factory-get-type))
 

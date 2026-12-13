@@ -93,7 +93,7 @@
 
 (defn gtype
   "The GType of GFileInfo (g_file_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-file-info-get-type))
 

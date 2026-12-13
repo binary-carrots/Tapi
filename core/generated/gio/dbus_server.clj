@@ -34,7 +34,7 @@
 
 (defn gtype
   "The GType of GDBusServer (g_dbus_server_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-server-get-type))
 

@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of GtkSpinner (gtk_spinner_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-spinner-get-type))
 
@@ -39,7 +39,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-spinner-new)))
+  (own/sink (c-gtk-spinner-new)))
 
 (defn spinning?
   "gtk_spinner_get_spinning

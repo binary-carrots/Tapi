@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of GtkCssProvider (gtk_css_provider_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-css-provider-get-type))
 

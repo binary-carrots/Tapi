@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GtkLinkButton (gtk_link_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-link-button-get-type))
 
@@ -43,7 +43,7 @@
   [uri]
   (when-not (string? uri)
     (tapi/bad-argument! "gtk.link-button/new" "uri" :string "utf8" uri))
-  (own/acquire (c-gtk-link-button-new uri)))
+  (own/sink (c-gtk-link-button-new uri)))
 
 (defn new-with-label
   "gtk_link_button_new_with_label
@@ -54,7 +54,7 @@
     (tapi/bad-argument! "gtk.link-button/new-with-label" "uri" :string "utf8" uri))
   (when-not (or (nil? label) (string? label))
     (tapi/bad-argument! "gtk.link-button/new-with-label" "label" :string-or-nil "utf8" label))
-  (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-link-button-new-with-label uri label-p)))))
+  (own/sink (tapi/call-with-cstring label (fn [label-p] (c-gtk-link-button-new-with-label uri label-p)))))
 
 (defn uri
   "gtk_link_button_get_uri

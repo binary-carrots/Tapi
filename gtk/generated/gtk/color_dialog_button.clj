@@ -40,7 +40,7 @@
 
 (defn gtype
   "The GType of GtkColorDialogButton (gtk_color_dialog_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-color-dialog-button-get-type))
 
@@ -52,7 +52,7 @@
   (let [dialog-ptr (obj/checked-ptr dialog tc-gtk-color-dialog)]
     (when (and (some? dialog) (nil? dialog-ptr))
       (tapi/bad-argument! "gtk.color-dialog-button/new" "dialog" :type "GtkColorDialog" dialog))
-    (own/acquire (obj/keep-alive (c-gtk-color-dialog-button-new (tapi/->ptr (some-> dialog-ptr own/ref!))) dialog))))
+    (own/sink (obj/keep-alive (c-gtk-color-dialog-button-new (tapi/->ptr (some-> dialog-ptr own/ref!))) dialog))))
 
 (defn dialog
   "gtk_color_dialog_button_get_dialog

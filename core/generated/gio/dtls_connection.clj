@@ -14,6 +14,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -59,7 +60,7 @@
 
 (defn gtype
   "The GType of GDtlsConnection (g_dtls_connection_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dtls-connection-get-type))
 
@@ -463,5 +464,27 @@
                                 :ret {:ffi :int :marshal :boolean}})
                    f))
 
+(defn override-accept-certificate!
+  "GDtlsConnectionInterface.accept_certificate, for :implements (see tapi.class).
+
+  f: (self, peer_cert: TlsCertificate, errors: TlsCertificateFlags)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-dtls-connection-get-type)
+                   (vfunc/descr {:name "Gio.DtlsConnection.accept_certificate" :offset 16
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :uint :marshal :flags :table gio.enums/tls-certificate-flags}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
 ;; Skipped (not generated yet):
 ;;   g_dtls_connection_get_channel_binding_data -- out parameter not supported: data
+;;   GDtlsConnectionInterface.get_binding_data -- virtual function not implemented: it reports a GError
+;;   GDtlsConnectionInterface.get_negotiated_protocol -- virtual function not implemented: result string
+;;   GDtlsConnectionInterface.handshake -- virtual function not implemented: it reports a GError
+;;   GDtlsConnectionInterface.handshake_async -- virtual function not implemented: an argument described by another
+;;   GDtlsConnectionInterface.handshake_finish -- virtual function not implemented: it reports a GError
+;;   GDtlsConnectionInterface.set_advertised_protocols -- virtual function not implemented: argument array
+;;   GDtlsConnectionInterface.shutdown -- virtual function not implemented: it reports a GError
+;;   GDtlsConnectionInterface.shutdown_async -- virtual function not implemented: an argument described by another
+;;   GDtlsConnectionInterface.shutdown_finish -- virtual function not implemented: it reports a GError

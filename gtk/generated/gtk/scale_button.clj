@@ -40,7 +40,7 @@
 
 (defn gtype
   "The GType of GtkScaleButton (gtk_scale_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-scale-button-get-type))
 
@@ -57,7 +57,7 @@
     (tapi/bad-argument! "gtk.scale-button/new" "step" :number "gdouble" step))
   (when-not (or (nil? icons) (tapi/strings? icons))
     (tapi/bad-argument! "gtk.scale-button/new" "icons" :strings-or-nil "utf8[]" icons))
-  (own/acquire (tapi/call-with-strv icons (fn [icons-p] (c-gtk-scale-button-new (double min) (double max) (double step) icons-p)))))
+  (own/sink (tapi/call-with-strv icons (fn [icons-p] (c-gtk-scale-button-new (double min) (double max) (double step) icons-p)))))
 
 (defn active?
   "gtk_scale_button_get_active

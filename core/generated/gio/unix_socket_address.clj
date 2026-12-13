@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GUnixSocketAddress (g_unix_socket_address_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-unix-socket-address-get-type))
 

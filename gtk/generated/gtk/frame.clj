@@ -45,7 +45,7 @@
 
 (defn gtype
   "The GType of GtkFrame (gtk_frame_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-frame-get-type))
 
@@ -56,7 +56,7 @@
   [label]
   (when-not (or (nil? label) (string? label))
     (tapi/bad-argument! "gtk.frame/new" "label" :string-or-nil "utf8" label))
-  (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-frame-new label-p)))))
+  (own/sink (tapi/call-with-cstring label (fn [label-p] (c-gtk-frame-new label-p)))))
 
 (defn child
   "gtk_frame_get_child

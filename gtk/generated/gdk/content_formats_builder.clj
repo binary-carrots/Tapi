@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GdkContentFormatsBuilder (gdk_content_formats_builder_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-content-formats-builder-get-type))
 

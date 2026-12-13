@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of GtkIconPaintable (gtk_icon_paintable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-icon-paintable-get-type))
 

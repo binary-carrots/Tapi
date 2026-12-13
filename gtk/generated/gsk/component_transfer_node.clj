@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GskComponentTransferNode (gsk_component_transfer_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-component-transfer-node-get-type))
 

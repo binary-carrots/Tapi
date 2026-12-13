@@ -59,7 +59,7 @@
 
 (defn gtype
   "The GType of AdwSidebar (adw_sidebar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-sidebar-get-type))
 
@@ -70,7 +70,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-sidebar-new)))
+  (own/sink (c-adw-sidebar-new)))
 
 (defn append!
   "adw_sidebar_append

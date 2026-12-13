@@ -260,7 +260,7 @@
 
 (defn gtype
   "The GType of GtkWidget (gtk_widget_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-widget-get-type))
 

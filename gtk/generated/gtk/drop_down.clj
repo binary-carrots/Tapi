@@ -48,7 +48,7 @@
 
 (defn gtype
   "The GType of GtkDropDown (gtk_drop_down_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-drop-down-get-type))
 
@@ -60,7 +60,7 @@
   (let [model-ptr (obj/checked-ptr model tc-g-list-model)]
     (when (and (some? model) (nil? model-ptr))
       (tapi/bad-argument! "gtk.drop-down/new" "model" :type "GListModel" model))
-    (own/acquire (obj/keep-alive (c-gtk-drop-down-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr expression)) model))))
+    (own/sink (obj/keep-alive (c-gtk-drop-down-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr expression)) model))))
 
 (defn new-from-strings
   "gtk_drop_down_new_from_strings
@@ -69,7 +69,7 @@
   [strings]
   (when-not (tapi/strings? strings)
     (tapi/bad-argument! "gtk.drop-down/new-from-strings" "strings" :strings "utf8[]" strings))
-  (own/acquire (tapi/call-with-strv strings (fn [strings-p] (c-gtk-drop-down-new-from-strings strings-p)))))
+  (own/sink (tapi/call-with-strv strings (fn [strings-p] (c-gtk-drop-down-new-from-strings strings-p)))))
 
 (defn enable-search?
   "gtk_drop_down_get_enable_search

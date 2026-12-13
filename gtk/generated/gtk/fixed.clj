@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkFixed (gtk_fixed_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-fixed-get-type))
 
@@ -42,7 +42,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-fixed-new)))
+  (own/sink (c-gtk-fixed-new)))
 
 (defn get-child-position
   "gtk_fixed_get_child_position

@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of AdwBreakpoint (adw_breakpoint_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-breakpoint-get-type))
 

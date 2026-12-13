@@ -38,7 +38,7 @@
 
 (defn gtype
   "The GType of GtkEntryBuffer (gtk_entry_buffer_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-entry-buffer-get-type))
 

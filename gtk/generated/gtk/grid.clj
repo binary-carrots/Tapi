@@ -48,7 +48,7 @@
 
 (defn gtype
   "The GType of GtkGrid (gtk_grid_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-grid-get-type))
 
@@ -57,7 +57,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-grid-new)))
+  (own/sink (c-gtk-grid-new)))
 
 (defn attach!
   "gtk_grid_attach

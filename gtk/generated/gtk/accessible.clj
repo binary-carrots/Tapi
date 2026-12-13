@@ -9,6 +9,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]
             [gtk.enums]))
 
@@ -33,7 +34,7 @@
 
 (defn gtype
   "The GType of GtkAccessible (gtk_accessible_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-accessible-get-type))
 
@@ -215,6 +216,97 @@
       (tapi/bad-argument! "gtk.accessible/update-platform-state!" "self" :type "GtkAccessible" self))
     (c-gtk-accessible-update-platform-state self-ptr (tapi/->enum gtk.enums/accessible-platform-state state))
     self))
+
+(defn override-get-accessible-id!
+  "GtkAccessibleInterface.get_accessible_id, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_accessible_id" :offset 64
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-accessible-parent!
+  "GtkAccessibleInterface.get_accessible_parent, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Accessible."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_accessible_parent" :offset 32
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-at-context!
+  "GtkAccessibleInterface.get_at_context, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a ATContext."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_at_context" :offset 16
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-bounds!
+  "GtkAccessibleInterface.get_bounds, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers [C's result x y width height]."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_bounds" :offset 56
+                                 :args [{:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}} {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}} {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}} {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-get-first-accessible-child!
+  "GtkAccessibleInterface.get_first_accessible_child, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Accessible."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_first_accessible_child" :offset 40
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-next-accessible-sibling!
+  "GtkAccessibleInterface.get_next_accessible_sibling, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Accessible."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_next_accessible_sibling" :offset 48
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-platform-state!
+  "GtkAccessibleInterface.get_platform_state, for :implements (see tapi.class).
+
+  f: (self, state: AccessiblePlatformState)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-get-type)
+                   (vfunc/descr {:name "Gtk.Accessible.get_platform_state" :offset 24
+                                 :args [{:ffi :int :marshal :enum :table gtk.enums/accessible-platform-state}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
 
 ;; Skipped (not generated yet):
 ;;   gtk_accessible_update_property_value -- marshalling not implemented: array

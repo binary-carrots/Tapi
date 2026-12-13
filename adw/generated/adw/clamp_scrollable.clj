@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of AdwClampScrollable (adw_clamp_scrollable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-clamp-scrollable-get-type))
 
@@ -46,7 +46,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-clamp-scrollable-new)))
+  (own/sink (c-adw-clamp-scrollable-new)))
 
 (defn child
   "adw_clamp_scrollable_get_child

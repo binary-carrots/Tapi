@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkEventControllerScroll (gtk_event_controller_scroll_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-event-controller-scroll-get-type))
 

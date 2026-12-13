@@ -136,7 +136,7 @@
 
 (defn gtype
   "The GType of GtkTextView (gtk_text_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-text-view-get-type))
 
@@ -145,7 +145,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-text-view-new)))
+  (own/sink (c-gtk-text-view-new)))
 
 (defn new-with-buffer
   "gtk_text_view_new_with_buffer
@@ -158,7 +158,7 @@
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-text-buffer)]
     (when (nil? buffer-ptr)
       (tapi/bad-argument! "gtk.text-view/new-with-buffer" "buffer" :type "GtkTextBuffer" buffer))
-    (let [held-by (own/acquire (obj/keep-alive (c-gtk-text-view-new-with-buffer buffer-ptr) buffer))] (own/hold-after! held-by buffer held-by))))
+    (let [held-by (own/sink (obj/keep-alive (c-gtk-text-view-new-with-buffer buffer-ptr) buffer))] (own/hold-after! held-by buffer held-by))))
 
 (defn add-child-at-anchor!
   "gtk_text_view_add_child_at_anchor

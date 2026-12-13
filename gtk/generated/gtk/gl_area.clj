@@ -56,7 +56,7 @@
 
 (defn gtype
   "The GType of GtkGLArea (gtk_gl_area_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-gl-area-get-type))
 
@@ -65,7 +65,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-gl-area-new)))
+  (own/sink (c-gtk-gl-area-new)))
 
 (defn attach-buffers!
   "gtk_gl_area_attach_buffers

@@ -11,9 +11,12 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]
             [gtk.enums]))
 
+(ffi/defcfn ^:private c-graphene-point-get-type "graphene_point_get_type" [] :size_t)
+(ffi/defcfn ^:private c-graphene-rect-get-type "graphene_rect_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-accessible-text-get-type "gtk_accessible_text_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-accessible-text-update-caret-position "gtk_accessible_text_update_caret_position" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-accessible-text-update-contents "gtk_accessible_text_update_contents" [:pointer :int :uint :uint] :void)
@@ -23,7 +26,7 @@
 
 (defn gtype
   "The GType of GtkAccessibleText (gtk_accessible_text_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-accessible-text-get-type))
 
@@ -64,3 +67,74 @@
     (c-gtk-accessible-text-update-selection-bound self-ptr)
     self))
 
+(defn override-get-caret-position!
+  "GtkAccessibleTextInterface.get_caret_position, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a guint."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-text-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleText.get_caret_position" :offset 32
+                                 :args []
+                                 :ret {:ffi :uint :marshal :none}})
+                   f))
+
+(defn override-get-extents!
+  "GtkAccessibleTextInterface.get_extents, for :implements (see tapi.class).
+
+  f: (self, start: guint, end: guint, extents: Graphene.Rect)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-text-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleText.get_extents" :offset 64
+                                 :args [{:ffi :uint :marshal :none} {:ffi :uint :marshal :none} {:ffi :pointer :marshal :record :gtype (c-graphene-rect-get-type)}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-get-offset!
+  "GtkAccessibleTextInterface.get_offset, for :implements (see tapi.class).
+
+  f: (self, point: Graphene.Point)
+
+  f answers [C's result offset]."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-text-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleText.get_offset" :offset 72
+                                 :args [{:ffi :pointer :marshal :record :gtype (c-graphene-point-get-type)} {:ffi :pointer :marshal :out :inner {:ffi :uint :marshal :none}}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-set-caret-position!
+  "GtkAccessibleTextInterface.set_caret_position, for :implements (see tapi.class).
+
+  f: (self, offset: guint)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-text-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleText.set_caret_position" :offset 80
+                                 :args [{:ffi :uint :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-set-selection!
+  "GtkAccessibleTextInterface.set_selection, for :implements (see tapi.class).
+
+  f: (self, i: gsize, range: AccessibleTextRange)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-text-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleText.set_selection" :offset 88
+                                 :args [{:ffi :size_t :marshal :none} {:ffi :pointer :marshal :record}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GtkAccessibleTextInterface.get_attributes -- virtual function not implemented: an argument described by another
+;;   GtkAccessibleTextInterface.get_contents -- virtual function not implemented: result record
+;;   GtkAccessibleTextInterface.get_contents_at -- virtual function not implemented: result record
+;;   GtkAccessibleTextInterface.get_default_attributes -- virtual function not implemented: out parameter other than a number, boolean, enum or flags
+;;   GtkAccessibleTextInterface.get_selection -- virtual function not implemented: an argument described by another

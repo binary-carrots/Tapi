@@ -32,7 +32,7 @@
 
 (defn gtype
   "The GType of GtkActionBar (gtk_action_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-action-bar-get-type))
 
@@ -43,7 +43,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-action-bar-new)))
+  (own/sink (c-gtk-action-bar-new)))
 
 (defn center-widget
   "gtk_action_bar_get_center_widget

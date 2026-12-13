@@ -9,13 +9,53 @@
   gtk.accessible"
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-accessible-hypertext-get-type "gtk_accessible_hypertext_get_type" [] :size_t)
 
 (defn gtype
   "The GType of GtkAccessibleHypertext (gtk_accessible_hypertext_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-accessible-hypertext-get-type))
+
+(defn override-get-link!
+  "GtkAccessibleHypertextInterface.get_link, for :implements (see tapi.class).
+
+  f: (self, index: guint)
+
+  f answers a AccessibleHyperlink."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-hypertext-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleHypertext.get_link" :offset 24
+                                 :args [{:ffi :uint :marshal :none}]
+                                 :ret {:ffi :pointer :marshal :object}})
+                   f))
+
+(defn override-get-link-at!
+  "GtkAccessibleHypertextInterface.get_link_at, for :implements (see tapi.class).
+
+  f: (self, offset: guint)
+
+  f answers a guint."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-hypertext-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleHypertext.get_link_at" :offset 32
+                                 :args [{:ffi :uint :marshal :none}]
+                                 :ret {:ffi :uint :marshal :none}})
+                   f))
+
+(defn override-get-n-links!
+  "GtkAccessibleHypertextInterface.get_n_links, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a guint."
+  [iface f]
+  (vfunc/override! iface (c-gtk-accessible-hypertext-get-type)
+                   (vfunc/descr {:name "Gtk.AccessibleHypertext.get_n_links" :offset 16
+                                 :args []
+                                 :ret {:ffi :uint :marshal :none}})
+                   f))
 

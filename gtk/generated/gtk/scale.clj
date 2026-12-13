@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of GtkScale (gtk_scale_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-scale-get-type))
 
@@ -63,7 +63,7 @@
   (let [adjustment-ptr (obj/checked-ptr adjustment tc-gtk-adjustment)]
     (when (and (some? adjustment) (nil? adjustment-ptr))
       (tapi/bad-argument! "gtk.scale/new" "adjustment" :type "GtkAdjustment" adjustment))
-    (own/acquire (obj/keep-alive (c-gtk-scale-new (tapi/->enum gtk.enums/orientation orientation) (tapi/->ptr adjustment-ptr)) adjustment))))
+    (own/sink (obj/keep-alive (c-gtk-scale-new (tapi/->enum gtk.enums/orientation orientation) (tapi/->ptr adjustment-ptr)) adjustment))))
 
 (defn new-with-range
   "gtk_scale_new_with_range
@@ -76,7 +76,7 @@
     (tapi/bad-argument! "gtk.scale/new-with-range" "max" :number "gdouble" max))
   (when-not (number? step)
     (tapi/bad-argument! "gtk.scale/new-with-range" "step" :number "gdouble" step))
-  (own/acquire (c-gtk-scale-new-with-range (tapi/->enum gtk.enums/orientation orientation) (double min) (double max) (double step))))
+  (own/sink (c-gtk-scale-new-with-range (tapi/->enum gtk.enums/orientation orientation) (double min) (double max) (double step))))
 
 (defn add-mark!
   "gtk_scale_add_mark

@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of AdwAvatar (adw_avatar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-avatar-get-type))
 
@@ -51,7 +51,7 @@
     (tapi/bad-argument! "adw.avatar/new" "size" :integer "gint" size -2147483648 2147483647))
   (when-not (or (nil? text) (string? text))
     (tapi/bad-argument! "adw.avatar/new" "text" :string-or-nil "utf8" text))
-  (own/acquire (tapi/call-with-cstring text (fn [text-p] (c-adw-avatar-new size text-p (tapi/->gboolean show-initials))))))
+  (own/sink (tapi/call-with-cstring text (fn [text-p] (c-adw-avatar-new size text-p (tapi/->gboolean show-initials))))))
 
 (defn draw-to-texture
   "adw_avatar_draw_to_texture

@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GdkDrawContext (gdk_draw_context_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-draw-context-get-type))
 

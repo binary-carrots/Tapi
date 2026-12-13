@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkStackSwitcher (gtk_stack_switcher_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-stack-switcher-get-type))
 
@@ -38,7 +38,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-stack-switcher-new)))
+  (own/sink (c-gtk-stack-switcher-new)))
 
 (defn stack
   "gtk_stack_switcher_get_stack

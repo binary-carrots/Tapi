@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GSimpleIOStream (g_simple_io_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-simple-io-stream-get-type))
 

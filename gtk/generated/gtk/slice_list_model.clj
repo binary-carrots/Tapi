@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of GtkSliceListModel (gtk_slice_list_model_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-slice-list-model-get-type))
 

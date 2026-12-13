@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GtkGestureLongPress (gtk_gesture_long_press_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-gesture-long-press-get-type))
 

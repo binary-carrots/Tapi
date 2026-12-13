@@ -12,6 +12,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-section-model-get-type "gtk_section_model_get_type" [] :size_t)
@@ -22,7 +23,7 @@
 
 (defn gtype
   "The GType of GtkSectionModel (gtk_section_model_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-section-model-get-type))
 
@@ -67,5 +68,18 @@
   (signal/connect! self "sections-changed"
                    (signal/sig {:args [{:ffi :uint :marshal :none} {:ffi :uint :marshal :none}]
                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-section!
+  "GtkSectionModelInterface.get_section, for :implements (see tapi.class).
+
+  f: (self, position: guint)
+
+  f answers [out-start out-end]."
+  [iface f]
+  (vfunc/override! iface (c-gtk-section-model-get-type)
+                   (vfunc/descr {:name "Gtk.SectionModel.get_section" :offset 16
+                                 :args [{:ffi :uint :marshal :none} {:ffi :pointer :marshal :out :inner {:ffi :uint :marshal :none}} {:ffi :pointer :marshal :out :inner {:ffi :uint :marshal :none}}]
+                                 :ret {:ffi :void :marshal :none}})
                    f))
 

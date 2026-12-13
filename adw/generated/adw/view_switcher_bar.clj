@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of AdwViewSwitcherBar (adw_view_switcher_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-view-switcher-bar-get-type))
 
@@ -40,7 +40,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-view-switcher-bar-new)))
+  (own/sink (c-adw-view-switcher-bar-new)))
 
 (defn reveal?
   "adw_view_switcher_bar_get_reveal

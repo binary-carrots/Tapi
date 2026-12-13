@@ -37,7 +37,7 @@
 
 (defn gtype
   "The GType of GtkPopoverBin (gtk_popover_bin_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-popover-bin-get-type))
 
@@ -48,7 +48,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-popover-bin-new)))
+  (own/sink (c-gtk-popover-bin-new)))
 
 (defn child
   "gtk_popover_bin_get_child

@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GSettingsBackend (g_settings_backend_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-settings-backend-get-type))
 

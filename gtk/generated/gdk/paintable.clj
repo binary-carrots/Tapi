@@ -10,6 +10,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gdk.enums]))
 
 (ffi/defcfn ^:private c-gdk-paintable-get-type "gdk_paintable_get_type" [] :size_t)
@@ -29,7 +30,7 @@
 
 (defn gtype
   "The GType of GdkPaintable (gdk_paintable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-paintable-get-type))
 
@@ -175,5 +176,81 @@
   (signal/connect! self "invalidate-size"
                    (signal/sig {:args []
                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-current-image!
+  "GdkPaintableInterface.get_current_image, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Paintable."
+  [iface f]
+  (vfunc/override! iface (c-gdk-paintable-get-type)
+                   (vfunc/descr {:name "Gdk.Paintable.get_current_image" :offset 24
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-flags!
+  "GdkPaintableInterface.get_flags, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a PaintableFlags."
+  [iface f]
+  (vfunc/override! iface (c-gdk-paintable-get-type)
+                   (vfunc/descr {:name "Gdk.Paintable.get_flags" :offset 32
+                                 :args []
+                                 :ret {:ffi :uint :marshal :flags :table gdk.enums/paintable-flags}})
+                   f))
+
+(defn override-get-intrinsic-aspect-ratio!
+  "GdkPaintableInterface.get_intrinsic_aspect_ratio, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gdouble."
+  [iface f]
+  (vfunc/override! iface (c-gdk-paintable-get-type)
+                   (vfunc/descr {:name "Gdk.Paintable.get_intrinsic_aspect_ratio" :offset 56
+                                 :args []
+                                 :ret {:ffi :double :marshal :none}})
+                   f))
+
+(defn override-get-intrinsic-height!
+  "GdkPaintableInterface.get_intrinsic_height, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gint."
+  [iface f]
+  (vfunc/override! iface (c-gdk-paintable-get-type)
+                   (vfunc/descr {:name "Gdk.Paintable.get_intrinsic_height" :offset 48
+                                 :args []
+                                 :ret {:ffi :int :marshal :none}})
+                   f))
+
+(defn override-get-intrinsic-width!
+  "GdkPaintableInterface.get_intrinsic_width, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gint."
+  [iface f]
+  (vfunc/override! iface (c-gdk-paintable-get-type)
+                   (vfunc/descr {:name "Gdk.Paintable.get_intrinsic_width" :offset 40
+                                 :args []
+                                 :ret {:ffi :int :marshal :none}})
+                   f))
+
+(defn override-snapshot!
+  "GdkPaintableInterface.snapshot, for :implements (see tapi.class).
+
+  f: (self, snapshot: Snapshot, width: gdouble, height: gdouble)"
+  [iface f]
+  (vfunc/override! iface (c-gdk-paintable-get-type)
+                   (vfunc/descr {:name "Gdk.Paintable.snapshot" :offset 16
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :double :marshal :none} {:ffi :double :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
                    f))
 

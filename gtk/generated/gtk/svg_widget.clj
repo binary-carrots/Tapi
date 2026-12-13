@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkSvgWidget (gtk_svg_widget_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-svg-widget-get-type))
 
@@ -42,7 +42,7 @@
 
   () -> SvgWidget"
   []
-  (own/acquire (c-gtk-svg-widget-new)))
+  (own/sink (c-gtk-svg-widget-new)))
 
 (defn state
   "gtk_svg_widget_get_state

@@ -91,7 +91,7 @@
 
 (defn gtype
   "The GType of GtkFlowBox (gtk_flow_box_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-flow-box-get-type))
 
@@ -102,7 +102,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-flow-box-new)))
+  (own/sink (c-gtk-flow-box-new)))
 
 (defn append!
   "gtk_flow_box_append

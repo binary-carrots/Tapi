@@ -34,7 +34,7 @@
 
 (defn gtype
   "The GType of AdwClamp (adw_clamp_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-clamp-get-type))
 
@@ -45,7 +45,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-clamp-new)))
+  (own/sink (c-adw-clamp-new)))
 
 (defn child
   "adw_clamp_get_child

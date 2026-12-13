@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GtkApplication (gtk_application_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-application-get-type))
 

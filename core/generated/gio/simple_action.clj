@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GSimpleAction (g_simple_action_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-simple-action-get-type))
 

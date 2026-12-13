@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of AdwBreakpointBin (adw_breakpoint_bin_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-breakpoint-bin-get-type))
 
@@ -40,7 +40,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-breakpoint-bin-new)))
+  (own/sink (c-adw-breakpoint-bin-new)))
 
 (defn add-breakpoint!
   "adw_breakpoint_bin_add_breakpoint

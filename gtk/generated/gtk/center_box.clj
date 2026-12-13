@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of GtkCenterBox (gtk_center_box_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-center-box-get-type))
 
@@ -45,7 +45,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-center-box-new)))
+  (own/sink (c-gtk-center-box-new)))
 
 (defn baseline-position
   "gtk_center_box_get_baseline_position

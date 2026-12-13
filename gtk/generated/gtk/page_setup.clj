@@ -52,7 +52,7 @@
 
 (defn gtype
   "The GType of GtkPageSetup (gtk_page_setup_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-page-setup-get-type))
 

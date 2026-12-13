@@ -40,7 +40,7 @@
 
 (defn gtype
   "The GType of AdwToggleGroup (adw_toggle_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-toggle-group-get-type))
 
@@ -51,7 +51,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-toggle-group-new)))
+  (own/sink (c-adw-toggle-group-new)))
 
 (defn add!
   "adw_toggle_group_add

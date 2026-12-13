@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkPageSetupUnixDialog (gtk_page_setup_unix_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-page-setup-unix-dialog-get-type))
 
@@ -49,7 +49,7 @@
       (tapi/bad-argument! "gtk.page-setup-unix-dialog/new" "title" :string-or-nil "utf8" title))
     (when (and (some? parent) (nil? parent-ptr))
       (tapi/bad-argument! "gtk.page-setup-unix-dialog/new" "parent" :type "GtkWindow" parent))
-    (own/acquire (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-page-setup-unix-dialog-new title-p (tapi/->ptr parent-ptr)))) parent))))
+    (own/sink (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-page-setup-unix-dialog-new title-p (tapi/->ptr parent-ptr)))) parent))))
 
 (defn page-setup
   "gtk_page_setup_unix_dialog_get_page_setup

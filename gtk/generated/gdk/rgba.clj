@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GdkRGBA (gdk_rgba_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-rgba-get-type))
 

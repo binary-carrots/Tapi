@@ -42,7 +42,7 @@
 
 (defn gtype
   "The GType of AdwExpanderRow (adw_expander_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-expander-row-get-type))
 
@@ -51,7 +51,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-expander-row-new)))
+  (own/sink (c-adw-expander-row-new)))
 
 (defn add-prefix!
   "adw_expander_row_add_prefix

@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GdkAppLaunchContext (gdk_app_launch_context_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-app-launch-context-get-type))
 

@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of GDebugControllerDBus (g_debug_controller_dbus_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-debug-controller-dbus-get-type))
 

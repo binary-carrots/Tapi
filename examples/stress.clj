@@ -8,7 +8,7 @@
       xvfb-run -a jolt -A:dev run -m stress 120 rows   # only some sections
 
   Sections are named after the seconds: windows, rows, boxes, callbacks,
-  classes, widgets, variants, structs, arrays, templates, signals,
+  classes, widgets, variants, structs, arrays, templates, signals, models,
   or none (the tick loop and the samples alone, a control). Default: all.
 
   Work runs in ticks on GTK's thread (a g_timeout_add every 2 ms), in
@@ -82,6 +82,12 @@
              and a boolean result that stops at the first true; connects to
              a button's clicked by name and emits it by name. Past 40
              removes the four oldest. Each emission's result is checked.
+    models   adds four notes to a GListModel defined in Clojure (:implements)
+             shown in a list view, and past 40 removes the four oldest,
+             announcing each change with items-changed!; once a cycle the
+             view gets a new model, so the old one and its notes are freed.
+             Each tick reads the model back through its selection model
+             (C calling the Clojure functions) and checks it.
 
   Properties change along the way (window titles, label texts, a button's
   label), and notify handlers count the changes.
@@ -124,6 +130,10 @@
             [glib.bytes :as bytes]
             [glib.key-file :as key-file]
             [gio.list-model :as list-model]
+            [gtk.list-item :as list-item]
+            [gtk.list-view :as list-view]
+            [gtk.signal-list-item-factory :as item-factory]
+            [gtk.single-selection :as single-selection]
             [gio.list-store :as list-store]
             [gtk.string-object :as string-object]
             [gio.application :as gio-app]
@@ -595,6 +605,46 @@
       (dotimes [_ 4] (box/remove! pagers (widget/first-child pagers))))))
 
 ;; ---------------------------------------------------------------------------
+;; Section: models
+
+(defn- shelf-notes [self] (:notes @(class/state self)))
+
+(class/defclass Shelf
+  {:implements {(list-model/gtype)
+                (fn [iface]
+                  (doto iface
+                    (list-model/override-get-item-type! (fn [_] (class/gtype Note)))
+                    (list-model/override-get-n-items! (fn [self] (count (shelf-notes self))))
+                    (list-model/override-get-item! (fn [self i] (get (shelf-notes self) i)))))}})
+
+(defn- new-shelf []
+  (let [s (tracked (class/new Shelf))]
+    (swap! (class/state s) assoc :notes [])
+    s))
+
+(defn- models-tick! [tick]
+  (let [{:keys [shelf-view]} @ui]
+    (when (zero? tick)
+      ;; the old shelf goes with its selection model
+      (list-view/set-model! shelf-view (single-selection/new (new-shelf))))
+    (let [sel   (list-view/model shelf-view)
+          shelf (single-selection/model sel)
+          n0    (count (shelf-notes shelf))]
+      (swap! (class/state shelf) update :notes into
+             (map #(tracked (class/new Note {:text (str "shelved " (swap! serial inc) " " %)})) (range 4)))
+      (list-model/items-changed! shelf n0 0 4)
+      (when (> (+ n0 4) max-cards)
+        (swap! (class/state shelf) update :notes #(subvec % 4))
+        (list-model/items-changed! shelf 0 4 0))
+      (count! :expected-models)
+      (let [ns (shelf-notes shelf)
+            n  (count ns)]
+        (when (and (= n (list-model/n-items sel))
+                   (identical? (peek ns) (list-model/get-item sel (dec n)))
+                   (nil? (list-model/get-item sel n)))
+          (count! :models))))))
+
+;; ---------------------------------------------------------------------------
 ;; Section: structs
 
 (defn- structs-tick! [_]
@@ -724,6 +774,12 @@
         cards   (tracked (box/new :horizontal 2))
         panels  (tracked (box/new :horizontal 2))
         pagers  (tracked (box/new :horizontal 2))
+        shelf   (tracked (list-view/new (single-selection/new (new-shelf))
+                                        (doto (tracked (item-factory/new))
+                                          (item-factory/connect-setup! (fn [_ li] (list-item/set-child! li (label/new ""))))
+                                          (item-factory/connect-bind!
+                                           (fn [_ li] (label/set-label! (list-item/child li)
+                                                                        (prop/get (list-item/item li) :text)))))))
         store   (tracked (list-store/new (string-object/gtype)))
         notes   (tracked (list-store/new (class/gtype Note)))
         [counter say] (map tracked (variant-actions))
@@ -749,6 +805,7 @@
                            (box/append! cards)
                            (box/append! panels)
                            (box/append! pagers)
+                           (box/append! shelf)
                            (box/append! target)
                            (box/append! text)
                            (box/append! slabel)
@@ -756,7 +813,7 @@
     (window/set-application! w app)
     (window/present! w)
     (reset! ui {:window w :list lst :work work :parked parked :shuttle shuttle
-                :bound bound :cards cards :panels panels :pagers pagers :store store :notes notes
+                :bound bound :cards cards :panels panels :pagers pagers :shelf-view shelf :store store :notes notes
                 :counter counter :say say :target target
                 :text text :edits edits :struct-label slabel :highlight hl})))
 
@@ -812,6 +869,8 @@
            (= (:expected-panels @counts 0) (:panels @counts 0) (:panel-clicks @counts 0)))
     (check (format "every signal of our own reached its handlers and answered (%d)" (:expected-signals @counts 0))
            (= (:expected-signals @counts 0) (:signals @counts 0)))
+    (check (format "every model of our own answered through C (%d)" (:expected-models @counts 0))
+           (= (:expected-models @counts 0) (:models @counts 0)))
     (check (format "every array came back as it went (%d)" (:expected-arrays @counts 0))
            (= (:expected-arrays @counts 0) (:arrays @counts 0)))
     (check (format "every virtual function found its widget's state (%d)" (:expected-vfuncs @counts 0))
@@ -844,6 +903,7 @@
                         (when (sections :arrays) (arrays-tick! tick))
                         (when (sections :templates) (templates-tick! tick))
                         (when (sections :signals) (signals-tick! tick))
+                        (when (sections :models) (models-tick! tick))
                         (when (sections :structs) (structs-tick! tick)))
                       (swap! state update :ticks inc)
                       (cond
@@ -878,7 +938,7 @@
     ;; runs while tick returns true; GLib then drops it (destroy notify)
     (main/timeout-add tick-ms tick)))
 
-(def ^:private all-sections #{:windows :rows :boxes :callbacks :classes :widgets :variants :structs :arrays :templates :signals})
+(def ^:private all-sections #{:windows :rows :boxes :callbacks :classes :widgets :variants :structs :arrays :templates :signals :models})
 
 (defn -main [& [seconds & names]]
   (let [seconds  (or (some-> seconds parse-long) 600)
@@ -886,7 +946,7 @@
         _        (when (sections :templates) (register-panel-ui!))
         _        (when-let [bad (seq (remove (conj all-sections :none) (map keyword names)))]
                    (println "unknown sections:" (str/join " " (map name bad))
-                            "- choose from windows rows boxes callbacks classes widgets variants structs arrays templates signals none")
+                            "- choose from windows rows boxes callbacks classes widgets variants structs arrays templates signals models none")
                    (System/exit 2))
         app     (gtk-app/new "org.cljgi.Stress" #{:non-unique})]
     (gio-app/connect-activate!

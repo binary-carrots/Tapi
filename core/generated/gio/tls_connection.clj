@@ -55,7 +55,7 @@
 
 (defn gtype
   "The GType of GTlsConnection (g_tls_connection_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-tls-connection-get-type))
 

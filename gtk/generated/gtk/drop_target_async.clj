@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of GtkDropTargetAsync (gtk_drop_target_async_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-drop-target-async-get-type))
 

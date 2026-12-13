@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of AdwWindow (adw_window_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-window-get-type))
 
@@ -44,7 +44,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-window-new)))
+  (own/sink (c-adw-window-new)))
 
 (defn add-breakpoint!
   "adw_window_add_breakpoint

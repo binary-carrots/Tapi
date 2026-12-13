@@ -37,7 +37,7 @@
 
 (defn gtype
   "The GType of GtkTreeExpander (gtk_tree_expander_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-tree-expander-get-type))
 
@@ -46,7 +46,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-tree-expander-new)))
+  (own/sink (c-gtk-tree-expander-new)))
 
 (defn child
   "gtk_tree_expander_get_child

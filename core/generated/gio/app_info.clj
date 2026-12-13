@@ -10,6 +10,7 @@
             [tapi.callback :as callback]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -70,7 +71,7 @@
 
 (defn gtype
   "The GType of GAppInfo (g_app_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-app-info-get-type))
 
@@ -632,3 +633,137 @@
   (c-g-app-info-reset-type-associations content-type)
   nil)
 
+(defn override-can-delete!
+  "GAppInfoIface.can_delete, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.can_delete" :offset 152
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-remove-supports-type!
+  "GAppInfoIface.can_remove_supports_type, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.can_remove_supports_type" :offset 136
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-do-delete!
+  "GAppInfoIface.do_delete, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.do_delete" :offset 160
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-dup!
+  "GAppInfoIface.dup, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a AppInfo."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.dup" :offset 16
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-equal!
+  "GAppInfoIface.equal, for :implements (see tapi.class).
+
+  f: (self, appinfo2: AppInfo)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.equal" :offset 24
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-get-icon!
+  "GAppInfoIface.get_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.get_icon" :offset 64
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object}})
+                   f))
+
+(defn override-should-show!
+  "GAppInfoIface.should_show, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.should_show" :offset 104
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-supports-files!
+  "GAppInfoIface.supports_files, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.supports_files" :offset 88
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-supports-uris!
+  "GAppInfoIface.supports_uris, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-app-info-get-type)
+                   (vfunc/descr {:name "Gio.AppInfo.supports_uris" :offset 80
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GAppInfoIface.add_supports_type -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.get_commandline -- virtual function not implemented: result string
+;;   GAppInfoIface.get_description -- virtual function not implemented: result string
+;;   GAppInfoIface.get_display_name -- virtual function not implemented: result string
+;;   GAppInfoIface.get_executable -- virtual function not implemented: result string
+;;   GAppInfoIface.get_id -- virtual function not implemented: result string
+;;   GAppInfoIface.get_name -- virtual function not implemented: result string
+;;   GAppInfoIface.get_supported_types -- virtual function not implemented: result array
+;;   GAppInfoIface.launch -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.launch_uris -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.launch_uris_async -- virtual function not implemented: an argument described by another
+;;   GAppInfoIface.launch_uris_finish -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.remove_supports_type -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.set_as_default_for_extension -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.set_as_default_for_type -- virtual function not implemented: it reports a GError
+;;   GAppInfoIface.set_as_last_used_for_type -- virtual function not implemented: it reports a GError

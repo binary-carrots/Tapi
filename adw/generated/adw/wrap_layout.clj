@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of AdwWrapLayout (adw_wrap_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-wrap-layout-get-type))
 

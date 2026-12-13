@@ -39,7 +39,7 @@
 
 (defn gtype
   "The GType of AdwPreferencesDialog (adw_preferences_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-preferences-dialog-get-type))
 
@@ -48,7 +48,7 @@
 
   () -> Dialog"
   []
-  (own/acquire (c-adw-preferences-dialog-new)))
+  (own/sink (c-adw-preferences-dialog-new)))
 
 (defn add!
   "adw_preferences_dialog_add

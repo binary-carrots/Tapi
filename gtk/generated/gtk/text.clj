@@ -74,7 +74,7 @@
 
 (defn gtype
   "The GType of GtkText (gtk_text_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-text-get-type))
 
@@ -85,7 +85,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-text-new)))
+  (own/sink (c-gtk-text-new)))
 
 (defn new-with-buffer
   "gtk_text_new_with_buffer
@@ -95,7 +95,7 @@
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-entry-buffer)]
     (when (nil? buffer-ptr)
       (tapi/bad-argument! "gtk.text/new-with-buffer" "buffer" :type "GtkEntryBuffer" buffer))
-    (own/acquire (obj/keep-alive (c-gtk-text-new-with-buffer buffer-ptr) buffer))))
+    (own/sink (obj/keep-alive (c-gtk-text-new-with-buffer buffer-ptr) buffer))))
 
 (defn compute-cursor-extents
   "gtk_text_compute_cursor_extents

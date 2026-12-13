@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GskRenderNode (gsk_render_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-render-node-get-type))
 

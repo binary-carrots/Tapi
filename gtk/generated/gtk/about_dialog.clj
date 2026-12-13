@@ -61,7 +61,7 @@
 
 (defn gtype
   "The GType of GtkAboutDialog (gtk_about_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-about-dialog-get-type))
 
@@ -72,7 +72,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-about-dialog-new)))
+  (own/sink (c-gtk-about-dialog-new)))
 
 (defn add-credit-section!
   "gtk_about_dialog_add_credit_section

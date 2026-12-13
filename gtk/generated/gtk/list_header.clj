@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkListHeader (gtk_list_header_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-list-header-get-type))
 

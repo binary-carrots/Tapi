@@ -9,6 +9,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-print-operation-preview-get-type "gtk_print_operation_preview_get_type" [] :size_t)
@@ -20,7 +21,7 @@
 
 (defn gtype
   "The GType of GtkPrintOperationPreview (gtk_print_operation_preview_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-print-operation-preview-get-type))
 
@@ -76,5 +77,62 @@
   (signal/connect! self "ready"
                    (signal/sig {:args [{:ffi :pointer :marshal :object}]
                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-end-preview!
+  "GtkPrintOperationPreviewIface.end_preview, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-print-operation-preview-get-type)
+                   (vfunc/descr {:name "Gtk.PrintOperationPreview.end_preview" :offset 48
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-got-page-size!
+  "GtkPrintOperationPreviewIface.got_page_size, for :implements (see tapi.class).
+
+  f: (self, context: PrintContext, page_setup: PageSetup)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-print-operation-preview-get-type)
+                   (vfunc/descr {:name "Gtk.PrintOperationPreview.got_page_size" :offset 24
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-is-selected!
+  "GtkPrintOperationPreviewIface.is_selected, for :implements (see tapi.class).
+
+  f: (self, page_nr: gint)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-print-operation-preview-get-type)
+                   (vfunc/descr {:name "Gtk.PrintOperationPreview.is_selected" :offset 40
+                                 :args [{:ffi :int :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-ready!
+  "GtkPrintOperationPreviewIface.ready, for :implements (see tapi.class).
+
+  f: (self, context: PrintContext)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-print-operation-preview-get-type)
+                   (vfunc/descr {:name "Gtk.PrintOperationPreview.ready" :offset 16
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-render-page!
+  "GtkPrintOperationPreviewIface.render_page, for :implements (see tapi.class).
+
+  f: (self, page_nr: gint)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-print-operation-preview-get-type)
+                   (vfunc/descr {:name "Gtk.PrintOperationPreview.render_page" :offset 32
+                                 :args [{:ffi :int :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
                    f))
 

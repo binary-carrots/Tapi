@@ -60,7 +60,7 @@
 
 (defn gtype
   "The GType of PangoLayoutIter (pango_layout_iter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-pango-layout-iter-get-type))
 

@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GDBusMethodInfo (g_dbus_method_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-method-info-get-type))
 

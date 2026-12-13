@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GtkScrollInfo (gtk_scroll_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-scroll-info-get-type))
 

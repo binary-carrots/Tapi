@@ -37,7 +37,7 @@
 
 (defn gtype
   "The GType of GtkSearchEntry (gtk_search_entry_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-search-entry-get-type))
 
@@ -48,7 +48,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-search-entry-new)))
+  (own/sink (c-gtk-search-entry-new)))
 
 (defn input-hints
   "gtk_search_entry_get_input_hints

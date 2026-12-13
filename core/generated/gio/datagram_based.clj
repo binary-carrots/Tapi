@@ -9,6 +9,7 @@
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [glib.enums]
             [gio.errors]))
 
@@ -23,7 +24,7 @@
 
 (defn gtype
   "The GType of GDatagramBased (g_datagram_based_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-datagram-based-get-type))
 
@@ -87,6 +88,23 @@
          (tapi/bad-argument! "gio.datagram-based/create-source" "cancellable" :type "GCancellable" cancellable))
        (boxed/adopt (c-g-source-get-type) (obj/keep-alive (c-g-datagram-based-create-source self-ptr (tapi/->flags glib.enums/io-condition condition) (tapi/->ptr cancellable-ptr)) self cancellable))))))
 
+(defn override-condition-check!
+  "GDatagramBasedInterface.condition_check, for :implements (see tapi.class).
+
+  f: (self, condition: GLib.IOCondition)
+
+  f answers a GLib.IOCondition."
+  [iface f]
+  (vfunc/override! iface (c-g-datagram-based-get-type)
+                   (vfunc/descr {:name "Gio.DatagramBased.condition_check" :offset 40
+                                 :args [{:ffi :uint :marshal :flags :table glib.enums/io-condition}]
+                                 :ret {:ffi :uint :marshal :flags :table glib.enums/io-condition}})
+                   f))
+
 ;; Skipped (not generated yet):
 ;;   g_datagram_based_receive_messages -- marshalling not implemented: array
 ;;   g_datagram_based_send_messages -- marshalling not implemented: array
+;;   GDatagramBasedInterface.condition_wait -- virtual function not implemented: it reports a GError
+;;   GDatagramBasedInterface.create_source -- virtual function not implemented: result record
+;;   GDatagramBasedInterface.receive_messages -- virtual function not implemented: it reports a GError
+;;   GDatagramBasedInterface.send_messages -- virtual function not implemented: it reports a GError

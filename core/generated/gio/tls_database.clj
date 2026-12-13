@@ -47,7 +47,7 @@
 
 (defn gtype
   "The GType of GTlsDatabase (g_tls_database_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-tls-database-get-type))
 

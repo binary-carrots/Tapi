@@ -19,7 +19,7 @@
 
 (defn gtype
   "The GType of GdkFocusEvent (gdk_focus_event_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-focus-event-get-type))
 

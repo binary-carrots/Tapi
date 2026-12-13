@@ -41,7 +41,7 @@
 
 (defn gtype
   "The GType of GtkExpander (gtk_expander_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-expander-get-type))
 
@@ -54,7 +54,7 @@
   [label]
   (when-not (or (nil? label) (string? label))
     (tapi/bad-argument! "gtk.expander/new" "label" :string-or-nil "utf8" label))
-  (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-expander-new label-p)))))
+  (own/sink (tapi/call-with-cstring label (fn [label-p] (c-gtk-expander-new label-p)))))
 
 (defn new-with-mnemonic
   "gtk_expander_new_with_mnemonic
@@ -63,7 +63,7 @@
   [label]
   (when-not (or (nil? label) (string? label))
     (tapi/bad-argument! "gtk.expander/new-with-mnemonic" "label" :string-or-nil "utf8" label))
-  (own/acquire (tapi/call-with-cstring label (fn [label-p] (c-gtk-expander-new-with-mnemonic label-p)))))
+  (own/sink (tapi/call-with-cstring label (fn [label-p] (c-gtk-expander-new-with-mnemonic label-p)))))
 
 (defn child
   "gtk_expander_get_child

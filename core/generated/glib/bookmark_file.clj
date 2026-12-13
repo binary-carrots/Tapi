@@ -56,7 +56,7 @@
 
 (defn gtype
   "The GType of GBookmarkFile (g_bookmark_file_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-bookmark-file-get-type))
 

@@ -35,7 +35,7 @@
 
 (defn gtype
   "The GType of AdwMultiLayoutView (adw_multi_layout_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-multi-layout-view-get-type))
 
@@ -46,7 +46,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-multi-layout-view-new)))
+  (own/sink (c-adw-multi-layout-view-new)))
 
 (defn add-layout!
   "adw_multi_layout_view_add_layout

@@ -8,6 +8,7 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [glib.enums]
             [gio.errors]))
 
@@ -23,7 +24,7 @@
 
 (defn gtype
   "The GType of GSeekable (g_seekable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-seekable-get-type))
 
@@ -115,3 +116,45 @@
            (finally
              (ffi/free err))))))))
 
+(defn override-can-seek!
+  "GSeekableIface.can_seek, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-seekable-get-type)
+                   (vfunc/descr {:name "Gio.Seekable.can_seek" :offset 24
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-truncate!
+  "GSeekableIface.can_truncate, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-seekable-get-type)
+                   (vfunc/descr {:name "Gio.Seekable.can_truncate" :offset 40
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-tell!
+  "GSeekableIface.tell, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gint64."
+  [iface f]
+  (vfunc/override! iface (c-g-seekable-get-type)
+                   (vfunc/descr {:name "Gio.Seekable.tell" :offset 16
+                                 :args []
+                                 :ret {:ffi :int64 :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GSeekableIface.seek -- virtual function not implemented: it reports a GError
+;;   GSeekableIface.truncate_fn -- virtual function not implemented: it reports a GError

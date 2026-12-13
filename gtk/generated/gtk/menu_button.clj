@@ -63,7 +63,7 @@
 
 (defn gtype
   "The GType of GtkMenuButton (gtk_menu_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-menu-button-get-type))
 
@@ -74,7 +74,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-menu-button-new)))
+  (own/sink (c-gtk-menu-button-new)))
 
 (defn active?
   "gtk_menu_button_get_active

@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of AdwWindowTitle (adw_window_title_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-window-title-get-type))
 
@@ -43,7 +43,7 @@
     (tapi/bad-argument! "adw.window-title/new" "title" :string "utf8" title))
   (when-not (string? subtitle)
     (tapi/bad-argument! "adw.window-title/new" "subtitle" :string "utf8" subtitle))
-  (own/acquire (c-adw-window-title-new title subtitle)))
+  (own/sink (c-adw-window-title-new title subtitle)))
 
 (defn subtitle
   "adw_window_title_get_subtitle

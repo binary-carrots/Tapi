@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GtkGestureSwipe (gtk_gesture_swipe_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-gesture-swipe-get-type))
 

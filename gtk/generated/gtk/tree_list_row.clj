@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GtkTreeListRow (gtk_tree_list_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-tree-list-row-get-type))
 

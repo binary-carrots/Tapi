@@ -8,7 +8,8 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
-            [tapi.ownership :as own]))
+            [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-socket-connectable-get-type "g_socket_connectable_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-socket-connectable-enumerate "g_socket_connectable_enumerate" [:pointer] :pointer)
@@ -19,7 +20,7 @@
 
 (defn gtype
   "The GType of GSocketConnectable (g_socket_connectable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-socket-connectable-get-type))
 
@@ -52,4 +53,43 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.socket-connectable/to-string" "self" :type "GSocketConnectable" self))
     (tapi/take-string (obj/keep-alive (c-g-socket-connectable-to-string self-ptr) self))))
+
+(defn override-enumerate!
+  "GSocketConnectableIface.enumerate, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a SocketAddressEnumerator."
+  [iface f]
+  (vfunc/override! iface (c-g-socket-connectable-get-type)
+                   (vfunc/descr {:name "Gio.SocketConnectable.enumerate" :offset 16
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-proxy-enumerate!
+  "GSocketConnectableIface.proxy_enumerate, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a SocketAddressEnumerator."
+  [iface f]
+  (vfunc/override! iface (c-g-socket-connectable-get-type)
+                   (vfunc/descr {:name "Gio.SocketConnectable.proxy_enumerate" :offset 24
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-to-string!
+  "GSocketConnectableIface.to_string, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-socket-connectable-get-type)
+                   (vfunc/descr {:name "Gio.SocketConnectable.to_string" :offset 32
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
 

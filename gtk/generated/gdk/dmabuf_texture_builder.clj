@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of GdkDmabufTextureBuilder (gdk_dmabuf_texture_builder_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-dmabuf-texture-builder-get-type))
 

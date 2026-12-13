@@ -34,7 +34,7 @@
 
 (defn gtype
   "The GType of AdwInlineViewSwitcher (adw_inline_view_switcher_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-inline-view-switcher-get-type))
 
@@ -45,7 +45,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-inline-view-switcher-new)))
+  (own/sink (c-adw-inline-view-switcher-new)))
 
 (defn can-shrink?
   "adw_inline_view_switcher_get_can_shrink

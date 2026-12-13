@@ -47,7 +47,7 @@
 
 (defn gtype
   "The GType of GdkToplevel (gdk_toplevel_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-toplevel-get-type))
 

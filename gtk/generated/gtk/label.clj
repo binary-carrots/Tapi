@@ -83,7 +83,7 @@
 
 (defn gtype
   "The GType of GtkLabel (gtk_label_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-label-get-type))
 
@@ -96,7 +96,7 @@
   [str]
   (when-not (or (nil? str) (string? str))
     (tapi/bad-argument! "gtk.label/new" "str" :string-or-nil "utf8" str))
-  (own/acquire (tapi/call-with-cstring str (fn [str-p] (c-gtk-label-new str-p)))))
+  (own/sink (tapi/call-with-cstring str (fn [str-p] (c-gtk-label-new str-p)))))
 
 (defn new-with-mnemonic
   "gtk_label_new_with_mnemonic
@@ -105,7 +105,7 @@
   [str]
   (when-not (or (nil? str) (string? str))
     (tapi/bad-argument! "gtk.label/new-with-mnemonic" "str" :string-or-nil "utf8" str))
-  (own/acquire (tapi/call-with-cstring str (fn [str-p] (c-gtk-label-new-with-mnemonic str-p)))))
+  (own/sink (tapi/call-with-cstring str (fn [str-p] (c-gtk-label-new-with-mnemonic str-p)))))
 
 (defn attributes
   "gtk_label_get_attributes

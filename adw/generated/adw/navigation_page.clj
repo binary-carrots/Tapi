@@ -40,7 +40,7 @@
 
 (defn gtype
   "The GType of AdwNavigationPage (adw_navigation_page_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-navigation-page-get-type))
 
@@ -54,7 +54,7 @@
       (tapi/bad-argument! "adw.navigation-page/new" "child" :type "GtkWidget" child))
     (when-not (string? title)
       (tapi/bad-argument! "adw.navigation-page/new" "title" :string "utf8" title))
-    (own/acquire (obj/keep-alive (c-adw-navigation-page-new child-ptr title) child))))
+    (own/sink (obj/keep-alive (c-adw-navigation-page-new child-ptr title) child))))
 
 (defn new-with-tag
   "adw_navigation_page_new_with_tag
@@ -68,7 +68,7 @@
       (tapi/bad-argument! "adw.navigation-page/new-with-tag" "title" :string "utf8" title))
     (when-not (string? tag)
       (tapi/bad-argument! "adw.navigation-page/new-with-tag" "tag" :string "utf8" tag))
-    (own/acquire (obj/keep-alive (c-adw-navigation-page-new-with-tag child-ptr title tag) child))))
+    (own/sink (obj/keep-alive (c-adw-navigation-page-new-with-tag child-ptr title tag) child))))
 
 (defn can-pop?
   "adw_navigation_page_get_can_pop

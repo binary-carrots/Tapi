@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of AdwClampLayout (adw_clamp_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-clamp-layout-get-type))
 

@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GtkIMContextSimple (gtk_im_context_simple_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-im-context-simple-get-type))
 

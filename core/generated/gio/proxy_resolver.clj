@@ -10,6 +10,7 @@
             [tapi.callback :as callback]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-proxy-resolver-get-type "g_proxy_resolver_get_type" [] :size_t)
@@ -32,7 +33,7 @@
 
 (defn gtype
   "The GType of GProxyResolver (g_proxy_resolver_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-proxy-resolver-get-type))
 
@@ -127,3 +128,20 @@
   []
   (own/acquire (c-g-proxy-resolver-get-default)))
 
+(defn override-is-supported!
+  "GProxyResolverInterface.is_supported, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-proxy-resolver-get-type)
+                   (vfunc/descr {:name "Gio.ProxyResolver.is_supported" :offset 16
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GProxyResolverInterface.lookup -- virtual function not implemented: it reports a GError
+;;   GProxyResolverInterface.lookup_async -- virtual function not implemented: an argument described by another
+;;   GProxyResolverInterface.lookup_finish -- virtual function not implemented: it reports a GError

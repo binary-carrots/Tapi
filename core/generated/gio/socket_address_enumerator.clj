@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GSocketAddressEnumerator (g_socket_address_enumerator_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-socket-address-enumerator-get-type))
 

@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GtkTextTag (gtk_text_tag_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-text-tag-get-type))
 

@@ -1,6 +1,6 @@
 # Tapi roadmap
 
-Status as of signals of a class's own. What is left comes
+Status as of interfaces. What is left comes
 first; what is done is summed up at the end, with the details (how, what
 was measured, what was rejected) in [DONE.md](DONE.md). Coverage numbers
 are in [SUPPORT.md](SUPPORT.md).
@@ -12,7 +12,7 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 129 tests, 6920 assertions | no |
+| `jolt -A:dev run -m runner` | 129 tests, 6924 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 40 | yes |
@@ -20,6 +20,7 @@ need a display when there is none.
 | `jolt -A:dev run -m it.editor` | 30 | yes |
 | `jolt -A:dev run -m it.gtk-templates` | 43 | yes |
 | `jolt -A:dev run -m it.gtk-signals` | 27 | yes |
+| `jolt -A:dev run -m it.gtk-interfaces` | 23 | yes |
 | `jolt -A:dev run -m it.gtk-vfuncs` | 20 | yes |
 | `jolt -A:dev run -m it.gtk-actions` | 87 | yes |
 | `jolt -A:dev run -m it.gtk-structs` | 28 | yes |
@@ -92,7 +93,10 @@ to calls, handles or signals.
     virtual functions yet
   - default handlers for their signals (Vala's `virtual signal`), and
     detailed ones of their own
-  - implementing interfaces (a Gio.ListModel of your own)
+  - an interface's parent version (`g_type_interface_peek_parent`): a
+    subclass re-implementing an interface cannot call its parent's yet
+  - interfaces other than GListModel whose functions C calls unchecked:
+    `tapi.class`'s `required-functions` lists only GListModel
   - enum, flags and boxed properties; read-only and construct-only
     properties
 - **Actions, the rest:**
@@ -169,10 +173,10 @@ to calls, handles or signals.
   handle for the life of the process (a raw pointer carries no lifetime).
 - **Class state off GTK's thread.** A class's state should change on
   GTK's thread: notify handlers run where the `swap!` runs.
-- **Not yet tested:** whether the queue-and-idle release holds up under
-  load. The stress application releases everything on GTK's thread, so
-  the queue stays empty; a section that drops handles on another thread
-  would cover it.
+- **Releases off GTK's thread, under load.** Every release now goes
+  through the queue and the main loop (see DONE.md, Releases between
+  events), so the stress application runs the queue constantly; no
+  section drops handles on another thread yet.
 
 ### Types
 
@@ -375,6 +379,9 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
   `defclass`).
 - Signals of their own (`tapi.signal/new!`, `:signals` in `defclass`);
   any signal connected and emitted by name (`connect!`, `emit!`).
+- Interfaces (`:implements` in `defclass`, generated `override-x!` for
+  each interface's functions), a GListModel of your own among them, and
+  the interfaces' properties in the state.
 - Actions declared as data (`tapi.action/install!`) on an application, a
   window, a widget, or a group another object owns.
 

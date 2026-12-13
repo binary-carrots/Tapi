@@ -55,7 +55,7 @@
 
 (defn gtype
   "The GType of GtkSpinButton (gtk_spin_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-spin-button-get-type))
 
@@ -73,7 +73,7 @@
       (tapi/bad-argument! "gtk.spin-button/new" "climb-rate" :number "gdouble" climb-rate))
     (when-not (and (integer? digits) (<= 0 digits 4294967295))
       (tapi/bad-argument! "gtk.spin-button/new" "digits" :integer "guint" digits 0 4294967295))
-    (own/acquire (obj/keep-alive (c-gtk-spin-button-new (tapi/->ptr adjustment-ptr) (double climb-rate) digits) adjustment))))
+    (own/sink (obj/keep-alive (c-gtk-spin-button-new (tapi/->ptr adjustment-ptr) (double climb-rate) digits) adjustment))))
 
 (defn new-with-range
   "gtk_spin_button_new_with_range
@@ -86,7 +86,7 @@
     (tapi/bad-argument! "gtk.spin-button/new-with-range" "max" :number "gdouble" max))
   (when-not (number? step)
     (tapi/bad-argument! "gtk.spin-button/new-with-range" "step" :number "gdouble" step))
-  (own/acquire (c-gtk-spin-button-new-with-range (double min) (double max) (double step))))
+  (own/sink (c-gtk-spin-button-new-with-range (double min) (double max) (double step))))
 
 (defn configure!
   "gtk_spin_button_configure

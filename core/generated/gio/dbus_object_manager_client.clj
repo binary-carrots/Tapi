@@ -60,7 +60,7 @@
 
 (defn gtype
   "The GType of GDBusObjectManagerClient (g_dbus_object_manager_client_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-object-manager-client-get-type))
 

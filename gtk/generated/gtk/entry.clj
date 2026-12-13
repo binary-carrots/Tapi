@@ -106,7 +106,7 @@
 
 (defn gtype
   "The GType of GtkEntry (gtk_entry_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-entry-get-type))
 
@@ -115,7 +115,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-entry-new)))
+  (own/sink (c-gtk-entry-new)))
 
 (defn new-with-buffer
   "gtk_entry_new_with_buffer
@@ -125,7 +125,7 @@
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-entry-buffer)]
     (when (nil? buffer-ptr)
       (tapi/bad-argument! "gtk.entry/new-with-buffer" "buffer" :type "GtkEntryBuffer" buffer))
-    (own/acquire (obj/keep-alive (c-gtk-entry-new-with-buffer buffer-ptr) buffer))))
+    (own/sink (obj/keep-alive (c-gtk-entry-new-with-buffer buffer-ptr) buffer))))
 
 (defn activates-default?
   "gtk_entry_get_activates_default

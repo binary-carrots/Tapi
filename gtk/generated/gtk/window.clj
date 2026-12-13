@@ -100,7 +100,7 @@
 
 (defn gtype
   "The GType of GtkWindow (gtk_window_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-window-get-type))
 
@@ -109,7 +109,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-window-new)))
+  (own/sink (c-gtk-window-new)))
 
 (defn close!
   "gtk_window_close

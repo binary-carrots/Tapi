@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of GtkHeaderBar (gtk_header_bar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-header-bar-get-type))
 
@@ -47,7 +47,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-header-bar-new)))
+  (own/sink (c-gtk-header-bar-new)))
 
 (defn decoration-layout
   "gtk_header_bar_get_decoration_layout

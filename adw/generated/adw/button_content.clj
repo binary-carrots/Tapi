@@ -32,7 +32,7 @@
 
 (defn gtype
   "The GType of AdwButtonContent (adw_button_content_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-button-content-get-type))
 
@@ -43,7 +43,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-button-content-new)))
+  (own/sink (c-adw-button-content-new)))
 
 (defn can-shrink?
   "adw_button_content_get_can_shrink

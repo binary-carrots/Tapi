@@ -14,6 +14,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -40,7 +41,7 @@
 
 (defn gtype
   "The GType of GNetworkMonitor (g_network_monitor_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-network-monitor-get-type))
 
@@ -166,3 +167,18 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-network-changed!
+  "GNetworkMonitorInterface.network_changed, for :implements (see tapi.class).
+
+  f: (self, network_available: gboolean)"
+  [iface f]
+  (vfunc/override! iface (c-g-network-monitor-get-type)
+                   (vfunc/descr {:name "Gio.NetworkMonitor.network_changed" :offset 16
+                                 :args [{:ffi :int :marshal :boolean}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GNetworkMonitorInterface.can_reach -- virtual function not implemented: it reports a GError
+;;   GNetworkMonitorInterface.can_reach_async -- virtual function not implemented: an argument described by another
+;;   GNetworkMonitorInterface.can_reach_finish -- virtual function not implemented: it reports a GError

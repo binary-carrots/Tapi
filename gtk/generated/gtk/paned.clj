@@ -44,7 +44,7 @@
 
 (defn gtype
   "The GType of GtkPaned (gtk_paned_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-paned-get-type))
 
@@ -55,7 +55,7 @@
 
   (orientation: Orientation) -> Widget"
   [orientation]
-  (own/acquire (c-gtk-paned-new (tapi/->enum gtk.enums/orientation orientation))))
+  (own/sink (c-gtk-paned-new (tapi/->enum gtk.enums/orientation orientation))))
 
 (defn end-child
   "gtk_paned_get_end_child

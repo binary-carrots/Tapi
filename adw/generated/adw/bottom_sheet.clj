@@ -50,7 +50,7 @@
 
 (defn gtype
   "The GType of AdwBottomSheet (adw_bottom_sheet_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-bottom-sheet-get-type))
 
@@ -61,7 +61,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-bottom-sheet-new)))
+  (own/sink (c-adw-bottom-sheet-new)))
 
 (defn align
   "adw_bottom_sheet_get_align

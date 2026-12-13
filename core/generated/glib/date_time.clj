@@ -64,7 +64,7 @@
 
 (defn gtype
   "The GType of GDateTime (g_date_time_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-date-time-get-type))
 

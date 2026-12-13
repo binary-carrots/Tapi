@@ -6,13 +6,36 @@
   "Gtk.ShortcutManager (GtkShortcutManager), an interface."
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-shortcut-manager-get-type "gtk_shortcut_manager_get_type" [] :size_t)
 
 (defn gtype
   "The GType of GtkShortcutManager (gtk_shortcut_manager_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-shortcut-manager-get-type))
+
+(defn override-add-controller!
+  "GtkShortcutManagerInterface.add_controller, for :implements (see tapi.class).
+
+  f: (self, controller: ShortcutController)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-shortcut-manager-get-type)
+                   (vfunc/descr {:name "Gtk.ShortcutManager.add_controller" :offset 16
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-remove-controller!
+  "GtkShortcutManagerInterface.remove_controller, for :implements (see tapi.class).
+
+  f: (self, controller: ShortcutController)"
+  [iface f]
+  (vfunc/override! iface (c-gtk-shortcut-manager-get-type)
+                   (vfunc/descr {:name "Gtk.ShortcutManager.remove_controller" :offset 24
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
 

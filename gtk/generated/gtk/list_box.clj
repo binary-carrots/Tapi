@@ -98,7 +98,7 @@
 
 (defn gtype
   "The GType of GtkListBox (gtk_list_box_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-list-box-get-type))
 
@@ -109,7 +109,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-list-box-new)))
+  (own/sink (c-gtk-list-box-new)))
 
 (defn append!
   "gtk_list_box_append

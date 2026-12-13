@@ -442,14 +442,29 @@
       (install-handle! p))))
 
 (defn acquire
-  "The canonical handle for a pointer returned with transfer=none (borrowed, or
-  floating): takes a reference of our own with g_object_ref_sink when a new
-  handle is needed. NULL answers nil."
+  "The canonical handle for a borrowed pointer (transfer=none): takes a plain
+  reference of our own with g_object_ref when a new handle is needed. A
+  floating reference is left where it is: it belongs to whoever made the
+  object, and the widget that will parent it sinks it. (Sinking it here
+  took it over: a list view's row is still floating while the factory's
+  setup runs, and its handle, made there as the parent of the row's child,
+  held the row's only reference.) NULL answers nil."
   [p]
   (when-not (ffi/null? p)
     (or (live p)
-        (do (g-object-ref-sink p)
+        (do (g-object-ref p)
             (install-handle! p)))))
+
+(defn sink
+  "The canonical handle for what a constructor returns with transfer=none: a
+  floating object is the caller's to own, as g_object_ref_sink says, so it
+  is adopted; any other object is borrowed (`acquire`). Generated
+  constructors and `tapi.class/new` use it. NULL answers nil."
+  [p]
+  (when-not (ffi/null? p)
+    (if (zero? (g-object-is-floating p))
+      (acquire p)
+      (adopt p))))
 
 (defn hold-by!
   "Records that `holder` holds `child` in C, and answers `child`: while C

@@ -44,7 +44,7 @@
 
 (defn gtype
   "The GType of GtkButton (gtk_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-button-get-type))
 
@@ -53,7 +53,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-button-new)))
+  (own/sink (c-gtk-button-new)))
 
 (defn new-from-icon-name
   "gtk_button_new_from_icon_name
@@ -62,7 +62,7 @@
   [icon-name]
   (when-not (string? icon-name)
     (tapi/bad-argument! "gtk.button/new-from-icon-name" "icon-name" :string "utf8" icon-name))
-  (own/acquire (c-gtk-button-new-from-icon-name icon-name)))
+  (own/sink (c-gtk-button-new-from-icon-name icon-name)))
 
 (defn new-with-label
   "gtk_button_new_with_label
@@ -71,7 +71,7 @@
   [label]
   (when-not (string? label)
     (tapi/bad-argument! "gtk.button/new-with-label" "label" :string "utf8" label))
-  (own/acquire (c-gtk-button-new-with-label label)))
+  (own/sink (c-gtk-button-new-with-label label)))
 
 (defn new-with-mnemonic
   "gtk_button_new_with_mnemonic
@@ -80,7 +80,7 @@
   [label]
   (when-not (string? label)
     (tapi/bad-argument! "gtk.button/new-with-mnemonic" "label" :string "utf8" label))
-  (own/acquire (c-gtk-button-new-with-mnemonic label)))
+  (own/sink (c-gtk-button-new-with-mnemonic label)))
 
 (defn can-shrink?
   "gtk_button_get_can_shrink

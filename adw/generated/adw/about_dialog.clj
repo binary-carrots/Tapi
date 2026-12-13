@@ -76,7 +76,7 @@
 
 (defn gtype
   "The GType of AdwAboutDialog (adw_about_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-about-dialog-get-type))
 
@@ -87,7 +87,7 @@
 
   () -> Dialog"
   []
-  (own/acquire (c-adw-about-dialog-new)))
+  (own/sink (c-adw-about-dialog-new)))
 
 (defn new-from-appdata
   "adw_about_dialog_new_from_appdata
@@ -98,7 +98,7 @@
     (tapi/bad-argument! "adw.about-dialog/new-from-appdata" "resource-path" :string "utf8" resource-path))
   (when-not (or (nil? release-notes-version) (string? release-notes-version))
     (tapi/bad-argument! "adw.about-dialog/new-from-appdata" "release-notes-version" :string-or-nil "utf8" release-notes-version))
-  (own/acquire (tapi/call-with-cstring release-notes-version (fn [release-notes-version-p] (c-adw-about-dialog-new-from-appdata resource-path release-notes-version-p)))))
+  (own/sink (tapi/call-with-cstring release-notes-version (fn [release-notes-version-p] (c-adw-about-dialog-new-from-appdata resource-path release-notes-version-p)))))
 
 (defn add-acknowledgement-section!
   "adw_about_dialog_add_acknowledgement_section

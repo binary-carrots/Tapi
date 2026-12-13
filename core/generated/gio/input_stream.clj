@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GInputStream (g_input_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-input-stream-get-type))
 

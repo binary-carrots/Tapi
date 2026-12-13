@@ -58,7 +58,7 @@
 
 (defn gtype
   "The GType of AdwWrapBox (adw_wrap_box_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-wrap-box-get-type))
 
@@ -67,7 +67,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-wrap-box-new)))
+  (own/sink (c-adw-wrap-box-new)))
 
 (defn append!
   "adw_wrap_box_append

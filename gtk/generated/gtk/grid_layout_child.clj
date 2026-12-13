@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkGridLayoutChild (gtk_grid_layout_child_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-grid-layout-child-get-type))
 

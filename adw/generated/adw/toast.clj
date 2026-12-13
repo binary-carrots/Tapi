@@ -43,7 +43,7 @@
 
 (defn gtype
   "The GType of AdwToast (adw_toast_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-toast-get-type))
 

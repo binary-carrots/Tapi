@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of GtkGesturePan (gtk_gesture_pan_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-gesture-pan-get-type))
 

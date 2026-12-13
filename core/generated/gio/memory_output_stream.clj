@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GMemoryOutputStream (g_memory_output_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-memory-output-stream-get-type))
 

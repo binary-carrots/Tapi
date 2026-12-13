@@ -192,6 +192,19 @@
                         [:signal-flags :uint32] [:return-type :size_t] [:n-params :uint32]
                         [:param-types :pointer]]]))
 
+;; struct GTypeInterface { GType g_type; GType g_instance_type; }, at the
+;; start of every interface structure: the interface, and the type whose
+;; implementation this structure is
+(def type-interface (ffi/layout [:struct [[:g-type :size_t] [:g-instance-type :size_t]]]))
+(def interface-instance-type "GTypeInterface.g_instance_type, a :size_t"
+  (ffi/field-offset type-interface :g-instance-type))
+
+;; struct GListModelInterface { GTypeInterface g_iface; get_item_type;
+;;   get_n_items; get_item; }: the functions an implementation must have
+(def list-model-interface
+  (ffi/layout [:struct [[:g-iface :size_t] [:g-instance-type :size_t] [:get-item-type :pointer]
+                        [:get-n-items :pointer] [:get-item :pointer]]]))
+
 ;; struct GInterfaceInfo { interface_init; interface_finalize; gpointer interface_data; }
 (def interface-info (ffi/layout [:struct [[:init :pointer] [:finalize :pointer] [:data :pointer]]]))
 

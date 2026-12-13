@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of AdwTabButton (adw_tab_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-tab-button-get-type))
 
@@ -39,7 +39,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-tab-button-new)))
+  (own/sink (c-adw-tab-button-new)))
 
 (defn view
   "adw_tab_button_get_view

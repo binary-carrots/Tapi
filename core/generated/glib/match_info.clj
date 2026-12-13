@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GMatchInfo (g_match_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-match-info-get-type))
 

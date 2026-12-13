@@ -9,7 +9,8 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
-            [tapi.signal :as signal]))
+            [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-dbus-object-manager-get-type "g_dbus_object_manager_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-dbus-object-manager-get-interface "g_dbus_object_manager_get_interface" [:pointer :string :string] :pointer)
@@ -21,7 +22,7 @@
 
 (defn gtype
   "The GType of GDBusObjectManager (g_dbus_object_manager_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-object-manager-get-type))
 
@@ -107,3 +108,76 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-get-interface!
+  "GDBusObjectManagerIface.get_interface, for :implements (see tapi.class).
+
+  f: (self, object_path: utf8, interface_name: utf8)
+
+  f answers a DBusInterface."
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-manager-get-type)
+                   (vfunc/descr {:name "Gio.DBusObjectManager.get_interface" :offset 40
+                                 :args [{:ffi :string :marshal :string} {:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-object!
+  "GDBusObjectManagerIface.get_object, for :implements (see tapi.class).
+
+  f: (self, object_path: utf8)
+
+  f answers a DBusObject."
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-manager-get-type)
+                   (vfunc/descr {:name "Gio.DBusObjectManager.get_object" :offset 32
+                                 :args [{:ffi :string :marshal :string}]
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-interface-added!
+  "GDBusObjectManagerIface.interface_added, for :implements (see tapi.class).
+
+  f: (self, object: DBusObject, interface_: DBusInterface)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-manager-get-type)
+                   (vfunc/descr {:name "Gio.DBusObjectManager.interface_added" :offset 64
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-interface-removed!
+  "GDBusObjectManagerIface.interface_removed, for :implements (see tapi.class).
+
+  f: (self, object: DBusObject, interface_: DBusInterface)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-manager-get-type)
+                   (vfunc/descr {:name "Gio.DBusObjectManager.interface_removed" :offset 72
+                                 :args [{:ffi :pointer :marshal :object} {:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-object-added!
+  "GDBusObjectManagerIface.object_added, for :implements (see tapi.class).
+
+  f: (self, object: DBusObject)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-manager-get-type)
+                   (vfunc/descr {:name "Gio.DBusObjectManager.object_added" :offset 48
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-object-removed!
+  "GDBusObjectManagerIface.object_removed, for :implements (see tapi.class).
+
+  f: (self, object: DBusObject)"
+  [iface f]
+  (vfunc/override! iface (c-g-dbus-object-manager-get-type)
+                   (vfunc/descr {:name "Gio.DBusObjectManager.object_removed" :offset 56
+                                 :args [{:ffi :pointer :marshal :object}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GDBusObjectManagerIface.get_object_path -- virtual function not implemented: result string
+;;   GDBusObjectManagerIface.get_objects -- virtual function not implemented: result container

@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of GdkGrabBrokenEvent (gdk_grab_broken_event_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-grab-broken-event-get-type))
 

@@ -49,7 +49,7 @@
 
 (defn gtype
   "The GType of AdwSplitButton (adw_split_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-split-button-get-type))
 
@@ -60,7 +60,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-split-button-new)))
+  (own/sink (c-adw-split-button-new)))
 
 (defn can-shrink?
   "adw_split_button_get_can_shrink

@@ -47,7 +47,7 @@
 
 (defn gtype
   "The GType of GListStore (g_list_store_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-list-store-get-type))
 

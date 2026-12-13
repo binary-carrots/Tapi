@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GLoadableIcon (g_loadable_icon_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-loadable-icon-get-type))
 
@@ -115,3 +115,7 @@
           (ffi/free type-out)
           (ffi/free err))))))
 
+;; Skipped (not generated yet):
+;;   GLoadableIconIface.load -- virtual function not implemented: it reports a GError
+;;   GLoadableIconIface.load_async -- virtual function not implemented: an argument described by another
+;;   GLoadableIconIface.load_finish -- virtual function not implemented: it reports a GError

@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GdkCicpParams (gdk_cicp_params_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-cicp-params-get-type))
 

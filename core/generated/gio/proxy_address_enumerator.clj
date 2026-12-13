@@ -14,7 +14,7 @@
 
 (defn gtype
   "The GType of GProxyAddressEnumerator (g_proxy_address_enumerator_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-proxy-address-enumerator-get-type))
 

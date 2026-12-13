@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of PangoTabArray (pango_tab_array_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-pango-tab-array-get-type))
 

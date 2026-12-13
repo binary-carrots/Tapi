@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GtkBoolFilter (gtk_bool_filter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-bool-filter-get-type))
 

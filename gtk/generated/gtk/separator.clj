@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GtkSeparator (gtk_separator_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-separator-get-type))
 
@@ -34,5 +34,5 @@
 
   (orientation: Orientation) -> Widget"
   [orientation]
-  (own/acquire (c-gtk-separator-new (tapi/->enum gtk.enums/orientation orientation))))
+  (own/sink (c-gtk-separator-new (tapi/->enum gtk.enums/orientation orientation))))
 

@@ -49,7 +49,7 @@
 
 (defn gtype
   "The GType of GtkStack (gtk_stack_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-stack-get-type))
 
@@ -60,7 +60,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-stack-new)))
+  (own/sink (c-gtk-stack-new)))
 
 (defn add-child
   "gtk_stack_add_child

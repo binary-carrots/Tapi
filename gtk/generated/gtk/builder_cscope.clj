@@ -20,7 +20,7 @@
 
 (defn gtype
   "The GType of GtkBuilderCScope (gtk_builder_cscope_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-builder-cscope-get-type))
 

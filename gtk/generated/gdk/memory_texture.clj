@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GdkMemoryTexture (gdk_memory_texture_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-memory-texture-get-type))
 

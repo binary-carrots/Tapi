@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GMenuAttributeIter (g_menu_attribute_iter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-menu-attribute-iter-get-type))
 

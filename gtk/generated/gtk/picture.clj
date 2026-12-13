@@ -45,7 +45,7 @@
 
 (defn gtype
   "The GType of GtkPicture (gtk_picture_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-picture-get-type))
 
@@ -54,7 +54,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-picture-new)))
+  (own/sink (c-gtk-picture-new)))
 
 (defn new-for-file
   "gtk_picture_new_for_file
@@ -64,7 +64,7 @@
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (and (some? file) (nil? file-ptr))
       (tapi/bad-argument! "gtk.picture/new-for-file" "file" :type "GFile" file))
-    (own/acquire (obj/keep-alive (c-gtk-picture-new-for-file (tapi/->ptr file-ptr)) file))))
+    (own/sink (obj/keep-alive (c-gtk-picture-new-for-file (tapi/->ptr file-ptr)) file))))
 
 (defn new-for-filename
   "gtk_picture_new_for_filename
@@ -73,7 +73,7 @@
   [filename]
   (when-not (or (nil? filename) (string? filename))
     (tapi/bad-argument! "gtk.picture/new-for-filename" "filename" :string-or-nil "filename" filename))
-  (own/acquire (tapi/call-with-cstring filename (fn [filename-p] (c-gtk-picture-new-for-filename filename-p)))))
+  (own/sink (tapi/call-with-cstring filename (fn [filename-p] (c-gtk-picture-new-for-filename filename-p)))))
 
 (defn new-for-paintable
   "gtk_picture_new_for_paintable
@@ -83,7 +83,7 @@
   (let [paintable-ptr (obj/checked-ptr paintable tc-gdk-paintable)]
     (when (and (some? paintable) (nil? paintable-ptr))
       (tapi/bad-argument! "gtk.picture/new-for-paintable" "paintable" :type "GdkPaintable" paintable))
-    (own/acquire (obj/keep-alive (c-gtk-picture-new-for-paintable (tapi/->ptr paintable-ptr)) paintable))))
+    (own/sink (obj/keep-alive (c-gtk-picture-new-for-paintable (tapi/->ptr paintable-ptr)) paintable))))
 
 (defn new-for-resource
   "gtk_picture_new_for_resource
@@ -92,7 +92,7 @@
   [resource-path]
   (when-not (or (nil? resource-path) (string? resource-path))
     (tapi/bad-argument! "gtk.picture/new-for-resource" "resource-path" :string-or-nil "utf8" resource-path))
-  (own/acquire (tapi/call-with-cstring resource-path (fn [resource-path-p] (c-gtk-picture-new-for-resource resource-path-p)))))
+  (own/sink (tapi/call-with-cstring resource-path (fn [resource-path-p] (c-gtk-picture-new-for-resource resource-path-p)))))
 
 (defn alternative-text
   "gtk_picture_get_alternative_text

@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GtkSwitch (gtk_switch_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-switch-get-type))
 
@@ -40,7 +40,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-switch-new)))
+  (own/sink (c-gtk-switch-new)))
 
 (defn active?
   "gtk_switch_get_active

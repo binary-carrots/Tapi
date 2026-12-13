@@ -56,7 +56,7 @@
 
 (defn gtype
   "The GType of graphene_rect_t (graphene_rect_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-graphene-rect-get-type))
 

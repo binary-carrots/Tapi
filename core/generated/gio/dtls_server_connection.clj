@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GDtlsServerConnection (g_dtls_server_connection_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dtls-server-connection-get-type))
 

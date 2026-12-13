@@ -37,7 +37,7 @@
 
 (defn gtype
   "The GType of AdwApplicationWindow (adw_application_window_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-application-window-get-type))
 
@@ -49,7 +49,7 @@
   (let [app-ptr (obj/checked-ptr app tc-gtk-application)]
     (when (nil? app-ptr)
       (tapi/bad-argument! "adw.application-window/new" "app" :type "GtkApplication" app))
-    (own/acquire (obj/keep-alive (c-adw-application-window-new app-ptr) app))))
+    (own/sink (obj/keep-alive (c-adw-application-window-new app-ptr) app))))
 
 (defn add-breakpoint!
   "adw_application_window_add_breakpoint

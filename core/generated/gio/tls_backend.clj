@@ -8,7 +8,8 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.object :as obj]
-            [tapi.ownership :as own]))
+            [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]))
 
 (ffi/defcfn ^:private c-g-tls-backend-get-type "g_tls_backend_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-tls-backend-get-certificate-type "g_tls_backend_get_certificate_type" [:pointer] :size_t)
@@ -28,7 +29,7 @@
 
 (defn gtype
   "The GType of GTlsBackend (g_tls_backend_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-tls-backend-get-type))
 
@@ -142,4 +143,43 @@
   () -> TlsBackend"
   []
   (own/acquire (c-g-tls-backend-get-default)))
+
+(defn override-get-default-database!
+  "GTlsBackendInterface.get_default_database, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a TlsDatabase."
+  [iface f]
+  (vfunc/override! iface (c-g-tls-backend-get-type)
+                   (vfunc/descr {:name "Gio.TlsBackend.get_default_database" :offset 56
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-supports-dtls!
+  "GTlsBackendInterface.supports_dtls, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-tls-backend-get-type)
+                   (vfunc/descr {:name "Gio.TlsBackend.supports_dtls" :offset 64
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-supports-tls!
+  "GTlsBackendInterface.supports_tls, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-tls-backend-get-type)
+                   (vfunc/descr {:name "Gio.TlsBackend.supports_tls" :offset 16
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
 

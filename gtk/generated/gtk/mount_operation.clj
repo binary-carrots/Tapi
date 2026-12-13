@@ -28,7 +28,7 @@
 
 (defn gtype
   "The GType of GtkMountOperation (gtk_mount_operation_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-mount-operation-get-type))
 

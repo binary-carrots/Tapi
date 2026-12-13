@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GDBusObjectSkeleton (g_dbus_object_skeleton_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-object-skeleton-get-type))
 

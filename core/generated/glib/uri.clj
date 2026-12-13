@@ -50,7 +50,7 @@
 
 (defn gtype
   "The GType of GUri (g_uri_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-uri-get-type))
 

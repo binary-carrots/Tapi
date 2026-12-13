@@ -44,7 +44,7 @@
 
 (defn gtype
   "The GType of GtkDirectoryList (gtk_directory_list_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-directory-list-get-type))
 

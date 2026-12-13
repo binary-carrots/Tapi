@@ -32,7 +32,7 @@
 
 (defn gtype
   "The GType of GtkGraphicsOffload (gtk_graphics_offload_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-graphics-offload-get-type))
 
@@ -44,7 +44,7 @@
   (let [child-ptr (obj/checked-ptr child tc-gtk-widget)]
     (when (and (some? child) (nil? child-ptr))
       (tapi/bad-argument! "gtk.graphics-offload/new" "child" :type "GtkWidget" child))
-    (own/acquire (obj/keep-alive (c-gtk-graphics-offload-new (tapi/->ptr child-ptr)) child))))
+    (own/sink (obj/keep-alive (c-gtk-graphics-offload-new (tapi/->ptr child-ptr)) child))))
 
 (defn black-background?
   "gtk_graphics_offload_get_black_background

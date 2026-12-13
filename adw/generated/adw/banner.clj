@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of AdwBanner (adw_banner_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-banner-get-type))
 
@@ -49,7 +49,7 @@
   [title]
   (when-not (string? title)
     (tapi/bad-argument! "adw.banner/new" "title" :string "utf8" title))
-  (own/acquire (c-adw-banner-new title)))
+  (own/sink (c-adw-banner-new title)))
 
 (defn button-label
   "adw_banner_get_button_label

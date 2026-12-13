@@ -23,7 +23,7 @@
 
 (defn gtype
   "The GType of GdkDeviceTool (gdk_device_tool_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-device-tool-get-type))
 

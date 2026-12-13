@@ -66,7 +66,7 @@
 
 (defn gtype
   "The GType of GtkPrintJob (gtk_print_job_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-print-job-get-type))
 

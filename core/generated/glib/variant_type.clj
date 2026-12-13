@@ -42,7 +42,7 @@
 
 (defn gtype
   "The GType of GVariantType (g_variant_type_get_gtype),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-variant-type-get-gtype))
 

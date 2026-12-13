@@ -19,7 +19,7 @@
 
 (defn gtype
   "The GType of GtkPrintSetup (gtk_print_setup_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-print-setup-get-type))
 

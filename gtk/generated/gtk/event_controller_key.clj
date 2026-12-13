@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkEventControllerKey (gtk_event_controller_key_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-event-controller-key-get-type))
 

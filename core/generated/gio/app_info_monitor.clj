@@ -18,7 +18,7 @@
 
 (defn gtype
   "The GType of GAppInfoMonitor (g_app_info_monitor_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-app-info-monitor-get-type))
 

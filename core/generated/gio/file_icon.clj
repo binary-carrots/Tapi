@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GFileIcon (g_file_icon_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-file-icon-get-type))
 

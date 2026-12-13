@@ -11,6 +11,7 @@
   (:require [jolt.ffi :as ffi]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gio.enums]))
 
 (ffi/defcfn ^:private c-g-memory-monitor-get-type "g_memory_monitor_get_type" [] :size_t)
@@ -18,7 +19,7 @@
 
 (defn gtype
   "The GType of GMemoryMonitor (g_memory_monitor_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-memory-monitor-get-type))
 
@@ -36,5 +37,16 @@
   (signal/connect! self "low-memory-warning"
                    (signal/sig {:args [{:ffi :int :marshal :enum :table gio.enums/memory-monitor-warning-level}]
                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-low-memory-warning!
+  "GMemoryMonitorInterface.low_memory_warning, for :implements (see tapi.class).
+
+  f: (self, level: MemoryMonitorWarningLevel)"
+  [iface f]
+  (vfunc/override! iface (c-g-memory-monitor-get-type)
+                   (vfunc/descr {:name "Gio.MemoryMonitor.low_memory_warning" :offset 16
+                                 :args [{:ffi :int :marshal :enum :table gio.enums/memory-monitor-warning-level}]
+                                 :ret {:ffi :void :marshal :none}})
                    f))
 

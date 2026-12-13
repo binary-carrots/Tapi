@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkBoxLayout (gtk_box_layout_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-box-layout-get-type))
 

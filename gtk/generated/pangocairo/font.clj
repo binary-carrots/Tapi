@@ -21,7 +21,7 @@
 
 (defn gtype
   "The GType of PangoCairoFont (pango_cairo_font_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-pango-cairo-font-get-type))
 

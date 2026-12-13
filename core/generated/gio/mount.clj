@@ -11,6 +11,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [gio.enums]
             [gio.errors]))
 
@@ -53,7 +54,7 @@
 
 (defn gtype
   "The GType of GMount (g_mount_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-mount-get-type))
 
@@ -434,3 +435,177 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-can-eject!
+  "GMountIface.can_eject, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.can_eject" :offset 88
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-can-unmount!
+  "GMountIface.can_unmount, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.can_unmount" :offset 80
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-changed!
+  "GMountIface.changed, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.changed" :offset 16
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-get-default-location!
+  "GMountIface.get_default_location, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a File."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_default_location" :offset 208
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-drive!
+  "GMountIface.get_drive, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Drive."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_drive" :offset 72
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-icon!
+  "GMountIface.get_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_icon" :offset 48
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-name!
+  "GMountIface.get_name, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_name" :offset 40
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-root!
+  "GMountIface.get_root, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a File."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_root" :offset 32
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-symbolic-icon!
+  "GMountIface.get_symbolic_icon, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Icon."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_symbolic_icon" :offset 224
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-uuid!
+  "GMountIface.get_uuid, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a utf8."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_uuid" :offset 56
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :string-owned}})
+                   f))
+
+(defn override-get-volume!
+  "GMountIface.get_volume, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a Volume."
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.get_volume" :offset 64
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-pre-unmount!
+  "GMountIface.pre_unmount, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.pre_unmount" :offset 168
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn override-unmounted!
+  "GMountIface.unmounted, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-mount-get-type)
+                   (vfunc/descr {:name "Gio.Mount.unmounted" :offset 24
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GMountIface.eject_with_operation -- virtual function not implemented: an argument described by another
+;;   GMountIface.eject_with_operation_finish -- virtual function not implemented: it reports a GError
+;;   GMountIface.get_sort_key -- virtual function not implemented: result string
+;;   GMountIface.guess_content_type -- virtual function not implemented: an argument described by another
+;;   GMountIface.guess_content_type_finish -- virtual function not implemented: it reports a GError
+;;   GMountIface.guess_content_type_sync -- virtual function not implemented: it reports a GError
+;;   GMountIface.remount -- virtual function not implemented: an argument described by another
+;;   GMountIface.remount_finish -- virtual function not implemented: it reports a GError
+;;   GMountIface.unmount_with_operation -- virtual function not implemented: an argument described by another
+;;   GMountIface.unmount_with_operation_finish -- virtual function not implemented: it reports a GError

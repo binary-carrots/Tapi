@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GtkShortcut (gtk_shortcut_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-shortcut-get-type))
 

@@ -40,7 +40,7 @@
 
 (defn gtype
   "The GType of GskRenderReplay (gsk_render_replay_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-render-replay-get-type))
 

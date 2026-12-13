@@ -19,7 +19,7 @@
 
 (defn gtype
   "The GType of GdkButtonEvent (gdk_button_event_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-button-event-get-type))
 

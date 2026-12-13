@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GskPasteNode (gsk_paste_node_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-paste-node-get-type))
 

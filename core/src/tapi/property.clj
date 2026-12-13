@@ -393,10 +393,19 @@
 (defn check-type!
   "Throws through `bad`, (bad expected & [data got]), when `x` cannot be
   stored in a GValue of GType `t`; numbers are checked against the range of
-  their C type. Public for tapi.signal, which checks a signal's arguments."
+  their C type, enums and flags against their members. Public for
+  tapi.signal and tapi.class, which check before anything is stored."
   [t x bad]
   (let [k (kind t)]
-    (check-kind t k (type-ranges k) x bad)))
+    (case k
+      (:enum :flags)
+      (try ((if (= :enum k) tapi/->enum tapi/->flags) (table t) x)
+           (catch Exception e
+             (let [{:keys [expected did-you-mean]} (ex-data e)]
+               (bad (str (if (= :flags k) "a set of " "one of ") (pr-str (seq expected))
+                         (when did-you-mean (str " (did you mean " did-you-mean "?)")))
+                    (cond-> {:expected expected} did-you-mean (assoc :did-you-mean did-you-mean))))))
+      (check-kind t k (type-ranges k) x bad))))
 
 (defn- pointer-of [x]
   (or (obj/ptr x)

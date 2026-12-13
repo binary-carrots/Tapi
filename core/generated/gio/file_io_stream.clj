@@ -42,7 +42,7 @@
 
 (defn gtype
   "The GType of GFileIOStream (g_file_io_stream_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-file-io-stream-get-type))
 

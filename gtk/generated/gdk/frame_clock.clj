@@ -32,7 +32,7 @@
 
 (defn gtype
   "The GType of GdkFrameClock (gdk_frame_clock_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-frame-clock-get-type))
 

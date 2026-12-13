@@ -74,7 +74,7 @@
 
 (defn gtype
   "The GType of GDBusProxy (g_dbus_proxy_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-proxy-get-type))
 

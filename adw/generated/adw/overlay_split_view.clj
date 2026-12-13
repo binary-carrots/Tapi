@@ -51,7 +51,7 @@
 
 (defn gtype
   "The GType of AdwOverlaySplitView (adw_overlay_split_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-overlay-split-view-get-type))
 
@@ -62,7 +62,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-overlay-split-view-new)))
+  (own/sink (c-adw-overlay-split-view-new)))
 
 (defn collapsed?
   "adw_overlay_split_view_get_collapsed

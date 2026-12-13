@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of AdwStatusPage (adw_status_page_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-status-page-get-type))
 
@@ -47,7 +47,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-status-page-new)))
+  (own/sink (c-adw-status-page-new)))
 
 (defn child
   "adw_status_page_get_child

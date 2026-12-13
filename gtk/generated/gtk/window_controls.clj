@@ -32,7 +32,7 @@
 
 (defn gtype
   "The GType of GtkWindowControls (gtk_window_controls_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-window-controls-get-type))
 
@@ -41,7 +41,7 @@
 
   (side: PackType) -> Widget"
   [side]
-  (own/acquire (c-gtk-window-controls-new (tapi/->enum gtk.enums/pack-type side))))
+  (own/sink (c-gtk-window-controls-new (tapi/->enum gtk.enums/pack-type side))))
 
 (defn decoration-layout
   "gtk_window_controls_get_decoration_layout

@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkFlowBoxChild (gtk_flow_box_child_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-flow-box-child-get-type))
 
@@ -42,7 +42,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-flow-box-child-new)))
+  (own/sink (c-gtk-flow-box-child-new)))
 
 (defn changed!
   "gtk_flow_box_child_changed

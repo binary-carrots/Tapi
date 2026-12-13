@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of AdwButtonRow (adw_button_row_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-button-row-get-type))
 
@@ -41,7 +41,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-button-row-new)))
+  (own/sink (c-adw-button-row-new)))
 
 (defn end-icon-name
   "adw_button_row_get_end_icon_name

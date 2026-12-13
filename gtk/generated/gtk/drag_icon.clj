@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkDragIcon (gtk_drag_icon_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-drag-icon-get-type))
 
@@ -45,7 +45,7 @@
   (let [drag-ptr (obj/checked-ptr drag tc-gdk-drag)]
     (when (nil? drag-ptr)
       (tapi/bad-argument! "gtk.drag-icon/get-for-drag" "drag" :type "GdkDrag" drag))
-    (own/acquire (obj/keep-alive (c-gtk-drag-icon-get-for-drag drag-ptr) drag))))
+    (own/sink (obj/keep-alive (c-gtk-drag-icon-get-for-drag drag-ptr) drag))))
 
 (defn child
   "gtk_drag_icon_get_child

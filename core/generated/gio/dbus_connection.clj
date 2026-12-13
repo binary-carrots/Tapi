@@ -122,7 +122,7 @@
 
 (defn gtype
   "The GType of GDBusConnection (g_dbus_connection_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-connection-get-type))
 

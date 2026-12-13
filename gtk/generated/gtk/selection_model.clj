@@ -13,6 +13,7 @@
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-bitset-get-type "gtk_bitset_get_type" [] :size_t)
@@ -33,7 +34,7 @@
 
 (defn gtype
   "The GType of GtkSelectionModel (gtk_selection_model_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-selection-model-get-type))
 
@@ -183,3 +184,109 @@
                                 :ret {:ffi :void :marshal :none}})
                    f))
 
+(defn override-is-selected!
+  "GtkSelectionModelInterface.is_selected, for :implements (see tapi.class).
+
+  f: (self, position: guint)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.is_selected" :offset 16
+                                 :args [{:ffi :uint :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-select-all!
+  "GtkSelectionModelInterface.select_all, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.select_all" :offset 64
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-select-item!
+  "GtkSelectionModelInterface.select_item, for :implements (see tapi.class).
+
+  f: (self, position: guint, unselect_rest: gboolean)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.select_item" :offset 32
+                                 :args [{:ffi :uint :marshal :none} {:ffi :int :marshal :boolean}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-select-range!
+  "GtkSelectionModelInterface.select_range, for :implements (see tapi.class).
+
+  f: (self, position: guint, n_items: guint, unselect_rest: gboolean)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.select_range" :offset 48
+                                 :args [{:ffi :uint :marshal :none} {:ffi :uint :marshal :none} {:ffi :int :marshal :boolean}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-set-selection!
+  "GtkSelectionModelInterface.set_selection, for :implements (see tapi.class).
+
+  f: (self, selected: Bitset, mask: Bitset)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.set_selection" :offset 80
+                                 :args [{:ffi :pointer :marshal :record :gtype (c-gtk-bitset-get-type)} {:ffi :pointer :marshal :record :gtype (c-gtk-bitset-get-type)}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-unselect-all!
+  "GtkSelectionModelInterface.unselect_all, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.unselect_all" :offset 72
+                                 :args []
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-unselect-item!
+  "GtkSelectionModelInterface.unselect_item, for :implements (see tapi.class).
+
+  f: (self, position: guint)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.unselect_item" :offset 40
+                                 :args [{:ffi :uint :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+(defn override-unselect-range!
+  "GtkSelectionModelInterface.unselect_range, for :implements (see tapi.class).
+
+  f: (self, position: guint, n_items: guint)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-gtk-selection-model-get-type)
+                   (vfunc/descr {:name "Gtk.SelectionModel.unselect_range" :offset 56
+                                 :args [{:ffi :uint :marshal :none} {:ffi :uint :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   GtkSelectionModelInterface.get_selection_in_range -- virtual function not implemented: result record

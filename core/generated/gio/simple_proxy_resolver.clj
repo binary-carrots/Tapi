@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of GSimpleProxyResolver (g_simple_proxy_resolver_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-simple-proxy-resolver-get-type))
 

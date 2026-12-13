@@ -9,6 +9,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-async-result-get-type "g_async_result_get_type" [] :size_t)
@@ -21,7 +22,7 @@
 
 (defn gtype
   "The GType of GAsyncResult (g_async_result_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-async-result-get-type))
 
@@ -70,4 +71,43 @@
           (tapi/gboolean->bool ret))
         (finally
           (ffi/free err))))))
+
+(defn override-get-source-object!
+  "GAsyncResultIface.get_source_object, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a GObject.Object."
+  [iface f]
+  (vfunc/override! iface (c-g-async-result-get-type)
+                   (vfunc/descr {:name "Gio.AsyncResult.get_source_object" :offset 24
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :object :transfer :full}})
+                   f))
+
+(defn override-get-user-data!
+  "GAsyncResultIface.get_user_data, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gpointer."
+  [iface f]
+  (vfunc/override! iface (c-g-async-result-get-type)
+                   (vfunc/descr {:name "Gio.AsyncResult.get_user_data" :offset 16
+                                 :args []
+                                 :ret {:ffi :pointer :marshal :none}})
+                   f))
+
+(defn override-is-tagged!
+  "GAsyncResultIface.is_tagged, for :implements (see tapi.class).
+
+  f: (self, source_tag: gpointer)
+
+  f answers a gboolean."
+  [iface f]
+  (vfunc/override! iface (c-g-async-result-get-type)
+                   (vfunc/descr {:name "Gio.AsyncResult.is_tagged" :offset 32
+                                 :args [{:ffi :pointer :marshal :none}]
+                                 :ret {:ffi :int :marshal :boolean}})
+                   f))
 

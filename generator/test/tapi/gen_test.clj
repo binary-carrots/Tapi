@@ -430,8 +430,8 @@
   (testing "requires the ownership namespaces"
     (is (has? "[tapi.object :as obj]"))
     (is (has? "[tapi.ownership :as own]")))
-  (testing "constructors (transfer=none, maybe floating) go through acquire"
-    (is (has? "(own/acquire (c-demo-thing-new))")))
+  (testing "constructors (transfer=none, maybe floating) go through sink"
+    (is (has? "(own/sink (c-demo-thing-new))")))
   (testing "transfer=full returns are adopted"
     (is (has? "(own/adopt (obj/keep-alive (c-demo-thing-dup-parent self-ptr) self))")))
   (testing "the instance is unwrapped"

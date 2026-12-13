@@ -29,7 +29,7 @@
 
 (defn gtype
   "The GType of GtkScrollbar (gtk_scrollbar_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-scrollbar-get-type))
 
@@ -43,7 +43,7 @@
   (let [adjustment-ptr (obj/checked-ptr adjustment tc-gtk-adjustment)]
     (when (and (some? adjustment) (nil? adjustment-ptr))
       (tapi/bad-argument! "gtk.scrollbar/new" "adjustment" :type "GtkAdjustment" adjustment))
-    (own/acquire (obj/keep-alive (c-gtk-scrollbar-new (tapi/->enum gtk.enums/orientation orientation) (tapi/->ptr adjustment-ptr)) adjustment))))
+    (own/sink (obj/keep-alive (c-gtk-scrollbar-new (tapi/->enum gtk.enums/orientation orientation) (tapi/->ptr adjustment-ptr)) adjustment))))
 
 (defn adjustment
   "gtk_scrollbar_get_adjustment

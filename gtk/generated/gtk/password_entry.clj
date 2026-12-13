@@ -30,7 +30,7 @@
 
 (defn gtype
   "The GType of GtkPasswordEntry (gtk_password_entry_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-password-entry-get-type))
 
@@ -39,7 +39,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-password-entry-new)))
+  (own/sink (c-gtk-password-entry-new)))
 
 (defn extra-menu
   "gtk_password_entry_get_extra_menu

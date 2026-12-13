@@ -33,7 +33,7 @@
 
 (defn gtype
   "The GType of GtkViewport (gtk_viewport_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-viewport-get-type))
 
@@ -50,7 +50,7 @@
       (tapi/bad-argument! "gtk.viewport/new" "hadjustment" :type "GtkAdjustment" hadjustment))
     (when (and (some? vadjustment) (nil? vadjustment-ptr))
       (tapi/bad-argument! "gtk.viewport/new" "vadjustment" :type "GtkAdjustment" vadjustment))
-    (own/acquire (obj/keep-alive (c-gtk-viewport-new (tapi/->ptr hadjustment-ptr) (tapi/->ptr vadjustment-ptr)) hadjustment vadjustment))))
+    (own/sink (obj/keep-alive (c-gtk-viewport-new (tapi/->ptr hadjustment-ptr) (tapi/->ptr vadjustment-ptr)) hadjustment vadjustment))))
 
 (defn child
   "gtk_viewport_get_child

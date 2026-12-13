@@ -16,7 +16,7 @@
 
 (defn gtype
   "The GType of GOptionGroup (g_option_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-option-group-get-type))
 

@@ -9,6 +9,7 @@
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-bytes-get-type "g_bytes_get_type" [] :size_t)
@@ -20,7 +21,7 @@
 
 (defn gtype
   "The GType of GConverter (g_converter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-converter-get-type))
 
@@ -53,5 +54,17 @@
     (c-g-converter-reset self-ptr)
     self))
 
+(defn override-reset!
+  "GConverterIface.reset, for :implements (see tapi.class).
+
+  f: (self)"
+  [iface f]
+  (vfunc/override! iface (c-g-converter-get-type)
+                   (vfunc/descr {:name "Gio.Converter.reset" :offset 24
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
 ;; Skipped (not generated yet):
 ;;   g_converter_convert -- C writes into its array; use a GConverterInputStream
+;;   GConverterIface.convert -- virtual function not implemented: it reports a GError

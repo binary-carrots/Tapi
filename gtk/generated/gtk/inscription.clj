@@ -50,7 +50,7 @@
 
 (defn gtype
   "The GType of GtkInscription (gtk_inscription_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-inscription-get-type))
 
@@ -61,7 +61,7 @@
   [text]
   (when-not (or (nil? text) (string? text))
     (tapi/bad-argument! "gtk.inscription/new" "text" :string-or-nil "utf8" text))
-  (own/acquire (tapi/call-with-cstring text (fn [text-p] (c-gtk-inscription-new text-p)))))
+  (own/sink (tapi/call-with-cstring text (fn [text-p] (c-gtk-inscription-new text-p)))))
 
 (defn attributes
   "gtk_inscription_get_attributes

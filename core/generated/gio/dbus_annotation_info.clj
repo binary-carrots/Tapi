@@ -22,7 +22,7 @@
 
 (defn gtype
   "The GType of GDBusAnnotationInfo (g_dbus_annotation_info_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-dbus-annotation-info-get-type))
 

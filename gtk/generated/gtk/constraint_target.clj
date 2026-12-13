@@ -12,7 +12,7 @@
 
 (defn gtype
   "The GType of GtkConstraintTarget (gtk_constraint_target_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-constraint-target-get-type))
 

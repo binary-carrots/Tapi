@@ -43,7 +43,7 @@
 
 (defn gtype
   "The GType of GtkDrawingArea (gtk_drawing_area_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-drawing-area-get-type))
 
@@ -52,7 +52,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-drawing-area-new)))
+  (own/sink (c-gtk-drawing-area-new)))
 
 (defn content-height
   "gtk_drawing_area_get_content_height

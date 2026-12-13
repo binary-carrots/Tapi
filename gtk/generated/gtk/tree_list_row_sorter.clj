@@ -24,7 +24,7 @@
 
 (defn gtype
   "The GType of GtkTreeListRowSorter (gtk_tree_list_row_sorter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-tree-list-row-sorter-get-type))
 

@@ -12,6 +12,7 @@
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
             [tapi.object :as obj]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]
             [adw.enums]))
 
@@ -35,7 +36,7 @@
 
 (defn gtype
   "The GType of AdwSwipeable (adw_swipeable_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-swipeable-get-type))
 
@@ -96,3 +97,45 @@
       (obj/keep-alive (c-adw-swipeable-get-swipe-area self-ptr (tapi/->enum adw.enums/navigation-direction navigation-direction) (tapi/->gboolean is-drag) (boxed/ptr rect-out)) self)
       rect-out)))
 
+(defn override-get-cancel-progress!
+  "AdwSwipeableInterface.get_cancel_progress, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gdouble."
+  [iface f]
+  (vfunc/override! iface (c-adw-swipeable-get-type)
+                   (vfunc/descr {:name "Adw.Swipeable.get_cancel_progress" :offset 40
+                                 :args []
+                                 :ret {:ffi :double :marshal :none}})
+                   f))
+
+(defn override-get-distance!
+  "AdwSwipeableInterface.get_distance, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gdouble."
+  [iface f]
+  (vfunc/override! iface (c-adw-swipeable-get-type)
+                   (vfunc/descr {:name "Adw.Swipeable.get_distance" :offset 16
+                                 :args []
+                                 :ret {:ffi :double :marshal :none}})
+                   f))
+
+(defn override-get-progress!
+  "AdwSwipeableInterface.get_progress, for :implements (see tapi.class).
+
+  f: (self)
+
+  f answers a gdouble."
+  [iface f]
+  (vfunc/override! iface (c-adw-swipeable-get-type)
+                   (vfunc/descr {:name "Adw.Swipeable.get_progress" :offset 32
+                                 :args []
+                                 :ret {:ffi :double :marshal :none}})
+                   f))
+
+;; Skipped (not generated yet):
+;;   AdwSwipeableInterface.get_snap_points -- virtual function not implemented: an argument described by another
+;;   AdwSwipeableInterface.get_swipe_area -- virtual function not implemented: out parameter other than a number, boolean, enum or flags

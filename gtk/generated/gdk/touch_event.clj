@@ -19,7 +19,7 @@
 
 (defn gtype
   "The GType of GdkTouchEvent (gdk_touch_event_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-touch-event-get-type))
 

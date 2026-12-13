@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GtkCssSection (gtk_css_section_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-css-section-get-type))
 

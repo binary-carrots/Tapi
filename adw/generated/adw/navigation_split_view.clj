@@ -45,7 +45,7 @@
 
 (defn gtype
   "The GType of AdwNavigationSplitView (adw_navigation_split_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-navigation-split-view-get-type))
 
@@ -56,7 +56,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-navigation-split-view-new)))
+  (own/sink (c-adw-navigation-split-view-new)))
 
 (defn collapsed?
   "adw_navigation_split_view_get_collapsed

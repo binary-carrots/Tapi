@@ -31,7 +31,7 @@
 
 (defn gtype
   "The GType of GtkSizeGroup (gtk_size_group_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-size-group-get-type))
 

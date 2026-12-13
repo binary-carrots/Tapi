@@ -25,7 +25,7 @@
 
 (defn gtype
   "The GType of GtkColumnViewSorter (gtk_column_view_sorter_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-column-view-sorter-get-type))
 

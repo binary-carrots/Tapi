@@ -36,7 +36,7 @@
 
 (defn gtype
   "The GType of GtkNativeDialog (gtk_native_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-native-dialog-get-type))
 

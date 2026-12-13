@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of AdwShortcutsDialog (adw_shortcuts_dialog_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-shortcuts-dialog-get-type))
 
@@ -38,7 +38,7 @@
 
   () -> Dialog"
   []
-  (own/acquire (c-adw-shortcuts-dialog-new)))
+  (own/sink (c-adw-shortcuts-dialog-new)))
 
 (defn add!
   "adw_shortcuts_dialog_add

@@ -43,7 +43,7 @@
 
 (defn gtype
   "The GType of GtkVideo (gtk_video_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-video-get-type))
 
@@ -52,7 +52,7 @@
 
   () -> Widget"
   []
-  (own/acquire (c-gtk-video-new)))
+  (own/sink (c-gtk-video-new)))
 
 (defn new-for-file
   "gtk_video_new_for_file
@@ -62,7 +62,7 @@
   (let [file-ptr (obj/checked-ptr file tc-g-file)]
     (when (and (some? file) (nil? file-ptr))
       (tapi/bad-argument! "gtk.video/new-for-file" "file" :type "GFile" file))
-    (own/acquire (obj/keep-alive (c-gtk-video-new-for-file (tapi/->ptr file-ptr)) file))))
+    (own/sink (obj/keep-alive (c-gtk-video-new-for-file (tapi/->ptr file-ptr)) file))))
 
 (defn new-for-filename
   "gtk_video_new_for_filename
@@ -71,7 +71,7 @@
   [filename]
   (when-not (or (nil? filename) (string? filename))
     (tapi/bad-argument! "gtk.video/new-for-filename" "filename" :string-or-nil "filename" filename))
-  (own/acquire (tapi/call-with-cstring filename (fn [filename-p] (c-gtk-video-new-for-filename filename-p)))))
+  (own/sink (tapi/call-with-cstring filename (fn [filename-p] (c-gtk-video-new-for-filename filename-p)))))
 
 (defn new-for-media-stream
   "gtk_video_new_for_media_stream
@@ -81,7 +81,7 @@
   (let [stream-ptr (obj/checked-ptr stream tc-gtk-media-stream)]
     (when (and (some? stream) (nil? stream-ptr))
       (tapi/bad-argument! "gtk.video/new-for-media-stream" "stream" :type "GtkMediaStream" stream))
-    (own/acquire (obj/keep-alive (c-gtk-video-new-for-media-stream (tapi/->ptr stream-ptr)) stream))))
+    (own/sink (obj/keep-alive (c-gtk-video-new-for-media-stream (tapi/->ptr stream-ptr)) stream))))
 
 (defn new-for-resource
   "gtk_video_new_for_resource
@@ -90,7 +90,7 @@
   [resource-path]
   (when-not (or (nil? resource-path) (string? resource-path))
     (tapi/bad-argument! "gtk.video/new-for-resource" "resource-path" :string-or-nil "utf8" resource-path))
-  (own/acquire (tapi/call-with-cstring resource-path (fn [resource-path-p] (c-gtk-video-new-for-resource resource-path-p)))))
+  (own/sink (tapi/call-with-cstring resource-path (fn [resource-path-p] (c-gtk-video-new-for-resource resource-path-p)))))
 
 (defn autoplay?
   "gtk_video_get_autoplay

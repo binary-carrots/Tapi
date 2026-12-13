@@ -46,7 +46,7 @@
 
 (defn gtype
   "The GType of GtkRecentManager (gtk_recent_manager_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-recent-manager-get-type))
 

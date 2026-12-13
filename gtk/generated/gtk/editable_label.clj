@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of GtkEditableLabel (gtk_editable_label_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-editable-label-get-type))
 
@@ -38,7 +38,7 @@
   [str]
   (when-not (string? str)
     (tapi/bad-argument! "gtk.editable-label/new" "str" :string "utf8" str))
-  (own/acquire (c-gtk-editable-label-new str)))
+  (own/sink (c-gtk-editable-label-new str)))
 
 (defn editing?
   "gtk_editable_label_get_editing

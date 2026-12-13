@@ -27,7 +27,7 @@
 
 (defn gtype
   "The GType of AdwBin (adw_bin_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-bin-get-type))
 
@@ -36,7 +36,7 @@
 
   () -> Gtk.Widget"
   []
-  (own/acquire (c-adw-bin-new)))
+  (own/sink (c-adw-bin-new)))
 
 (defn child
   "adw_bin_get_child

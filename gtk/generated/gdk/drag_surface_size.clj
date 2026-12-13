@@ -14,7 +14,7 @@
 
 (defn gtype
   "The GType of GdkDragSurfaceSize (gdk_drag_surface_size_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-drag-surface-size-get-type))
 

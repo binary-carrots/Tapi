@@ -44,7 +44,7 @@
 
 (defn gtype
   "The GType of GtkFontDialogButton (gtk_font_dialog_button_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-gtk-font-dialog-button-get-type))
 
@@ -56,7 +56,7 @@
   (let [dialog-ptr (obj/checked-ptr dialog tc-gtk-font-dialog)]
     (when (and (some? dialog) (nil? dialog-ptr))
       (tapi/bad-argument! "gtk.font-dialog-button/new" "dialog" :type "GtkFontDialog" dialog))
-    (own/acquire (obj/keep-alive (c-gtk-font-dialog-button-new (tapi/->ptr (some-> dialog-ptr own/ref!))) dialog))))
+    (own/sink (obj/keep-alive (c-gtk-font-dialog-button-new (tapi/->ptr (some-> dialog-ptr own/ref!))) dialog))))
 
 (defn dialog
   "gtk_font_dialog_button_get_dialog

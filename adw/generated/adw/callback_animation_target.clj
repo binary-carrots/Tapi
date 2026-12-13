@@ -26,7 +26,7 @@
 
 (defn gtype
   "The GType of AdwCallbackAnimationTarget (adw_callback_animation_target_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-callback-animation-target-get-type))
 

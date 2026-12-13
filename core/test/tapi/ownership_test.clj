@@ -44,6 +44,7 @@
 ;; These run in their own frame so the handle is unreachable afterwards.
 (defn- acquire-and-drop [p] (own/acquire p) nil)
 (defn- adopt-and-drop [p] (own/adopt p) nil)
+(defn- sink-and-drop [p] (own/sink p) nil)
 
 (defn- clean-state! []
   (own/set-dispatcher! own/default-dispatch!)
@@ -76,13 +77,44 @@
     (is (not (alive? o)) "dropping the handle frees the object")))
 
 (deftest floating-objects
-  (testing "acquire sinks a floating reference, so an unparented object is freed"
+  (testing "acquire leaves a floating reference to its owner: a borrowed object is not ours"
     (let [{:keys [p] :as o} (fresh (g-unowned-type))]
       (is (= 1 (g-floating? p)))
       (let [h (own/acquire p)]
+        (is (= 2 (rc p)) "a plain reference of our own beside the floating one")
+        (is (= 1 (g-floating? p)))
+        (own/collect!)
+        (is (alive? o) "the floating reference is C's: the handle is held")
+        (is (some? h)))
+      (own/collect!)
+      (is (alive? o) "and the object stays its owner's")
+      (is (= 2 (rc p)) "the handle stays rooted while C holds the object")
+      (is (= 1 (g-floating? p)))
+      (g-unref p)                        ; the owner lets go
+      (own/collect!)
+      (is (not (alive? o)))))
+  (testing "sink takes a floating reference over, as a constructor's caller does"
+    (let [{:keys [p] :as o} (fresh (g-unowned-type))]
+      (let [h (own/sink p)]
         (is (= 1 (rc p)))
-        (is (= 0 (g-floating? p))))
-      (acquire-and-drop p)
+        (is (= 0 (g-floating? p)))
+        (is (some? h)))
+      (own/collect!)
+      (is (not (alive? o)))))
+  (testing "a handle made while the object was floating leaves sink its reference"
+    (let [{:keys [p] :as o} (fresh (g-unowned-type))]
+      (acquire-and-drop p)               ; C called into Clojure while making it
+      (sink-and-drop p)
+      (is (= 1 (rc p)))
+      (is (= 0 (g-floating? p)))
+      (own/collect!)
+      (is (not (alive? o)))))
+  (testing "sink of an object that is not floating borrows it"
+    (let [{:keys [p] :as o} (fresh (g-object-type))]
+      (sink-and-drop p)
+      (own/collect!)
+      (is (alive? o) "the caller's reference is untouched")
+      (g-unref p)
       (own/collect!)
       (is (not (alive? o)))))
   (testing "adopt of a floating object behaves the same"
@@ -146,7 +178,7 @@
 (deftest many-cycles
   (testing "objects only we own"
     (let [objs (vec (repeatedly 500 #(fresh (g-unowned-type))))]
-      (doseq [o objs] (acquire-and-drop (:p o)))
+      (doseq [o objs] (sink-and-drop (:p o)))
       (own/collect!)
       (is (every? (complement alive?) objs) "no object leaked")
       (is (zero? (own/pending-count)))))

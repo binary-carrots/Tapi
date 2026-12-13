@@ -69,7 +69,7 @@
 
 (defn gtype
   "The GType of AdwTabView (adw_tab_view_get_type),
-  for functions that take one, e.g. gio.list-store/make."
+  for functions that take one, e.g. gio.list-store/new."
   []
   (c-adw-tab-view-get-type))
 
@@ -80,7 +80,7 @@
 
   () -> TabView"
   []
-  (own/acquire (c-adw-tab-view-new)))
+  (own/sink (c-adw-tab-view-new)))
 
 (defn add-page
   "adw_tab_view_add_page
