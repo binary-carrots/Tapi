@@ -72,15 +72,21 @@
   because a closure may still hold them. See the README, \"Objects that do
   something when finalized\".
 
-  Release runs when `ffi/drain-auto-arenas!` runs, on whichever thread does
-  that, and GTK objects must be finalized on GTK's thread. The default
-  dispatcher therefore drops the toggle reference immediately only on GTK's
+  Release runs when `ffi/drain-auto-arenas!` runs, and Jolt runs that
+  whenever FFI memory is allocated: on whichever thread, and in the middle
+  of whatever C called into Clojure. GTK objects must be finalized on GTK's
   thread (`main-thread?`: recorded the first time a thread is seen owning
-  the default main context, or with `claim-main-thread!`), and otherwise
-  queues the release and schedules a g_idle_add on the main loop. Queued
-  releases wait for the loop: with no loop running, nothing queued is freed
-  until GTK's thread calls `flush!`. `flush!`, `collect!` and `shutdown!`
-  refuse to run queued releases on any other thread.
+  the default main context, or with `claim-main-thread!`), and not while C
+  is half-way through a call that reached Clojure: a list model's get_item
+  runs while GTK rearranges its rows, and a row freed there, through a
+  handle the collector had just reclaimed, left GTK with a pointer to
+  freed memory. So the default dispatcher never drops a reference where
+  the drain happens: it queues the release and schedules an idle source on
+  the main loop, at default priority so that a timer always due cannot
+  starve it. The loop runs it between events, where nothing is half-done.
+  With no loop running, nothing queued is freed until GTK's thread calls
+  `flush!` (or `collect!`, `shutdown!`); those refuse to run queued
+  releases on any other thread.
 
   Needs libglib-2.0 and libgobject-2.0 declared under :jolt/native."
   (:require [jolt.ffi :as ffi]
@@ -98,7 +104,7 @@
 (ffi/defcfn ^:private g-object-remove-toggle-ref "g_object_remove_toggle_ref" [:pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private g-main-context-default "g_main_context_default" [] :pointer)
 (ffi/defcfn ^:private g-main-context-is-owner "g_main_context_is_owner" [:pointer] :int)
-(ffi/defcfn ^:private g-idle-add "g_idle_add" [:pointer :pointer] :uint)
+(ffi/defcfn ^:private g-idle-add-full "g_idle_add_full" [:int :pointer :pointer :pointer] :uint)
 (ffi/defcfn ^:private g-thread-self "g_thread_self" [] :pointer)
 (ffi/defcfn ^:private g-type-check-instance-is-a "g_type_check_instance_is_a" [:pointer :ulong] :int)
 (ffi/defcfn ^:private g-signal-connect-data "g_signal_connect_data"
@@ -311,16 +317,18 @@
 
 (defn- schedule! []
   (when (compare-and-set! idle-scheduled? false true)
-    (g-idle-add idle-callback 0)))
+    ;; G_PRIORITY_DEFAULT, not G_PRIORITY_DEFAULT_IDLE: a timer that is
+    ;; always due would hold the queue back
+    (g-idle-add-full 0 idle-callback 0 0)))
 
 (defn default-dispatch!
-  "Run the release now on the main thread; otherwise queue it and wake the
-  main loop."
+  "Queues the release and wakes the main loop, which runs it on GTK's
+  thread between events: never where the collector's drain happened to
+  run, which may be inside a call C made into Clojure (see the namespace
+  doc)."
   [release]
-  (if (main-thread?)
-    (release)
-    (do (swap! pending conj release)
-        (schedule!))))
+  (swap! pending conj release)
+  (schedule!))
 
 (defonce ^:private dispatcher (atom default-dispatch!))
 
@@ -527,12 +535,16 @@
   "Forces a full collection, runs the cleanups of reclaimed handles and flushes
   the queue. For tests and diagnostics; normal code never needs it. Call it on
   GTK's thread: elsewhere the releases are queued and `flush!` throws
-  `:tapi/wrong-thread`. Answers the number of handles released."
+  `:tapi/wrong-thread`. Answers the number of handles released: those the
+  queue ran, which is every release, including handles Jolt drained on its
+  own before this call. A release can queue another (it allocates, and Jolt
+  drains then), so the queue is flushed until it stays empty."
   []
   (host/gc-full!)
-  (let [n (ffi/drain-auto-arenas!)]
-    (flush!)
-    n))
+  (ffi/drain-auto-arenas!)
+  (loop [total 0]
+    (let [n (flush!)]
+      (if (pos? n) (recur (+ total n)) total))))
 
 (defn shutdown!
   "Releases what is already reclaimed and flushes the queue, on GTK's thread

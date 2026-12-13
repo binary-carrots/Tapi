@@ -858,11 +858,13 @@ and works before any loop runs, such as a test or a script, calls
 `(tapi.ownership/claim-main-thread!)` once on that thread. After that, only
 that thread counts, even if another thread acquires GLib's main context.
 
-A handle collected on another thread is not released there. The release is
-queued and the main loop runs it. With no loop running, queued releases
-wait. `tapi.ownership/flush!`, `collect!` and `shutdown!` run them only on
-GTK's thread; elsewhere they throw `{:type :tapi/wrong-thread}` and leave the
-queue alone.
+A collected handle is never released where the collector finds it, which
+can be another thread or the middle of a call C made into Clojure (a list
+model's `get_item`, while GTK rearranges its rows). The release is queued
+and the main loop runs it between events. With no loop running, queued
+releases wait. `tapi.ownership/flush!`, `collect!` and `shutdown!` run them
+only on GTK's thread; elsewhere they throw `{:type :tapi/wrong-thread}` and
+leave the queue alone.
 
 ### Objects that do something when finalized
 

@@ -142,6 +142,25 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   other thread while releases are pending, and leave the queue alone.
   Tested (`tapi.ownership-test/gtk-thread`): another thread is not the main
   thread even while it owns the context, cannot claim it, and cannot flush.
+- Releases between events. Every release is now queued and run by an idle
+  source on GTK's thread; before, one on GTK's thread ran at once. Found
+  with the first list model defined in Clojure: Jolt drains its reclaimed
+  arenas (and so runs releases) whenever FFI memory is allocated, which
+  includes the middle of a call C made into Clojure. A list model's
+  get_item runs while GTK rearranges its rows, and a row freed there,
+  through a handle the collector had just reclaimed, left GTK holding
+  freed memory. Bisected from a crashing repro down to the release timing.
+  The idle source has G_PRIORITY_DEFAULT, not G_PRIORITY_DEFAULT_IDLE, so
+  that a timer that is always due cannot hold the queue back. Cost
+  (`dev/BENCH_NOTES.md`): about 2-3 µs more on making, freeing and
+  collecting a button (32 -> 35 µs); everything else unchanged. With every
+  release queued, `collect!` answers what the queue ran, flushing until it
+  stays empty: it answered what its own drain found, so a handle Jolt had
+  drained on its own (inside a release, say) was released uncounted, and a
+  loop of collections that stops at 0 (the stress application's) could
+  stop before a chain of releases was done. Tested: `tapi.ownership-test`
+  (a release on the main thread waits for the loop; `collect!` counts one
+  drained before it), the `models` stress section.
 - Finalization waits for a collection, and that is settled: call the
   object's explicit method, as GLib asks garbage-collected languages to.
   Found with GApplicationCommandLine: GLib answers a remote caller when

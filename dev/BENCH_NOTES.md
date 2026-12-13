@@ -100,3 +100,23 @@ that are not commands still pay the ~7 ns. (Connect's three runs
 overlap: 2.4-3.0 µs without, 2.9-3.1 µs with.) Append + remove measured
 8.0 µs on both sides today, against 6.4 µs on 2026-12-08: the machine,
 not this change.
+
+## Releases always queued (2026-12-13)
+
+Every release now goes through the queue and an idle source, including
+the ones on GTK's thread (DONE.md, Releases between events). Best of 3,
+two runs each, nothing else running, committed tree against the new one:
+
+| Operation                  | queued only on other threads | always queued |
+|----------------------------|------------------------------|---------------|
+| setter                     | 40.2-41.5 ns | 39.7-40.1 ns |
+| getter                     | 34.7-34.8 ns | 35.4-37.6 ns |
+| new button + free          | 31.7 µs      | 26.1-26.4 µs |
+|   (incl. collection)       | 31.7-32.9 µs | 34.9 µs      |
+| emit -> handler            | 1.90-1.93 µs | 1.99 µs      |
+| append + remove            | 8.0-8.2 µs   | 8.1 µs       |
+| connect a handler          | 2.3-2.9 µs   | 2.6-2.8 µs   |
+
+The release moves out of the free and into the collection (the idle
+source runs it), so "new button + free" drops and "incl. collection"
+gains about 2-3 µs. An earlier 76 µs reading overlapped a stress run.

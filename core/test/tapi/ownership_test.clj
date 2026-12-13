@@ -233,17 +233,29 @@
       (is (= 1 (own/flush!)) "GTK's thread runs it")
       (is (not (alive? o)))))
   (testing "with nothing pending, flush! is harmless anywhere"
-    (is (= 0 @(future (own/flush!))))))
+    (is (= 0 @(future (own/flush!)))))
+  (testing "collect! counts a release Jolt drained before it, as callers loop on its answer"
+    (let [{:keys [p] :as o} (fresh (g-object-type))]
+      (adopt-and-drop p)
+      ((resolve 'jolt.host/gc-full!))
+      (ffi/drain-auto-arenas!)             ; as any FFI allocation may: queued
+      (is (= 1 (own/pending-count)))
+      (is (= 1 (own/collect!)))
+      (is (not (alive? o))))))
 
 (deftest threads
   (let [ctx (g-ctx-default)]
     (is (= 1 (g-ctx-acquire ctx)) "this thread now owns the main context")
     (try
-      (testing "cleanup on the main thread releases immediately"
+      (testing "cleanup on the main thread is queued too: the drain may run inside a call C made"
         (let [{:keys [p] :as o} (fresh (g-object-type))]
           (adopt-and-drop p)
           ((resolve 'jolt.host/gc-full!))
           (is (= 1 (ffi/drain-auto-arenas!)))
+          (is (alive? o) "not released where the drain ran")
+          (is (= 1 (own/pending-count)))
+          (g-ctx-iterate ctx 0)         ; the main loop runs the idle source
+          (is (zero? (own/pending-count)))
           (is (not (alive? o)))))
       (testing "cleanup on another thread is queued, then the main loop releases it"
         (let [{:keys [p] :as o} (fresh (g-object-type))]
