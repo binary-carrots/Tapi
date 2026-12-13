@@ -49,10 +49,7 @@
 (defn add-breakpoint!
   "adw_window_add_breakpoint
 
-  (self, breakpoint: Breakpoint) -> none
-
-  self keeps breakpoint (tapi.holds): a handler on breakpoint
-  may capture self without keeping it alive."
+  (self, breakpoint: Breakpoint) -> none"
   [self breakpoint]
   (let [self-ptr (obj/checked-ptr self tc-adw-window)
         breakpoint-ptr (obj/checked-ptr breakpoint tc-adw-breakpoint)]
@@ -60,7 +57,7 @@
       (tapi/bad-argument! "adw.window/add-breakpoint!" "self" :type "AdwWindow" self))
     (when (nil? breakpoint-ptr)
       (tapi/bad-argument! "adw.window/add-breakpoint!" "breakpoint" :type "AdwBreakpoint" breakpoint))
-    (obj/keep-alive (own/hold-after! (c-adw-window-add-breakpoint self-ptr (own/ref! breakpoint-ptr)) breakpoint self) breakpoint)
+    (obj/keep-alive (c-adw-window-add-breakpoint self-ptr (own/ref! breakpoint-ptr)) breakpoint)
     self))
 
 (defn adaptive-preview?

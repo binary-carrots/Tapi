@@ -59,14 +59,12 @@ generator/                GIR files -> the generated/ folders above, which are c
   src/tapi/scope.clj          what Tapi leaves out of the bindings it ships, by hand
   src/tapi/output.clj         which folder a namespace is written to
   src/tapi/optional.clj       optional parameters, by hand; optional_rules.clj checks it
-  src/tapi/holds.clj          which C functions make one object hold another, by hand
   gir/                    vendored .gir files (planned; empty, generate reads /usr/share/gir-1.0)
   dev/generate.clj        writes binding namespaces (jolt -A:dev run -m generate)
   dev/inspect.clj         print what the parser sees
   dev/support.clj         writes SUPPORT.md (jolt -A:dev run -m support)
   dev/layout_check.clj    checks every computed struct layout against gcc (jolt -A:dev run -m layout-check)
   dev/optional_check.clj  checks tapi.optional's table against the GIR files (jolt -A:dev run -m optional-check)
-  dev/holds_check.clj     the same for tapi.holds (jolt -A:dev run -m holds-check)
 deps.edn                  all of it together, for working on Tapi: the :dev alias
 dev/                      benchmarks; load_check.clj loads every generated namespace and
                       looks up every C function (jolt -A:dev run -m load-check)
@@ -120,7 +118,7 @@ xvfb-run -a jolt -A:dev run -m it.gtk-smoke        # 158 checks against real GTK
 xvfb-run -a jolt -A:dev run -m it.gtk-leaks        # object lifetime with real widgets, also inside an Application (42 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-callbacks    # callbacks: sort, bind-model!, tick, async Gio, timeouts (40 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-classes      # classes defined in Clojure: binding, list store, lifetime (33 checks)
-xvfb-run -a jolt -A:dev run -m it.editor           # the editor example, driven step by step (30 checks)
+xvfb-run -a jolt -A:dev run -m it.editor           # the editor example, driven step by step (31 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-templates    # widget classes with a UI file (43 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-signals      # signals of a class's own; connect!/emit! by name (27 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-interfaces   # interfaces: a list model of our own in a list view (23 checks)
@@ -438,9 +436,9 @@ does, and nothing above needs it:
 (actionable/set-action-name! btn "doc.save")
 ```
 
-Either way the actions are freed with what holds them (see "Objects a
-widget holds"); `tapi.action` adds checked names, atoms for state, and
-shortcuts.
+Either way the actions are freed with what holds them, unless a handler
+captures that (see "Cycles through C"); `tapi.action` adds checked names,
+atoms for state, and shortcuts.
 
 A callback parameter takes a Clojure function, or nil where the C function
 allows NULL. user_data and the destroy notify are filled in, and the
@@ -779,74 +777,57 @@ the handle is held strongly, so its signal handlers keep working. When Clojure
 is the only owner, the handle and any closure that captures it are ordinary
 garbage and the object is freed with them. This is what PyGObject and gjs do.
 
-A widget's handle is held by its parent's handle, not globally, so the
-handles mirror the widget tree. This lets a handler capture any widget,
-including an ancestor. Usually that is a close button capturing its window:
+A handler that captures its own object is freed with it: the handlers live
+in the handle, not in a global table.
+
+### Cycles through C
+
+A handler must not capture an object that holds the handler's own object:
+an ancestor, or a widget that holds it (its controllers, its action
+groups and their actions, a list view's factory, a text view's buffer, an
+Adw overlay's toasts). Take it from the handler's arguments instead:
 
 ```clojure
+;; leaks the window, even after it is closed
 (button/connect-clicked! close (fn [_] (window/close! w)))
+
+;; the button reaches its window
+(button/connect-clicked! close (fn [self] (window/close! (widget/root self))))
 ```
 
-The cycle window -> button -> handler -> window runs through C, where the
-collector cannot see it. Because the tree is mirrored, the whole tree becomes
-garbage once GTK lets go of the window (it is closed or destroyed). The same
-happens to a list row whose delete button captures the row, once the row is
-removed. Nothing has to be disconnected or disposed by hand
-(`test/it/gtk_leaks.clj` checks these cases). The one edge case: a widget
-that some other C owner keeps alive after its whole tree is gone loses its
-signal handlers, unless your code still holds its handle.
+The first one is a cycle that runs through C: the window holds the
+button, the button its handler, the handler the window's handle, and the
+handle a reference to the window. Tapi sees only the last link and C only
+the first ones, so neither can tell it is garbage. In GTK 4 closing or
+destroying a window does not break it: the window stays alive (and so
+does everything in it) until the process exits.
 
-### Objects a widget holds
+Ways to reach what you would have captured:
 
-A widget holds more than its children: its event controllers, its layout
-manager, the action groups inserted into it, a list view's item factory, a
-text view's buffer, an Adw window's breakpoints, an overlay's toasts. A
-handler on one of those usually captures the widget:
+| From | Reach | With |
+| --- | --- | --- |
+| a widget's handler | its window | `widget/root` |
+| | its parent, a row, a card | `widget/parent` (as often as needed), `widget/get-ancestor` with a GType |
+| an event controller's handler | its widget | `event-controller/widget` |
+| a defclass action | its widget | the action's first argument |
+| a template callback | the instance | the callback's `self` |
+| a list item's child's handler | the list item | a `java.lang.ref.WeakReference` to it, made in `setup` (C passes it as `user_data`, which does not own it either) |
 
-```clojure
-(widget/add-controller! row
-  (doto (gesture-click/new)
-    (gesture-click/connect-pressed! (fn [& _] (select! row)))))
-```
+What you can capture freely: the object's own handle, a sibling or any
+other widget that does not hold the handler's object, an object that
+outlives the widget anyway (the application, a list that stays in the
+window, an atom), and plain data. A list item factory that captures its
+own list view, an action that captures the widget it is installed on, a
+gesture's handler that captures the gesture's widget: those are cycles
+too. For a window's own actions with shortcuts, make them class actions
+(`:actions` in defclass: each gets its window) and set the shortcuts on
+the application, `(gtk-app/set-accels-for-action! app "win.save"
+["<Control>s"])`, as `examples/editor.clj` does.
 
-The cycle row -> gesture -> handler -> row runs through C again. Tapi
-knows which C functions make one object hold another, from a table
-(`tapi.holds`): after `widget/add-controller!` returns, the gesture's
-handle is held by the row's handle, not globally, so once the row is
-removed both are garbage. Nothing to write: the generated function does
-it, and its docstring says so ("self keeps controller (tapi.holds)").
-`test/it/gtk_holds.clj` checks every kind, each with a handler capturing
-its holder.
-
-What the table lists:
-
-| Held | By (C functions) |
-| --- | --- |
-| an event controller | `gtk_widget_add_controller` |
-| a layout manager | `gtk_widget_set_layout_manager` |
-| a shortcut | `gtk_shortcut_controller_add_shortcut` |
-| an action | `g_action_map_add_action` (an application, a window, a group) |
-| an action group | `gtk_widget_insert_action_group`, `gtk_pad_controller_new` |
-| a list item factory | `gtk_list_view_new`, `gtk_grid_view_new`, `gtk_column_view_column_new` and every `set_factory`, `set_list_factory`, `set_header_factory`, `set_row_factory` of list views, grid views, column views, drop-downs and Adw combo rows |
-| a text buffer | `gtk_text_view_new_with_buffer`, `gtk_text_view_set_buffer` |
-| an Adw breakpoint | `add_breakpoint` of Adw windows, application windows, dialogs and breakpoint bins |
-| an Adw toast | `adw_toast_overlay_add_toast`, `adw_preferences_dialog_add_toast` |
-
-An object can have several holders (one factory for a drop-down's button
-and its popup, one group inserted into two widgets); any of them keeps it.
-
-What it does not list, on purpose: list models, adjustments, menus,
-files, textures, icons. These are shared with objects Tapi cannot see (a
-sort model wraps a list store, a scrollbar shares a scrolled window's
-adjustment). Rooting one in the holders Tapi knows of could let its
-handle go while an unknown holder still uses it, and its handlers would
-stop. So they stay held globally while C holds them: always correct, but
-a handler on one that captures its widget keeps that widget alive. If
-that matters, capture something that does not hold the widget (an atom
-you clear), or disconnect the handler when the widget goes.
-
-PyGObject and gjs know none of this: there, a wrapper C holds is a root,
-and the cycles above leak unless the program disconnects its handlers.
+The same cycle in Python, JavaScript or Java leaks the same way: PyGObject,
+gjs and java-gi keep a wrapper alive while C holds its object, as Tapi
+does, and none of them follows the widget tree. `test/it/gtk_leaks.clj`
+checks that the patterns above are freed.
 
 ### What Tapi guarantees
 
@@ -856,18 +837,12 @@ and the cycles above leak unless the program disconnects its handlers.
   code can reach its handle, or while C holds it. Tapi never drops a
   reference behind your back, for example when a signal handler returns.
 - **Handlers live as long as their object.** A handler keeps working while
-  C holds the object, even after your code has dropped every handle. Two
-  documented exceptions, both rare: a widget kept alive by some other C
-  owner after its whole tree is freed, and the collected-handle race (see
-  ROADMAP).
-- **Cycles through handlers are freed** when they run through the handle
-  itself (a handler capturing its own widget), through the widget tree (a
-  handler capturing an ancestor), or through an object the widget holds
-  that `tapi.holds` lists (a controller, a factory, an action, a buffer:
-  see "Objects a widget holds"). A cycle through a shared object (a list
-  model, an adjustment, a menu) is not freed while that object lives: a
-  `GListStore` whose item's handler captures the store keeps the store,
-  and a model whose handler captures its view keeps the view.
+  C holds the object, even after your code has dropped every handle. The
+  one documented exception is the collected-handle race (see ROADMAP).
+- **A handler capturing its own object is freed with it.** A handler
+  capturing an object that holds its own (an ancestor, a widget holding
+  its controller) is a cycle through C and is not freed: see "Cycles
+  through C".
 - **Exceptions in handlers never reach C.** They go to
   `tapi.signal/on-error`, and C gets a zero result.
 - **Objects are finalized on GTK's thread**, when the collector reclaims

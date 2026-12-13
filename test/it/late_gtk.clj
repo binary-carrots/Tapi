@@ -29,8 +29,8 @@
   (let [box    ((resolve 'gtk.box/new) :vertical 0)
         button ((resolve 'gtk.button/new-with-label) "x")]
     ((resolve 'gtk.box/append!) box button)
-    (check "a child's handle is rooted in its parent's, not globally"
-           (not (contains? @@#'own/strong (obj/ptr button)))))
+    (check "a child its parent holds is a plain global root, as in other bindings"
+           (contains? @@#'own/strong (obj/ptr button))))
   (check "tapi.class knows widgets now" (some? (#'class/widget-type)))
   (let [bad (count (remove true? @results))]
     (println (format "\n%d checks, %d failed" (count @results) bad))

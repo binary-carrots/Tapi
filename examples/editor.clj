@@ -304,7 +304,14 @@
                :text-view (view/gtype)
                :buffer    (buffer/gtype)}
    :callbacks {:on-close-request    on-close-request
-               :on-modified-changed on-modified-changed}})
+               :on-modified-changed on-modified-changed}
+   ;; class actions: each gets the window it runs for. Actions installed
+   ;; on the window itself, capturing it, would keep every closed window
+   ;; alive (README, "Cycles through C").
+   :actions   {:win {:open    ask-what-to-open!
+                     :save    #(save! % (fn []))
+                     :save-as #(ask-where-to-save! % (fn []))
+                     :close   window/close!}}})
 
 (defn new-window!
   "Opens an empty window, and answers it."
@@ -313,11 +320,6 @@
         self (doto (class/new EditorWindow)
                (window/set-application! app)
                (window/set-default-size! width height))]
-    (action/install! self
-      {:open    {:accels ["<Control>o"]        :on-activate #(ask-what-to-open! self)}
-       :save    {:accels ["<Control>s"]        :on-activate #(save! self (fn []))}
-       :save-as {:accels ["<Control><Shift>s"] :on-activate #(ask-where-to-save! self (fn []))}
-       :close   {:accels ["<Control>w"]        :on-activate #(window/close! self)}})
     (show-title! self)
     (window/present! self)
     (widget/grab-focus (:text-view self))
@@ -330,7 +332,11 @@
   (action/install! app
     {:new  {:accels ["<Control>n"] :on-activate #(new-window! app)}
      ;; each window asks for its own changes; the last one closed ends the application
-     :quit {:accels ["<Control>q"] :on-activate #(run! window/close! (gtk-app/windows app))}}))
+     :quit {:accels ["<Control>q"] :on-activate #(run! window/close! (gtk-app/windows app))}})
+  ;; shortcuts for the windows' class actions
+  (doseq [[nm accels] {"win.open" ["<Control>o"] "win.save" ["<Control>s"]
+                       "win.save-as" ["<Control><Shift>s"] "win.close" ["<Control>w"]}]
+    (gtk-app/set-accels-for-action! app nm accels)))
 
 (defn make-app
   "`flags` besides :handles-open, with which GApplication hands the files

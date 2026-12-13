@@ -24,6 +24,7 @@
             [gtk.button :as button]
             [gtk.list-box :as list-box]
             [gtk.list-box-row :as list-box-row]
+            [gtk.widget :as widget]
             [gtk.window :as window]))
 
 (ffi/defcfn gtk-init "gtk_init" [] :void)
@@ -43,7 +44,9 @@
 (defn track [p]
   (let [s (ffi/alloc :pointer)] (ffi/write s :pointer p) (g-weak p s) s))
 (defn alive? [s] (not (ffi/null? (ffi/read s :pointer))))
-(defn settle! [] (own/collect!) (own/collect!))
+;; a freed tree goes one level per collection (a widget's handle is
+;; released once its parent is finalized), so collect until nothing goes
+(defn settle! [] (loop [i 0] (when (and (< i 20) (pos? (own/collect!))) (recur (inc i)))))
 (defn new-button [label] (button/new-with-label label))
 (defn new-window [] (window/new))
 
@@ -99,28 +102,29 @@
   (gtk-window-destroy (obj/ptr w)))
 (settle!)
 
-;; 5. a descendant's handler captures an ancestor's handle. The cycle runs
-;; through C (window -> child -> handler -> window handle); a child's handle is
-;; rooted through its parent's handle, so the collector sees all of it.
+;; 5. a descendant's handler reaches an ancestor. Capturing the ancestor's
+;; handle would make a cycle through C (window -> child -> handler -> window
+;; handle) that no binding frees, Tapi included (README, "Cycles through
+;; C"); the handler reaches it through its argument instead.
 (let [wslot (atom nil) bslot (atom nil)]
   ((fn []
      (let [b (new-button "ancestor") w (new-window)]
        (reset! wslot (track (obj/ptr w))) (reset! bslot (track (obj/ptr b)))
-       (signal/connect! b "clicked" clicked (fn [self] (obj/ptr w)))     ; child captures the window
+       (signal/connect! b "clicked" clicked (fn [self] (widget/root self)))   ; reaches the window
        (window/set-child! w b)
        (gtk-window-destroy (obj/ptr w)))))
   (settle!)
-  (check "a child capturing its window: both are freed after destroy"
+  (check "a child reaching its window through its argument: both are freed after destroy"
          (and (not (alive? @wslot)) (not (alive? @bslot)))
          [(alive? @wslot) (alive? @bslot)]))
 
-;; 5b. the same two levels down: window > box > button, the button captures the window
+;; 5b. the same two levels down: window > box > button, the button reaches the window
 (let [fired (atom 0) slots (atom {}) b-ptr (atom nil) w-ptr (atom nil)]
   ((fn []
      (let [b (new-button "deep") bx (box/new :vertical 0) w (new-window)]
        (reset! slots {:w (track (obj/ptr w)) :bx (track (obj/ptr bx)) :b (track (obj/ptr b))})
        (reset! b-ptr (obj/ptr b)) (reset! w-ptr (obj/ptr w))
-       (signal/connect! b "clicked" clicked (fn [self] (swap! fired inc) (obj/ptr w)))
+       (signal/connect! b "clicked" clicked (fn [self] (swap! fired inc) (widget/root self)))
        (box/append! bx b)
        (window/set-child! w bx))))
   (settle!)
@@ -128,24 +132,24 @@
   (check "a grandchild's handler keeps working without handles" (= 1 @fired) @fired)
   (gtk-window-destroy @w-ptr)
   (settle!)
-  (check "a grandchild capturing its window: all three are freed after destroy"
+  (check "a grandchild reaching its window: all three are freed after destroy"
          (not-any? alive? (vals @slots)) (update-vals @slots alive?)))
 
-;; 5c. a subtree removed from a live window, its button capturing the subtree's
-;; root (a list row whose delete button captures the row)
+;; 5c. a subtree removed from a live window by its own button, which reaches
+;; the subtree's root (a list row's delete button) through its argument
 (let [w (new-window) outer (box/new :vertical 0) slots (atom {})]
   (window/set-child! w outer)
   ((fn []
      (let [row (box/new :horizontal 0) del (new-button "delete")]
        (reset! slots {:row (track (obj/ptr row)) :del (track (obj/ptr del))})
-       (signal/connect! del "clicked" clicked (fn [self] (box/remove! outer row)))
+       (signal/connect! del "clicked" clicked (fn [self] (box/remove! outer (widget/parent self))))
        (box/append! row del)
        (box/append! outer row))))
   (settle!)
   (check "a row stays alive while it is in the window" (alive? (:row @slots)))
   (emit-by-name (ffi/read (:del @slots) :pointer) "clicked")   ; removes the row
   (settle!)
-  (check "a removed row whose button captured it is freed, button too"
+  (check "a removed row whose button reached it is freed, button too"
          (not-any? alive? (vals @slots)) (update-vals @slots alive?))
   (gtk-window-destroy (obj/ptr w)))
 
@@ -188,7 +192,9 @@
                                 (fn []
                                   (let [del (new-button "Delete") row (list-box-row/new)]
                                     (signal/connect! del "clicked" clicked
-                                                     (fn [_] (swap! clicks inc) (obj/ptr row)))
+                                                     ;; reaches its row through its argument:
+                                                     ;; capturing it would leak the row
+                                                     (fn [self] (swap! clicks inc) (widget/parent self)))
                                     (list-box-row/set-child! row (doto (box/new :horizontal 6)
                                                                    (box/append! del)))
                                     (list-box/append! lst row)

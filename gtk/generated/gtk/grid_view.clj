@@ -53,10 +53,7 @@
 (defn new
   "gtk_grid_view_new
 
-  (model: SelectionModel, factory: ListItemFactory) -> Widget
-
-  The new object keeps factory (tapi.holds): a handler on factory
-  may capture it without keeping it alive."
+  (model: SelectionModel, factory: ListItemFactory) -> Widget"
   [model factory]
   (let [model-ptr (obj/checked-ptr model tc-gtk-selection-model)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -64,7 +61,7 @@
       (tapi/bad-argument! "gtk.grid-view/new" "model" :type "GtkSelectionModel" model))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.grid-view/new" "factory" :type "GtkListItemFactory" factory))
-    (let [held-by (own/sink (obj/keep-alive (c-gtk-grid-view-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> factory-ptr own/ref!))) model factory))] (own/hold-after! held-by factory held-by))))
+    (own/sink (obj/keep-alive (c-gtk-grid-view-new (tapi/->ptr (some-> model-ptr own/ref!)) (tapi/->ptr (some-> factory-ptr own/ref!))) model factory))))
 
 (defn enable-rubberband?
   "gtk_grid_view_get_enable_rubberband
@@ -163,10 +160,7 @@
 (defn set-factory!
   "gtk_grid_view_set_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-grid-view)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -174,7 +168,7 @@
       (tapi/bad-argument! "gtk.grid-view/set-factory!" "self" :type "GtkGridView" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.grid-view/set-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-grid-view-set-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-grid-view-set-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-max-columns!

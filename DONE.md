@@ -183,6 +183,38 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   of an object that is not floating), it.gtk-interfaces (a collection in
   the child's `notify::parent` keeps the row's handle; with the old
   `acquire` the suite dies there with an invalid memory reference).
+- No parent rooting, no `tapi.holds`: cycles through C are the program's
+  to avoid, as in other bindings. A handle C holds is a global root again;
+  a widget's handle no longer follows its parent through `notify::parent`
+  (`reroot!`, `kids` in the handle), and the hand-written table of C
+  functions where one object holds another (`tapi.holds`, `hold-by!`,
+  `hold-after!` in generated code, `holds-check`, it.gtk-holds) is gone.
+  Supersedes "Ancestor capture no longer leaks" and "Objects a widget
+  holds, from a table" (above). Why: no other binding does it. PyGObject, gjs and
+  java-gi root a wrapper while C holds its object and document the cycle
+  (GTKX measured it, issue 1371, and documented it too); the parent
+  following cost 4.3 µs of every append + remove (6.5 to 2.2 µs, see
+  dev/BENCH_NOTES.md), and the table had to be kept by hand against the
+  GIR files. Found on the way: in GTK 4 destroying a window does not
+  break the cycle, so a handler capturing its window keeps the whole
+  window. The README says so and shows how to reach the window from the
+  handler instead ("Cycles through C"); the examples that captured an
+  ancestor were rewritten that way: the editor's window actions are class
+  actions now (each gets its window; the accels are set on the
+  application), todo's row handlers hold their list item weakly, as C's
+  user_data does, text_view's buffer handler reaches the view through the
+  label, app_windows and app_command_line close `(widget/root self)`, and
+  the stress application's windows, rows, cards and pagers do the same.
+  Tried first and dropped: following the parent only for handles with
+  handlers, callbacks or class state (2.6 µs for a bare widget, 7.5 for
+  one with a handler, and a rule of its own). Tested: it.gtk-leaks
+  rewritten to the idiom (a handler reaching its window, a grandchild
+  reaching it, a row removed by its own button; `settle!` collects until
+  nothing goes, as a freed tree goes one level per collection), it.editor
+  (every closed window is freed: with the old window actions all four
+  stay), it.gtk-actions (a doc whose actions capture it stays alive, as
+  documented), it.late-gtk (a child its parent holds is a global root),
+  the stress application.
 - Finalization waits for a collection, and that is settled: call the
   object's explicit method, as GLib asks garbage-collected languages to.
   Found with GApplicationCommandLine: GLib answers a remote caller when

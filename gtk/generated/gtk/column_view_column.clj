@@ -50,17 +50,14 @@
 (defn new
   "gtk_column_view_column_new
 
-  (title: utf8, factory: ListItemFactory) -> ColumnViewColumn
-
-  The new object keeps factory (tapi.holds): a handler on factory
-  may capture it without keeping it alive."
+  (title: utf8, factory: ListItemFactory) -> ColumnViewColumn"
   [title factory]
   (let [factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
     (when-not (or (nil? title) (string? title))
       (tapi/bad-argument! "gtk.column-view-column/new" "title" :string-or-nil "utf8" title))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.column-view-column/new" "factory" :type "GtkListItemFactory" factory))
-    (let [held-by (own/adopt (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-column-view-column-new title-p (tapi/->ptr (some-> factory-ptr own/ref!))))) factory))] (own/hold-after! held-by factory held-by))))
+    (own/adopt (obj/keep-alive (tapi/call-with-cstring title (fn [title-p] (c-gtk-column-view-column-new title-p (tapi/->ptr (some-> factory-ptr own/ref!))))) factory))))
 
 (defn column-view
   "gtk_column_view_column_get_column_view
@@ -176,10 +173,7 @@
 (defn set-factory!
   "gtk_column_view_column_set_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-column-view-column)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -187,7 +181,7 @@
       (tapi/bad-argument! "gtk.column-view-column/set-factory!" "self" :type "GtkColumnViewColumn" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.column-view-column/set-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-column-view-column-set-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-column-view-column-set-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-fixed-width!

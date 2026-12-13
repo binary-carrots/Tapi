@@ -298,8 +298,8 @@
 ;; widget is freed, so an entry that outlived its widget would give a new
 ;; one its actions.
 
-;; The table keeps pointers: the group's handle is rooted in the widget's
-;; (own/hold-by!), so a handler that captures the widget does not keep it.
+;; The table keeps pointers: the group's handle lives while the widget
+;; holds the group in C, as any handle C holds does.
 (defonce ^:private groups (atom {}))   ; widget pointer -> {prefix group pointer}
 
 (ffi/defcfn ^:private weak-ref "g_object_weak_ref" [:pointer :pointer :pointer] :void)
@@ -319,11 +319,9 @@
         (when-not (contains? @groups w)
           (weak-ref w forget-groups w))
         (swap! groups assoc-in [w prefix] gp)
-        ;; the widget keeps the group in C; then, not before, root the
-        ;; handle in the widget's: until here the use of `group` keeps it
-        ;; reachable, and from the insert on, C's reference does
-        (widget-insert-action-group w prefix gp)
-        (own/hold-by! group (own/acquire w))
+        ;; the use of `group` after the insert keeps its handle reachable
+        ;; until C holds the group
+        (obj/keep-alive (widget-insert-action-group w prefix gp) group)
         gp)))
 
 ;; ---------------------------------------------------------------------------
@@ -488,13 +486,9 @@
   and `app` are for accels (nil when there are none to set)."
   [map-ptr actions prefix app]
   ;; everything is checked and made before anything is added
-  (let [made  (doall (for [[nm spec] actions] [nm spec (make-action nm spec)]))
-        map-h (own/acquire map-ptr)]
+  (let [made (doall (for [[nm spec] actions] [nm spec (make-action nm spec)]))]
     (doseq [[nm spec action] made]
-      (action-map-add map-ptr (obj/ptr action))
-      ;; rooted in the map's handle, not globally, once the map holds it: a
-      ;; handler that captures the map (or what owns it) does not keep it
-      (own/hold-by! action map-h)
+      (obj/keep-alive (action-map-add map-ptr (obj/ptr action)) action)
       (when-let [accels (when (map? spec) (:accels spec))]
         (tapi/call-with-strv accels
                            #(set-accels-for-action (obj/ptr app) (str prefix "." (action-name nm)) %))))))

@@ -28,10 +28,7 @@
 (defn add-action!
   "g_action_map_add_action
 
-  (self, action: Action) -> none
-
-  self keeps action (tapi.holds): a handler on action
-  may capture self without keeping it alive."
+  (self, action: Action) -> none"
   [self action]
   (let [self-ptr (obj/checked-ptr self tc-g-action-map)
         action-ptr (obj/checked-ptr action tc-g-action)]
@@ -39,7 +36,7 @@
       (tapi/bad-argument! "gio.action-map/add-action!" "self" :type "GActionMap" self))
     (when (nil? action-ptr)
       (tapi/bad-argument! "gio.action-map/add-action!" "action" :type "GAction" action))
-    (obj/keep-alive (own/hold-after! (c-g-action-map-add-action self-ptr action-ptr) action self) action)
+    (obj/keep-alive (c-g-action-map-add-action self-ptr action-ptr) action)
     self))
 
 (defn lookup-action

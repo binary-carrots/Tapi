@@ -196,10 +196,7 @@
 (defn set-factory!
   "gtk_drop_down_set_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-drop-down)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -207,16 +204,13 @@
       (tapi/bad-argument! "gtk.drop-down/set-factory!" "self" :type "GtkDropDown" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.drop-down/set-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-drop-down-set-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-drop-down-set-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-header-factory!
   "gtk_drop_down_set_header_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-drop-down)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -224,16 +218,13 @@
       (tapi/bad-argument! "gtk.drop-down/set-header-factory!" "self" :type "GtkDropDown" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.drop-down/set-header-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-drop-down-set-header-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-drop-down-set-header-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-list-factory!
   "gtk_drop_down_set_list_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-drop-down)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -241,7 +232,7 @@
       (tapi/bad-argument! "gtk.drop-down/set-list-factory!" "self" :type "GtkDropDown" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.drop-down/set-list-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-drop-down-set-list-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-drop-down-set-list-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-model!

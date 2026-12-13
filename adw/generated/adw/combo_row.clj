@@ -183,10 +183,7 @@
 (defn set-factory!
   "adw_combo_row_set_factory
 
-  (self, factory: Gtk.ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: Gtk.ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-adw-combo-row)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -194,16 +191,13 @@
       (tapi/bad-argument! "adw.combo-row/set-factory!" "self" :type "AdwComboRow" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "adw.combo-row/set-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-adw-combo-row-set-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-adw-combo-row-set-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-header-factory!
   "adw_combo_row_set_header_factory
 
-  (self, factory: Gtk.ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: Gtk.ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-adw-combo-row)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -211,16 +205,13 @@
       (tapi/bad-argument! "adw.combo-row/set-header-factory!" "self" :type "AdwComboRow" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "adw.combo-row/set-header-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-adw-combo-row-set-header-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-adw-combo-row-set-header-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-list-factory!
   "adw_combo_row_set_list_factory
 
-  (self, factory: Gtk.ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: Gtk.ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-adw-combo-row)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -228,7 +219,7 @@
       (tapi/bad-argument! "adw.combo-row/set-list-factory!" "self" :type "AdwComboRow" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "adw.combo-row/set-list-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-adw-combo-row-set-list-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-adw-combo-row-set-list-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-model!

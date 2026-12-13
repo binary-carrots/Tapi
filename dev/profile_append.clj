@@ -32,34 +32,18 @@
         raw  (c-ref-sink (c-button-new "raw"))          ; no handle: no callbacks
         b    (button/new-with-label "x")
         bp   (obj/ptr b)
-        reroot! @#'tapi.ownership/reroot!
         live own/live]
     (T "raw FFI, widget without a handle" 200000 (do (c-append bxp raw) (c-remove bxp raw)))
     (let [raw2 (c-ref-sink (c-button-new "raw2"))]
       (c-connect raw2 "notify::parent" noop-notify ffi/null ffi/null 0)
       (T "raw FFI, no handle, empty notify::parent handler" 200000 (do (c-append bxp raw2) (c-remove bxp raw2))))
     (T "generated append!/remove!, raw pointer child" 200000 (do (box/append! bx raw) (box/remove! bx raw)))
-    (T "raw FFI, widget with a handle (4 callbacks)" 200000 (do (c-append bxp bp) (c-remove bxp bp)))
+    (T "raw FFI, widget with a handle (2 toggles)" 200000 (do (c-append bxp bp) (c-remove bxp bp)))
     (c-ref bp)                                          ; an extra C reference: no toggle transitions
-    (T "raw FFI, handle, extra ref (2 notify::parent)" 200000 (do (c-append bxp bp) (c-remove bxp bp)))
+    (T "raw FFI, handle, extra ref (no callbacks)" 200000 (do (c-append bxp bp) (c-remove bxp bp)))
     (c-unref bp)
     (T "generated, widget with a handle (full)" 200000 (do (box/append! bx b) (box/remove! bx b)))
-    (box/append! bx b)
-    (T "reroot! alone, in a parent" 200000 (reroot! bp))
-    (box/remove! bx b)
     (T "live alone" 2000000 (live bp))
-    (let [widget-parent @#'tapi.ownership/widget-parent
-          unroot! @#'tapi.ownership/unroot!
-          root!   @#'tapi.ownership/root!
-          gtk     @#'tapi.ownership/gtk
-          held    @#'tapi.ownership/held
-          bh      (live bp)
-          id      (obj/id bh)]
-      (box/append! bx b)
-      (T "widget-parent (2 FFI calls)" 2000000 (widget-parent bp))
-      (T "(gtk) lookup" 2000000 (gtk))
-      (T "acquire of the parent (live)" 2000000 (own/acquire bxp))
-      (T "get @held" 2000000 (get @held bp))
-      (T "unroot! + root! in the parent" 2000000 (do (unroot! bp id) (root! bp bh [bx])))
-      (T "try/catch around nil" 2000000 (try nil (catch Exception _ nil)))
-      (box/remove! bx b))))
+    (let [unroot! @#'tapi.ownership/unroot!
+          id      (obj/id (live bp))]
+      (T "unroot! (one swap!)" 2000000 (unroot! bp id)))))

@@ -254,10 +254,7 @@
 (defn set-header-factory!
   "gtk_column_view_set_header_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-column-view)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -265,7 +262,7 @@
       (tapi/bad-argument! "gtk.column-view/set-header-factory!" "self" :type "GtkColumnView" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.column-view/set-header-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-column-view-set-header-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-column-view-set-header-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-model!
@@ -296,10 +293,7 @@
 (defn set-row-factory!
   "gtk_column_view_set_row_factory
 
-  (self, factory: ListItemFactory) -> none
-
-  self keeps factory (tapi.holds): a handler on factory
-  may capture self without keeping it alive."
+  (self, factory: ListItemFactory) -> none"
   [self factory]
   (let [self-ptr (obj/checked-ptr self tc-gtk-column-view)
         factory-ptr (obj/checked-ptr factory tc-gtk-list-item-factory)]
@@ -307,7 +301,7 @@
       (tapi/bad-argument! "gtk.column-view/set-row-factory!" "self" :type "GtkColumnView" self))
     (when (and (some? factory) (nil? factory-ptr))
       (tapi/bad-argument! "gtk.column-view/set-row-factory!" "factory" :type "GtkListItemFactory" factory))
-    (obj/keep-alive (own/hold-after! (c-gtk-column-view-set-row-factory self-ptr (tapi/->ptr factory-ptr)) factory self) factory)
+    (obj/keep-alive (c-gtk-column-view-set-row-factory self-ptr (tapi/->ptr factory-ptr)) factory)
     self))
 
 (defn set-show-column-separators!

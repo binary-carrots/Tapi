@@ -67,10 +67,7 @@
 (defn add-toast!
   "adw_preferences_dialog_add_toast
 
-  (self, toast: Toast) -> none
-
-  self keeps toast (tapi.holds): a handler on toast
-  may capture self without keeping it alive."
+  (self, toast: Toast) -> none"
   [self toast]
   (let [self-ptr (obj/checked-ptr self tc-adw-preferences-dialog)
         toast-ptr (obj/checked-ptr toast tc-adw-toast)]
@@ -78,7 +75,7 @@
       (tapi/bad-argument! "adw.preferences-dialog/add-toast!" "self" :type "AdwPreferencesDialog" self))
     (when (nil? toast-ptr)
       (tapi/bad-argument! "adw.preferences-dialog/add-toast!" "toast" :type "AdwToast" toast))
-    (obj/keep-alive (own/hold-after! (c-adw-preferences-dialog-add-toast self-ptr (own/ref! toast-ptr)) toast self) toast)
+    (obj/keep-alive (c-adw-preferences-dialog-add-toast self-ptr (own/ref! toast-ptr)) toast)
     self))
 
 (defn search-enabled?

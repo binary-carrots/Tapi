@@ -102,7 +102,12 @@
                          (widget/set-vexpand! true))
              line      (doto (label/new "") (label/set-xalign! 0)
                          (widget/add-css-class! "dim-label"))
-             update!   (fn [& _] (label/set-label! line (status v)))
+             ;; the buffer's handlers must not capture v: v holds the
+             ;; buffer, so the pair would never be freed (README, "Cycles
+             ;; through C"). The label is safe, and the view is beside it.
+             update!   (fn [& _]
+                         (let [view (-> line widget/parent widget/prev-sibling scrolled-window/child)]
+                           (label/set-label! line (status view))))
              upper     (doto (button/new-with-label "Uppercase")
                          (button/connect-clicked! (fn [_] (uppercase-selection! buf))))
              mark      (doto (button/new-with-label "Highlight")

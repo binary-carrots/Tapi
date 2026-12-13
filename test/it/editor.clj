@@ -10,6 +10,7 @@
             [tapi.callback :as callback]
             [tapi.class :as class]
             [tapi.object :as obj]
+            [tapi.ownership]
             [tapi.signal :as signal]
             [adw.application-window :as adw-app-window]
             [adw.alert-dialog :as alert]
@@ -40,8 +41,15 @@
 (defn write! [n contents] (file/replace-contents (path n) contents nil false #{}) (path n))
 (defn contents [n] (String. (second (file/load-contents (path n))) "UTF-8"))
 
+(ffi/defcfn g-weak "g_object_add_weak_pointer" [:pointer :pointer] :void)
+(defn track [p] (let [s (ffi/alloc :pointer)] (ffi/write s :pointer p) (g-weak p s) s))
+
 (def docs (atom []))          ; every window the editor opens
-(alter-var-root #'editor/new-window! (fn [f] (fn [app] (let [d (f app)] (swap! docs conj d) d))))
+(def weak (atom []))          ; each one's weak pointer: nulled once finalized
+(alter-var-root #'editor/new-window!
+                (fn [f] (fn [app] (let [d (f app)]
+                                    (swap! docs conj d) (swap! weak conj (track (obj/ptr d)))
+                                    d))))
 
 (def mine (atom nil))         ; the text of the first window
 (defn title [d] (window/title d))
@@ -139,6 +147,14 @@
                                           (run-steps! app)))
       status (gio-app/run app ["editor" (str dir "-a.txt")])]
   (check "quit ends the application" (zero? status))
+  ;; the test lets its windows go: each must be freed, its class actions,
+  ;; template callbacks and handlers with it
+  (reset! docs []) (reset! mine nil)
+  (tapi.ownership/claim-main-thread!)     ; the loop is over; this thread is still GTK's
+  (loop [i 0] (when (and (< i 20) (pos? (tapi.ownership/collect!))) (recur (inc i))))
+  (check "every closed window is freed"
+         (every? #(ffi/null? (ffi/read % :pointer)) @weak)
+         (mapv #(not (ffi/null? (ffi/read % :pointer))) @weak))
   (check "no handler threw" (empty? @errors) @errors)
   (doseq [n ["link.txt" "a.txt" "b.bin" "c.txt"]] (try (file/delete (path n)) (catch Exception _ nil)))
   (let [n (count @results) bad (count (remove true? @results))]

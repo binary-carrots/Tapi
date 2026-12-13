@@ -17,7 +17,7 @@ need a display when there is none.
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 40 | yes |
 | `jolt -A:dev run -m it.gtk-classes` | 33 | yes |
-| `jolt -A:dev run -m it.editor` | 30 | yes |
+| `jolt -A:dev run -m it.editor` | 31 | yes |
 | `jolt -A:dev run -m it.gtk-templates` | 43 | yes |
 | `jolt -A:dev run -m it.gtk-signals` | 27 | yes |
 | `jolt -A:dev run -m it.gtk-interfaces` | 23 | yes |
@@ -26,12 +26,10 @@ need a display when there is none.
 | `jolt -A:dev run -m it.gtk-structs` | 28 | yes |
 | `jolt -A:dev run -m it.gtk-containers` | 20 | yes |
 | `jolt -A:dev run -m it.gtk-cairo` | 43 | yes |
-| `jolt -A:dev run -m it.gtk-holds` | 14 | yes |
 | `jolt -A:dev run -m it.late-gtk` | 6 | yes |
 | `jolt -A:dev run -m it.make-all` | 145 | yes |
 | `jolt -A:dev run -m it.background` | 1 | yes |
 | `jolt -A:dev run -m load-check` | every generated namespace and C function | no |
-| `jolt -A:dev run -m holds-check` | tapi.holds against the GIR files | no |
 | `jolt -A:dev run -m stress [seconds] [section]` | stress application | yes |
 
 ## Next
@@ -69,10 +67,6 @@ generated namespaces. In order:
    - lists of raw pointers or ParamSpecs
    - a list of Pango items as an argument
    - out parameters and properties holding a list
-5. **Performance: widget tree changes.** Box append + remove costs 6.4 µs,
-   against 2.4-2.9 µs in gjs and PyGObject. The `notify::parent` rooting
-   (`reroot!` in `tapi.ownership`) runs twice per pair; profile it and cut
-   what it costs on top of the callback itself.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). The full one-hour stress run, with every section,
@@ -147,28 +141,15 @@ to calls, handles or signals.
   collection, and draining inside the callback could finalize the object
   GTK is using. Workaround: unbind before dropping. gjs has the same
   window.
-- **Widgets kept alive outside their tree.** A widget's handle is rooted
-  only through its parent's handle. If some other C owner (a list model, a
-  builder) keeps the widget alive after its whole ancestor tree is freed,
-  and Clojure holds no handle to it, the handle is collected and the
-  widget's signal handlers stop firing. Rare; related to the
-  collected-handle race.
 - **Collected-handle race.** If a handle is collected and C takes a new
   reference to the object before anything acquires a new handle, the old
   handlers are lost. PyGObject has the same edge case.
-- **Cycles through shared objects are not freed.** A handle C holds is
-  rooted globally unless Tapi knows every holder: a widget's parent, or
-  the holders `tapi.holds` lists (controllers, factories, actions, groups,
-  buffers, breakpoints, toasts). List models, adjustments, menus, files
-  and textures are shared with holders Tapi cannot see (a sort model
-  wrapping a store, a scrollbar sharing an adjustment), so they stay
-  global: a GListStore whose item's handler captures the store keeps the
-  store, and a model whose handler captures its view keeps the view.
-  Freeing those would need every holder known, constructors that wrap a
-  model included; not planned until an application needs it.
-- **tapi.holds is kept by hand.** GIR does not say which functions keep
-  their arguments. `jolt -A:dev run -m holds-check` lists new callables taking a
-  listed kind; run it after the GIR files change.
+- **Cycles through C are not freed.** A handler capturing an object that
+  holds its own (an ancestor, a widget holding its controller) keeps both
+  alive, a closed window included, as in PyGObject, gjs and java-gi. The
+  README says how to write handlers instead ("Cycles through C"). Tapi
+  once followed the widget tree and a table of holders (`tapi.holds`) to
+  free them; removed, see DONE.md.
 - **Raw pointers pin.** Connecting a signal through a raw pointer pins its
   handle for the life of the process (a raw pointer carries no lifetime).
 - **Class state off GTK's thread.** A class's state should change on
@@ -315,14 +296,11 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
   canonical handle per object, main-thread release dispatcher.
 - Generated code uses handles: object returns, arguments, signal
   arguments.
-- Ancestor capture does not leak: handles mirror the widget tree.
 - Argument handles stay reachable until the C call returns
   (`obj/keep-alive`), so a collection inside a toggle notification cannot
   take them.
-- Objects a widget holds (controllers, factories, actions, groups,
-  buffers, breakpoints, toasts) are rooted in their holders, from the
-  hand-written table `tapi.holds`, so their handlers may capture the
-  widget.
+- Handlers that capture what holds their object leak, as in other
+  bindings; the README shows how to reach it from the handler instead.
 - The release dispatcher knows GTK's thread (`g_thread_self`).
 - Finalization that does work: call the explicit method (`done!`).
 - README states the lifetime guarantees.

@@ -97,7 +97,12 @@
     [check lbl (widget/next-sibling lbl)]))
 
 (defn- setup [_ li]
-  (let [check (check-button/new)
+  ;; the handlers below reach the list item weakly: li holds the row, the
+  ;; row its buttons, and a handler capturing li would close the circle,
+  ;; so no list item would ever be freed (README, "Cycles through C"). C
+  ;; passes li as user_data, which does not own it either.
+  (let [li-ref (java.lang.ref.WeakReference. li)
+        check (check-button/new)
         lbl   (doto (label/new "")
                 (label/set-xalign! 0)
                 (widget/set-hexpand! true))
@@ -108,14 +113,14 @@
      check
      (fn [self]
        ;; the todo the row shows now (rows are reused), nil while unbound
-       (when-let [todo (list-item/item li)]
+       (when-let [todo (some-> (.get li-ref) list-item/item)]
          (let [done (check-button/active? self)]
            ;; bind sets the check box too; only a real change counts
            (when (not= done (:done @(class/state todo)))
              (swap! (class/state todo) assoc :done done)
              (show-text! lbl @(class/state todo))
              (changed!))))))
-    (button/connect-clicked! trash (fn [_] (some-> (list-item/item li) delete-todo!)))
+    (button/connect-clicked! trash (fn [_] (some-> (.get li-ref) list-item/item delete-todo!)))
     (list-item/set-child! li (doto (box/new :horizontal 12)
                                (widget/set-margin-start! 12)
                                (widget/set-margin-end! 6)

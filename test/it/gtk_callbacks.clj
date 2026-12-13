@@ -39,7 +39,7 @@
 (defn track [p]
   (let [s (ffi/alloc :pointer)] (ffi/write s :pointer p) (g-weak p s) s))
 (defn alive? [s] (not (ffi/null? (ffi/read s :pointer))))
-(defn settle! [] (own/collect!) (own/collect!))
+(defn settle! [] (loop [i 0] (when (and (< i 20) (pos? (own/collect!))) (recur (inc i)))))
 
 (defn- strings-store [& ss]
   (let [store (list-store/new (string-object/gtype))]

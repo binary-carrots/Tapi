@@ -150,15 +150,12 @@
 (defn new-with-buffer
   "gtk_text_view_new_with_buffer
 
-  (buffer: TextBuffer) -> Widget
-
-  The new object keeps buffer (tapi.holds): a handler on buffer
-  may capture it without keeping it alive."
+  (buffer: TextBuffer) -> Widget"
   [buffer]
   (let [buffer-ptr (obj/checked-ptr buffer tc-gtk-text-buffer)]
     (when (nil? buffer-ptr)
       (tapi/bad-argument! "gtk.text-view/new-with-buffer" "buffer" :type "GtkTextBuffer" buffer))
-    (let [held-by (own/sink (obj/keep-alive (c-gtk-text-view-new-with-buffer buffer-ptr) buffer))] (own/hold-after! held-by buffer held-by))))
+    (own/sink (obj/keep-alive (c-gtk-text-view-new-with-buffer buffer-ptr) buffer))))
 
 (defn add-child-at-anchor!
   "gtk_text_view_add_child_at_anchor
@@ -805,10 +802,7 @@
 (defn set-buffer!
   "gtk_text_view_set_buffer
 
-  (self, buffer: TextBuffer) -> none
-
-  self keeps buffer (tapi.holds): a handler on buffer
-  may capture self without keeping it alive."
+  (self, buffer: TextBuffer) -> none"
   [self buffer]
   (let [self-ptr (obj/checked-ptr self tc-gtk-text-view)
         buffer-ptr (obj/checked-ptr buffer tc-gtk-text-buffer)]
@@ -816,7 +810,7 @@
       (tapi/bad-argument! "gtk.text-view/set-buffer!" "self" :type "GtkTextView" self))
     (when (and (some? buffer) (nil? buffer-ptr))
       (tapi/bad-argument! "gtk.text-view/set-buffer!" "buffer" :type "GtkTextBuffer" buffer))
-    (obj/keep-alive (own/hold-after! (c-gtk-text-view-set-buffer self-ptr (tapi/->ptr buffer-ptr)) buffer self) buffer)
+    (obj/keep-alive (c-gtk-text-view-set-buffer self-ptr (tapi/->ptr buffer-ptr)) buffer)
     self))
 
 (defn set-cursor-visible!

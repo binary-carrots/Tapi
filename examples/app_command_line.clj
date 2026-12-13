@@ -18,6 +18,7 @@
             [gio.application-command-line :as cmdline]
             [gtk.application :as gtk-app]
             [gtk.button :as button]
+            [gtk.widget :as widget]
             [gtk.window :as window]))
 
 (defn- open-window! [app]
@@ -27,7 +28,7 @@
             (window/set-title! "Command line")
             (window/set-default-size! 300 120)
             (window/set-child! b))]
-    (button/connect-clicked! b (fn [_] (window/close! w)))
+    (button/connect-clicked! b (fn [self] (window/close! (widget/root self))))
     (window/present! w)))
 
 (defn- command-line

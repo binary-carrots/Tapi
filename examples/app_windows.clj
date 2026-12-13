@@ -14,6 +14,7 @@
             [gtk.application :as gtk-app]
             [gtk.box :as box]
             [gtk.button :as button]
+            [gtk.widget :as widget]
             [gtk.window :as window]))
 
 (def ^:private opened (atom 0))   ; windows opened so far, for their titles
@@ -35,7 +36,7 @@
                 ;; last: this emits window-added, which prints the title
                 (window/set-application! app))]
     ;; close! asks the window to close, as its title bar's button does
-    (button/connect-clicked! close (fn [_] (window/close! w)))
+    (button/connect-clicked! close (fn [self] (window/close! (widget/root self))))
     (window/present! w)))
 
 (defn -main [& args]

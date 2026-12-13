@@ -70,7 +70,6 @@
             [tapi.gir :as gir]
             [tapi.layout :as layout]
             [tapi.names :as names]
-            [tapi.holds :as holds]
             [tapi.optional :as optional]
             [tapi.scope :as scope]
             [tapi.types :as types]
@@ -1135,26 +1134,6 @@
                         command?          (if instance "self" "nil")
                         (= 1 (count vals)) (first vals)
                         :else              (str "[" (str/join " " vals) "]"))
-            ;; tapi.holds: the holder (self, or a constructor's new object)
-            ;; keeps the argument, so its handle is rooted in the holder's
-            ;; once the call returns (own/hold-after! takes the call's
-            ;; result first, so the argument's handle outlives the call)
-            held      (when-let [p (get holds/params (:c-name callable))]
-                        (let [a (first (filter #(= (local-name p) (sym-of %)) ins))]
-                          (when-not (and a (= :object (:marshal a)))
-                            (throw (ex-info (str "tapi.holds: no object parameter " p " in "
-                                                 (:c-name callable)) {})))
-                          (when-not (or (and instance (= :object (:marshal instance)))
-                                        (and (not instance) (= :object (:marshal ret)) (empty? outs)))
-                            (throw (ex-info (str "tapi.holds: " (:c-name callable)
-                                                 " is neither an object's method nor a constructor") {})))
-                          (sym-of a)))
-            call*     (if (and held instance)
-                        (str "(own/hold-after! " call* " " held " self)")
-                        call*)
-            result    (if (and held (not instance))
-                        (str "(let [held-by " result "] (own/hold-after! held-by " held " held-by))")
-                        result)
             ;; object and record arguments go to C as raw pointers: keep
             ;; their handles reachable until the call returns (see
             ;; obj/keep-alive). Not self in a command, which is used after
@@ -1248,11 +1227,7 @@
                         (str "\n\n  opts, a map, optional:\n"
                              (str/join "\n" (map #(str "    " (:key %) "  default "
                                                      (if (:what %) (str (:what %) " (" (:val %) ")") (:val %)))
-                                                  opts)))
-                        held
-                        (str "\n\n  " (if instance "self" "The new object") " keeps " held
-                             " (tapi.holds): a handler on " held "\n  may capture "
-                             (if instance "self" "it") " without keeping it alive."))
+                                                  opts))))
             defn-src
             (if (seq opts)
               (join-lines

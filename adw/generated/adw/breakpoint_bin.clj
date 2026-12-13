@@ -45,10 +45,7 @@
 (defn add-breakpoint!
   "adw_breakpoint_bin_add_breakpoint
 
-  (self, breakpoint: Breakpoint) -> none
-
-  self keeps breakpoint (tapi.holds): a handler on breakpoint
-  may capture self without keeping it alive."
+  (self, breakpoint: Breakpoint) -> none"
   [self breakpoint]
   (let [self-ptr (obj/checked-ptr self tc-adw-breakpoint-bin)
         breakpoint-ptr (obj/checked-ptr breakpoint tc-adw-breakpoint)]
@@ -56,7 +53,7 @@
       (tapi/bad-argument! "adw.breakpoint-bin/add-breakpoint!" "self" :type "AdwBreakpointBin" self))
     (when (nil? breakpoint-ptr)
       (tapi/bad-argument! "adw.breakpoint-bin/add-breakpoint!" "breakpoint" :type "AdwBreakpoint" breakpoint))
-    (obj/keep-alive (own/hold-after! (c-adw-breakpoint-bin-add-breakpoint self-ptr (own/ref! breakpoint-ptr)) breakpoint self) breakpoint)
+    (obj/keep-alive (c-adw-breakpoint-bin-add-breakpoint self-ptr (own/ref! breakpoint-ptr)) breakpoint)
     self))
 
 (defn child

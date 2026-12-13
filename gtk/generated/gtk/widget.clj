@@ -313,10 +313,7 @@
 (defn add-controller!
   "gtk_widget_add_controller
 
-  (self, controller: EventController) -> none
-
-  self keeps controller (tapi.holds): a handler on controller
-  may capture self without keeping it alive."
+  (self, controller: EventController) -> none"
   [self controller]
   (let [self-ptr (obj/checked-ptr self tc-gtk-widget)
         controller-ptr (obj/checked-ptr controller tc-gtk-event-controller)]
@@ -324,7 +321,7 @@
       (tapi/bad-argument! "gtk.widget/add-controller!" "self" :type "GtkWidget" self))
     (when (nil? controller-ptr)
       (tapi/bad-argument! "gtk.widget/add-controller!" "controller" :type "GtkEventController" controller))
-    (obj/keep-alive (own/hold-after! (c-gtk-widget-add-controller self-ptr (own/ref! controller-ptr)) controller self) controller)
+    (obj/keep-alive (c-gtk-widget-add-controller self-ptr (own/ref! controller-ptr)) controller)
     self))
 
 (defn add-css-class!
@@ -1197,10 +1194,7 @@
 (defn insert-action-group!
   "gtk_widget_insert_action_group
 
-  (self, name: utf8, group: Gio.ActionGroup) -> none
-
-  self keeps group (tapi.holds): a handler on group
-  may capture self without keeping it alive."
+  (self, name: utf8, group: Gio.ActionGroup) -> none"
   [self name group]
   (let [self-ptr (obj/checked-ptr self tc-gtk-widget)
         group-ptr (obj/checked-ptr group tc-g-action-group)]
@@ -1210,7 +1204,7 @@
       (tapi/bad-argument! "gtk.widget/insert-action-group!" "name" :string "utf8" name))
     (when (and (some? group) (nil? group-ptr))
       (tapi/bad-argument! "gtk.widget/insert-action-group!" "group" :type "GActionGroup" group))
-    (obj/keep-alive (own/hold-after! (c-gtk-widget-insert-action-group self-ptr name (tapi/->ptr group-ptr)) group self) group)
+    (obj/keep-alive (c-gtk-widget-insert-action-group self-ptr name (tapi/->ptr group-ptr)) group)
     self))
 
 (defn insert-after!
@@ -1677,10 +1671,7 @@
 (defn set-layout-manager!
   "gtk_widget_set_layout_manager
 
-  (self, layout_manager: LayoutManager) -> none
-
-  self keeps layout-manager (tapi.holds): a handler on layout-manager
-  may capture self without keeping it alive."
+  (self, layout_manager: LayoutManager) -> none"
   [self layout-manager]
   (let [self-ptr (obj/checked-ptr self tc-gtk-widget)
         layout-manager-ptr (obj/checked-ptr layout-manager tc-gtk-layout-manager)]
@@ -1688,7 +1679,7 @@
       (tapi/bad-argument! "gtk.widget/set-layout-manager!" "self" :type "GtkWidget" self))
     (when (and (some? layout-manager) (nil? layout-manager-ptr))
       (tapi/bad-argument! "gtk.widget/set-layout-manager!" "layout-manager" :type "GtkLayoutManager" layout-manager))
-    (obj/keep-alive (own/hold-after! (c-gtk-widget-set-layout-manager self-ptr (tapi/->ptr (some-> layout-manager-ptr own/ref!))) layout-manager self) layout-manager)
+    (obj/keep-alive (c-gtk-widget-set-layout-manager self-ptr (tapi/->ptr (some-> layout-manager-ptr own/ref!))) layout-manager)
     self))
 
 (defn set-limit-events!

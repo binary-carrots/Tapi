@@ -27,7 +27,7 @@
 (defn track [p]
   (let [s (ffi/alloc :pointer)] (ffi/write s :pointer p) (g-weak p s) s))
 (defn alive? [s] (not (ffi/null? (ffi/read s :pointer))))
-(defn settle! [] (dotimes [_ 4] (own/collect!)))
+(defn settle! [] (loop [i 0] (when (and (< i 20) (pos? (own/collect!))) (recur (inc i)))))
 (defn spin! [pred]
   (loop [n 0]
     (when (and (< n 400) (not (pred))) (iteration 0 0) (Thread/sleep 5) (recur (inc n))))

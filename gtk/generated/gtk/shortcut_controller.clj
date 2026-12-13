@@ -59,10 +59,7 @@
 (defn add-shortcut!
   "gtk_shortcut_controller_add_shortcut
 
-  (self, shortcut: Shortcut) -> none
-
-  self keeps shortcut (tapi.holds): a handler on shortcut
-  may capture self without keeping it alive."
+  (self, shortcut: Shortcut) -> none"
   [self shortcut]
   (let [self-ptr (obj/checked-ptr self tc-gtk-shortcut-controller)
         shortcut-ptr (obj/checked-ptr shortcut tc-gtk-shortcut)]
@@ -70,7 +67,7 @@
       (tapi/bad-argument! "gtk.shortcut-controller/add-shortcut!" "self" :type "GtkShortcutController" self))
     (when (nil? shortcut-ptr)
       (tapi/bad-argument! "gtk.shortcut-controller/add-shortcut!" "shortcut" :type "GtkShortcut" shortcut))
-    (obj/keep-alive (own/hold-after! (c-gtk-shortcut-controller-add-shortcut self-ptr (own/ref! shortcut-ptr)) shortcut self) shortcut)
+    (obj/keep-alive (c-gtk-shortcut-controller-add-shortcut self-ptr (own/ref! shortcut-ptr)) shortcut)
     self))
 
 (defn mnemonics-modifiers

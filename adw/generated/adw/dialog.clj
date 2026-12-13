@@ -69,10 +69,7 @@
 (defn add-breakpoint!
   "adw_dialog_add_breakpoint
 
-  (self, breakpoint: Breakpoint) -> none
-
-  self keeps breakpoint (tapi.holds): a handler on breakpoint
-  may capture self without keeping it alive."
+  (self, breakpoint: Breakpoint) -> none"
   [self breakpoint]
   (let [self-ptr (obj/checked-ptr self tc-adw-dialog)
         breakpoint-ptr (obj/checked-ptr breakpoint tc-adw-breakpoint)]
@@ -80,7 +77,7 @@
       (tapi/bad-argument! "adw.dialog/add-breakpoint!" "self" :type "AdwDialog" self))
     (when (nil? breakpoint-ptr)
       (tapi/bad-argument! "adw.dialog/add-breakpoint!" "breakpoint" :type "AdwBreakpoint" breakpoint))
-    (obj/keep-alive (own/hold-after! (c-adw-dialog-add-breakpoint self-ptr (own/ref! breakpoint-ptr)) breakpoint self) breakpoint)
+    (obj/keep-alive (c-adw-dialog-add-breakpoint self-ptr (own/ref! breakpoint-ptr)) breakpoint)
     self))
 
 (defn close

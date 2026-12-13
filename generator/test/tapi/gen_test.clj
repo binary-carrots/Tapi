@@ -3,7 +3,6 @@
             [clojure.string :as str]
             [tapi.gir :as gir]
             [tapi.gen :as gen]
-            [tapi.holds :as holds]
             [tapi.optional :as optional]
             [tapi.optional-rules :as rules]
             [tapi.types :as types]))
@@ -932,25 +931,6 @@
     (testing "without a layout, by value and caller-allocated stay out"
       (is (has fns ";;   geo_hide -- struct by value: Geo.Opaque (no fields (opaque))"))
       (is (has fns ";;   geo_fill -- caller-allocated out parameter not supported: o (Geo.Opaque: no fields (opaque))")))))
-
-(deftest holds-from-the-table
-  (let [gen-with (fn [table] (with-redefs-fn {#'holds/params table}
-                               #(gen/type-source g reg "Thing" {})))
-        held     (gen-with {"demo_thing_set_parent" "parent"
-                            "demo_thing_take_child" "child"})]
-    (testing "a listed parameter is rooted in self after the call, which hold-after! returns"
-      (is (str/includes? held "(own/hold-after! (c-demo-thing-set-parent self-ptr (tapi/->ptr parent-ptr)) parent self)"))
-      (is (str/includes? held "(own/hold-after! (c-demo-thing-take-child self-ptr (own/ref! child-ptr)) child self)")))
-    (testing "and the docstring says so"
-      (is (str/includes? held "  self keeps parent (tapi.holds): a handler on parent\n  may capture self without keeping it alive.")))
-    (testing "nothing is held without the table"
-      (is (not (str/includes? (gen-with {}) "hold-after!"))))
-    (testing "an entry naming no object parameter is refused"
-      (is (thrown-with-msg? Exception #"tapi.holds: no object parameter nope"
-                            (gen-with {"demo_thing_set_parent" "nope"})))
-      (is (thrown-with-msg? Exception #"tapi.holds: no object parameter title"
-                            (gen-with {"demo_thing_set_title" "title"}))))))
-
 
 (deftest blocking-calls
   (let [blocking? @#'gen/blocking?

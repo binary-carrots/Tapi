@@ -32,10 +32,7 @@
 (defn new
   "gtk_pad_controller_new
 
-  (group: Gio.ActionGroup, pad: Gdk.Device) -> PadController
-
-  The new object keeps group (tapi.holds): a handler on group
-  may capture it without keeping it alive."
+  (group: Gio.ActionGroup, pad: Gdk.Device) -> PadController"
   [group pad]
   (let [group-ptr (obj/checked-ptr group tc-g-action-group)
         pad-ptr (obj/checked-ptr pad tc-gdk-device)]
@@ -43,7 +40,7 @@
       (tapi/bad-argument! "gtk.pad-controller/new" "group" :type "GActionGroup" group))
     (when (and (some? pad) (nil? pad-ptr))
       (tapi/bad-argument! "gtk.pad-controller/new" "pad" :type "GdkDevice" pad))
-    (let [held-by (own/adopt (obj/keep-alive (c-gtk-pad-controller-new group-ptr (tapi/->ptr pad-ptr)) group pad))] (own/hold-after! held-by group held-by))))
+    (own/adopt (obj/keep-alive (c-gtk-pad-controller-new group-ptr (tapi/->ptr pad-ptr)) group pad))))
 
 (defn set-action!
   "gtk_pad_controller_set_action

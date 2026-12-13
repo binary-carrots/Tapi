@@ -197,3 +197,28 @@ Of reroot!'s ~0.84 µs called directly, unroot! + root! are 0.5 µs (five
 swap!s on maps keyed by pointers); widget-parent's two FFI calls 63 ns.
 The toggle fires before GTK sets the parent on append and after it
 clears it on remove, so the toggle callback cannot root in the parent.
+
+## No parent rooting, no tapi.holds (2026-12-13)
+
+A handle C holds is now a global root, as in PyGObject, gjs and java-gi:
+no `notify::parent` handler per widget, no table of holders (README,
+"Cycles through C"). `dev/bench.clj`, fast state, HEAD (5e2e95d) and the
+tree run alternately, each next to a C run (C append + remove 823-843 ns
+throughout):
+
+| Operation                     | before      | after       |
+|-------------------------------|-------------|-------------|
+| setter (set_margin_top)       | 40-41 ns    | 39-41 ns    |
+| new button + free             | 26.0-26.2 µs| 24.4-24.5 µs|
+| emit "clicked" -> handler     | 1.9-2.0 µs  | 1.49-1.54 µs|
+| append + remove child (box)   | 6.45-6.77 µs| 2.17-2.19 µs|
+| connect a handler             | 2.9-3.1 µs  | 2.9-3.1 µs  |
+
+Append + remove is now GTK's 0.84 µs plus two toggle notifications and
+the wrapper: next to gjs (1.7 µs) and PyGObject (2.2 µs). java-gi's 0.90
+µs has no toggle references.
+
+Tried first, and dropped: following the parent only for handles that
+have handlers, callbacks or class state (and the handles they are rooted
+in). A bare widget then appended and removed in 2.6 µs, but one with a
+handler still cost 7.5 µs, and it added a rule of its own.

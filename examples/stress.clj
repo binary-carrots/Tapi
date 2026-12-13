@@ -15,23 +15,24 @@
   cycles of 20 ticks. Each tick runs every section:
 
     windows  opens a window (box, label, Rename and Close buttons whose
-             handlers capture the window and the label), renames it by
+             handlers reach the window through the button and capture
+             the label: README, \"Cycles through C\"), renames it by
              clicking Rename, and keeps three open, closing the oldest by
              clicking its Close. Only the Close button's raw pointer is
              kept: the windows are held by the application, their widgets
              through the tree.
     rows     appends four list rows (label and a Delete button whose handler
-             captures the row and the list), and past 40 rows removes the
+             reaches its row through the button, and captures the label
+             and the list), and past 40 rows removes the
              four oldest, half through their Delete buttons, half with
              list-box/remove!. The last tick of a cycle calls remove-all!.
     boxes    25 append + remove pairs of one button; eight new buttons with
-             handlers capturing a box, four clicked, four reparented into
+             handlers capturing a box that outlives them, four clicked, four reparented into
              a second box and left there without a handle, the rest removed.
              Next tick clicks and removes the ones left behind.
     callbacks
              sorts a list store with a Clojure comparator (scope call);
-             binds the store to a new list box whose widget factory
-             captures that list box, replacing the previous one (scope
+             binds the store to a new list box, replacing the previous one (scope
              notified, owned by the list box); once a cycle, queries a
              file's info asynchronously (scope async). A sample waits until
              no async call is outstanding.
@@ -45,12 +46,11 @@
              button inside it; toggles each one's property through its
              action, disables Remove on one; past 40 cards clicks the
              four oldest's Remove buttons, so the class action removes them.
-             The card's own group (install! with a prefix) has a handler
-             that captures the card: rooted in the card, it goes with it.
+             The card's own group (install! with a prefix) goes with it.
              Each card also owns a GSimpleActionGroup (in its state,
              inserted into it as doc.), freed with the card, and has a
-             click gesture whose handler captures the card (tapi.holds:
-             the card holds the gesture, so both go together). And each
+             click gesture whose handler reaches the card through the
+             gesture (capturing it would keep the card). And each
              has a GtkWidget subclass inside with a label of its own, whose
              measure, size_allocate and snapshot are Clojure functions; it
              is measured once, and each call must find the widget's own state.
@@ -121,6 +121,7 @@
             [tapi.boxed :as boxed]
             [tapi.variant :as variant]
             [gio.simple-action-group :as simple-action-group]
+            [gtk.event-controller :as event-controller]
             [gtk.gesture-click :as gesture-click]
             [glib.functions.main :as main]
             [gio.action :as action]
@@ -244,14 +245,17 @@
         close  (tracked (button/new-with-label "Close"))
         w      (tracked (window/new))]
     (gobject/connect-notify! w "title" (fn [_ _] (count! :notifies)))
+    ;; the handlers reach the window through their argument: capturing it
+    ;; would keep it alive after it closes, as in every binding (README,
+    ;; "Cycles through C"). The label beside them is safe to capture.
     (button/connect-clicked!
-     rename (fn [_]
+     rename (fn [self]
               (clicked! :window-rename)
               (count! :expected-notifies)
-              (prop/set! w :title (str "renamed " n))
+              (prop/set! (widget/root self) :title (str "renamed " n))
               (label/set-text! text (str "renamed " n))))
     (button/connect-clicked!
-     close (fn [_] (clicked! :window-close) (window/destroy! w)))
+     close (fn [self] (clicked! :window-close) (window/destroy! (widget/root self))))
     (window/set-child! w (doto (tracked (box/new :vertical 6))
                            (box/append! text)
                            (box/append! rename)
@@ -279,12 +283,13 @@
         del  (tracked (button/new-with-label "Delete"))
         row  (tracked (list-box-row/new))]
     (gobject/connect-notify! text "label" (fn [_ _] (count! :notifies)))
+    ;; the row is reached through the button, not captured (see open-window!)
     (button/connect-clicked!
-     del (fn [_]
+     del (fn [self]
            (clicked! :row-delete)
            (count! :expected-notifies)
            (label/set-text! text "deleting")
-           (list-box/remove! lst row)))
+           (list-box/remove! lst (-> self widget/parent widget/parent))))
     (list-box-row/set-child! row (doto (tracked (box/new :horizontal 6))
                                    (box/append! text)
                                    (box/append! del)))
@@ -319,7 +324,7 @@
     (doseq [c (children parked)]
       (click! :box-parked c)
       (box/remove! parked c))
-    ;; plain append + remove pairs, each a notify::parent reroot twice
+    ;; plain append + remove pairs
     (prop/set! shuttle :label (str "shuttle " tick))
     (dotimes [_ 25]
       (box/append! work shuttle)
@@ -354,9 +359,9 @@
     (list-store/remove! store (dec (list-model/n-items store)))
     ;; notified: a new list box bound to the store, its factory capturing it
     (let [lst (tracked (list-box/new))]
+      ;; the factory does not capture lst, which holds it
       (list-box/bind-model! lst store (fn [item]
                                         (count! :made)
-                                        (widget/set-tooltip-text! lst "bound")
                                         (tracked (label/new (string-object/string item)))))
       ;; unbind before dropping it: between the collection of its handle and
       ;; the release that runs later, GTK would still call the collected
@@ -432,20 +437,26 @@
         (box/append! c b)
         (let [h (tracked (class/new Holder))]
           (widget/set-parent! (tracked (label/new "held")) h)
-          (swap! (class/state h) assoc :self h :card c)
+          ;; its own handle is fine in its state; its parent's would keep
+          ;; the card alive once removed
+          (swap! (class/state h) assoc :self h)
           (box/append! c h)
           ;; asked for here: in this section GTK itself never measures them
           (widget/measure h :horizontal -1)
           (count! :asked-vfuncs))
         (tapi-action/set-action! b c :card :remove)
-        (tapi-action/install! c :extra {:ping #(when (class/state c) (count! :class-actions))})
+        ;; installed on c, so it must not capture c: it counts only
+        (tapi-action/install! c :extra {:ping #(count! :class-actions)})
         (let [g (tracked (tapi-action/install! (simple-action-group/new)
                            {:poke #(count! :class-actions)}))]
           (swap! (class/state c) assoc :doc g)
           (widget/insert-action-group! c "doc" g))
         (let [click (tracked (gesture-click/new))]
+          ;; c holds the gesture: reach c through it
           (gobject/connect-notify! click :button
-                                   (fn [& _] (when (class/state c) (count! :class-actions))))
+                                   (fn [self _]
+                                     (when (class/state (event-controller/widget self))
+                                       (count! :class-actions))))
           (widget/add-controller! c click)
           (prop/set! click :button 2)
           (count! :expected-class-actions))
@@ -591,7 +602,8 @@
                                        (swap! seen conj [(:text @(class/state n)) page]))))
         (signal/connect! p :close-attempt (fn [self why] (= why (str (count (str self))))))
         (signal/connect! p :close-attempt (fn [_ _] (swap! seen conj :late) false))
-        (signal/connect! b :clicked (fn [_] (swap! seen conj [:clicked (identical? p (widget/parent b))])))
+        ;; b's handler reaches its pager through b: p holds b
+        (signal/connect! b :clicked (fn [self] (swap! seen conj [:clicked (class/instance? Pager (widget/parent self))])))
         (count! :expected-signals)
         (signal/emit! p :turned note 3)
         (signal/emit! b :clicked)
@@ -694,7 +706,7 @@
 ;; Samples and checks
 
 (def ^:private flat-keys
-  [:handles :toggles :held :global :in-parent :hosts :pinned :pending :handlers :callbacks :variants
+  [:handles :toggles :held :pinned :pending :handlers :callbacks :variants
    :boxed :objects :closures])
 
 (defn- settle!
@@ -719,8 +731,8 @@
             :rss      (rss-mb)})))
 
 (defn- print-sample [t ticks s]
-  (println (format "%7.1fs %8d ticks  handles %4d  held %4d (global %d, in parent %d)  handlers %4d  callbacks %d  variants %d  boxed %d  objects %4d  pinned %d  pending %d  rss %d MB"
-                   (double t) ticks (:handles s) (:held s) (:global s) (:in-parent s)
+  (println (format "%7.1fs %8d ticks  handles %4d  held %4d  handlers %4d  callbacks %d  variants %d  boxed %d  objects %4d  pinned %d  pending %d  rss %d MB"
+                   (double t) ticks (:handles s) (:held s)
                    (:handlers s) (:callbacks s) (:variants s) (:boxed s) (:objects s) (:pinned s) (:pending s) (:rss s))))
 
 (def ^:private results (atom []))
