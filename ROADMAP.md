@@ -58,11 +58,7 @@ generated namespaces. In order:
    `connect_closure`.
 2. **ParamSpec values.** One property still throws
    `:tapi/unsupported-property-type`.
-3. **Slow growth under load.** The stress application with every section
-   grows by about 1 MB a minute (344 to 351 MB in 8 minutes), with every
-   count flat; no section or pair with templates does it alone. Not known
-   yet whether it is the allocator or a leak in C.
-4. **GLib containers, the rest.** None common in applications:
+3. **GLib containers, the rest.** None common in applications:
    - a returned GHashTable of strings (`g_uri_parse_params`)
    - lists of raw pointers or ParamSpecs
    - a list of Pango items as an argument

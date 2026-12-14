@@ -99,7 +99,13 @@
   not finalized yet (counted with
   g_object_weak_ref, independent of the handle bookkeeping) and the
   process's resident memory (judge it under Xvfb or a real display: GTK's
-  Broadway backend grows by about 6 KB per window opened, C programs too). Samples are taken at the same point of the
+  Broadway backend grows by about 6 KB per window opened, C programs too).
+  A second line splits the memory: Jolt's heap, what malloc has in use of
+  what it holds, and resident memory by kind of mapping. Judge a leak in C
+  by malloc in use: resident memory also grows while malloc keeps freed
+  memory, up to a plateau after a few minutes. GTK 4.24 leaks 80 bytes per
+  style computed while the desktop sets an accent colour (fixed in 4.25,
+  GTK commit 0cc3f783); run with GDK_DEBUG=no-portals to leave it out. Samples are taken at the same point of the
   cycle, so after the first (warm-up) one every count must be equal. Then
   everything is torn down and the counts must return to where they were
   before the first widget was made.
@@ -109,6 +115,7 @@
   (:require [clojure.java.shell :as sh]
             [clojure.string :as str]
             [jolt.ffi :as ffi]
+            [jolt.host :as host]
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.property :as prop]
@@ -218,6 +225,60 @@
            second
            parse-long
            (#(quot % 1024))))
+
+;; Where the resident memory is: Jolt's heap, malloc's, and the process's
+;; mappings by kind. Printed with each sample, never checked.
+
+(ffi/defcfn ^:private open-memstream "open_memstream" [:pointer :pointer] :pointer)
+(ffi/defcfn ^:private malloc-info "malloc_info" [:int :pointer] :int)
+(ffi/defcfn ^:private c-fclose "fclose" [:pointer] :int)
+(ffi/defcfn ^:private c-free "free" [:pointer] :void)
+
+(defn- malloc-mb
+  "malloc's memory, from malloc_info: what it holds from the system (arenas
+  and mmapped chunks) and how much of that is in use, in MB."
+  []
+  (let [bufp (ffi/alloc 8) sizep (ffi/alloc 8)
+        f    (open-memstream bufp sizep)
+        _    (malloc-info 0 f)
+        _    (c-fclose f)
+        buf  (ffi/read bufp :pointer)
+        xml  (ffi/ptr->string buf)
+        _    (c-free buf)
+        ;; the totals follow the last </heap>
+        tail (subs xml (str/last-index-of xml "</heap>"))
+        num  (fn [re] (or (some-> (re-find re tail) second parse-long) 0))
+        free (+ (num #"<total type=\"fast\" count=\"\d+\" size=\"(\d+)\"")
+                (num #"<total type=\"rest\" count=\"\d+\" size=\"(\d+)\""))
+        mmap (num #"<total type=\"mmap\" count=\"\d+\" size=\"(\d+)\"")
+        sys  (+ mmap (num #"<system type=\"current\" size=\"(\d+)\""))]
+    {:malloc-held (/ sys 1048576.0) :malloc-used (/ (- sys free) 1048576.0)}))
+
+(defn- mapping-kind [name]
+  (cond (str/blank? name)                   :anon
+        (= name "[heap]")                   :brk
+        (str/starts-with? name "/dev/")     :dev
+        (str/starts-with? name "/memfd:")   :memfd
+        (str/starts-with? name "[")         :other
+        :else                               :file))
+
+(defn- rss-by-kind
+  "Resident memory by kind of mapping, in MB, from /proc/self/smaps:
+  anonymous, the brk heap, device (the GPU driver's), memfd and files."
+  []
+  (loop [lines (str/split-lines (slurp "/proc/self/smaps")) kind nil acc {}]
+    (if-let [l (first lines)]
+      (if-let [[_ kb] (re-find #"^Rss:\s+(\d+) kB" l)]
+        (recur (rest lines) kind (update acc kind (fnil + 0) (parse-long kb)))
+        (if (re-find #"^[0-9a-f]+-[0-9a-f]+ " l)
+          (recur (rest lines) (mapping-kind (str/trim (or (nth (str/split l #"\s+" 6) 5 nil) ""))) acc)
+          (recur (rest lines) kind acc)))
+      (update-vals acc #(quot % 1024)))))
+
+(defn- memory []
+  (merge {:heap (quot (host/current-memory-bytes) 1048576)}
+         (malloc-mb)
+         (rss-by-kind)))
 
 (defn- seconds-since [t0]
   (/ (- (main/monotonic-time) t0) 1e6))
@@ -728,12 +789,17 @@
             :boxed     (boxed/live-count)
             :closures  (template/closure-count)
             :objects  (- created finalized)
-            :rss      (rss-mb)})))
+            :rss      (rss-mb)
+            :memory   (memory)})))
 
 (defn- print-sample [t ticks s]
   (println (format "%7.1fs %8d ticks  handles %4d  held %4d  handlers %4d  callbacks %d  variants %d  boxed %d  objects %4d  pinned %d  pending %d  rss %d MB"
                    (double t) ticks (:handles s) (:held s)
-                   (:handlers s) (:callbacks s) (:variants s) (:boxed s) (:objects s) (:pinned s) (:pending s) (:rss s))))
+                   (:handlers s) (:callbacks s) (:variants s) (:boxed s) (:objects s) (:pinned s) (:pending s) (:rss s)))
+  (let [m (:memory s)]
+    (println (format "          jolt heap %d MB  malloc %.1f of %.1f MB  rss: anon %d brk %d dev %d memfd %d file %d other %d"
+                     (:heap m) (:malloc-used m) (:malloc-held m)
+                     (:anon m 0) (:brk m 0) (:dev m 0) (:memfd m 0) (:file m 0) (:other m 0)))))
 
 (def ^:private results (atom []))
 
@@ -756,7 +822,13 @@
         (println (format "INFO rss after warm-up %d MB, at the end %d MB, highest %d MB"
                          first-mb last-mb (apply max rs)))
         (when (> last-mb (* 1.1 first-mb))
-          (println "WARN rss grew by more than 10% after warm-up"))))))
+          (println "WARN rss grew by more than 10% after warm-up")))
+      ;; malloc keeps what is freed for a while, so rss grows to a plateau;
+      ;; what malloc has in use is the number that shows a leak in C
+      (let [us (map (comp :malloc-used :memory) steady) a (first us) b (last us)]
+        (println (format "INFO malloc in use after warm-up %.1f MB, at the end %.1f MB" a b))
+        (when (> b (* 1.1 a))
+          (println "WARN malloc in use grew by more than 10% after warm-up"))))))
 
 (defn- teardown!
   "Closes the windows, empties the list and boxes, destroys the main window."

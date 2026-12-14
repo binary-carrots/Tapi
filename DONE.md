@@ -950,3 +950,19 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   context's resolution, font
   maps by cairo.FontType, three refusals, `widget/create-pango-layout` in
   a draw function). SUPPORT.md: PangoCairo 30 / 30.
+- Slow growth under load explained: GTK's, not Tapi's. The stress
+  application now splits its memory at each sample (Jolt's heap, what
+  malloc has in use of what it holds, resident memory by kind of mapping)
+  and reports malloc in use at the end. Jolt's heap stayed flat; malloc
+  in use grew 10 -> 29 MB in 10 minutes, from the widgets and windows
+  sections. Cause: GTK 4.24.2's GtkSettings answers the transfer-none
+  `get_color` for `accent_color` with a new reference, so every style
+  computed while the desktop sets an accent colour leaks 80 bytes; a C
+  program that creates, measures and frees a label leaks the same, and
+  none when the setting is reset. Fixed upstream in GTK commit 0cc3f783
+  (MR 10635, 4.25.0 on), not on the gtk-4-24 branch. With
+  `GDK_DEBUG=no-portals` malloc in use stays at 10.4-10.5 MB for 10
+  minutes. Resident memory still rises for a few minutes (416 -> 450 MB)
+  while malloc keeps freed memory: with `malloc_trim` at each sample it
+  wanders 421-444 MB, with one arena it stops at 441-445 MB after two
+  minutes.
