@@ -1,9 +1,9 @@
 # Tapi roadmap
 
-Status as of interfaces. What is left comes
-first; what is done is summed up at the end, with the details (how, what
-was measured, what was rejected) in [DONE.md](DONE.md). Coverage numbers
-are in [SUPPORT.md](SUPPORT.md).
+Status as of 2026-12-14: interfaces done, the one-hour stress run
+passed. What is left comes first; what is done is summed up at the end,
+with the details (how, what was measured, what was rejected) in
+[DONE.md](DONE.md). Coverage numbers are in [SUPPORT.md](SUPPORT.md).
 
 ## Tests
 
@@ -46,9 +46,10 @@ generated namespaces. In order:
    - a fundamental-type result (`gsk_render_replay_set_node_filter`)
 
    The 10 callbacks without user_data still listed wait on other work:
-   - widget subclasses: `gtk_builder_cscope_add_callback_symbol` (not
-     needed for templates, which have :callbacks),
-     `g_signal_override_class_handler`, `gtk_custom_layout_new`
+   - classes defined in Clojure, the rest: `g_signal_override_class_handler`
+     (default handlers, under After that), `gtk_custom_layout_new`,
+     `gtk_builder_cscope_add_callback_symbol` (not needed for templates,
+     which have :callbacks)
    - a thread question: `g_task_run_in_thread`
    - user data handed over another way: `gdk_content_register_serializer`
      and deserializer (through `get_user_data`), the `g_test_add_*`
@@ -65,9 +66,10 @@ generated namespaces. In order:
    - out parameters and properties holding a list
 
 An item is done when it has tests and a section in the stress application
-(`examples/stress.clj`). The full one-hour stress run, with every section,
-comes at the end of this list. Rerun `dev/BENCH_NOTES.md` after any change
-to calls, handles or signals.
+(`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
+calls, handles or signals, and the one-hour stress run after any change
+to handles or lifetimes (`GDK_DEBUG=no-portals`, see GTK and GLib
+behaviour; judge memory by malloc in use).
 
 ## After that
 
@@ -180,6 +182,12 @@ to calls, handles or signals.
   source buffer. Reported upstream with a C reproduction; a fix with a test
   is ready for a merge request. Until a GTK release has it, the stress
   application edits through iterators, not selections.
+- **GTK 4.24 leaks 80 bytes per style computed while the desktop sets an
+  accent colour.** GtkSettings answers the transfer-none `get_color` for
+  `accent_color` with a new reference; plain C leaks the same. Fixed
+  upstream in GTK commit 0cc3f783 (4.25.0 on), not on the gtk-4-24
+  branch. `GDK_DEBUG=no-portals` leaves the setting out; the stress
+  application's runs use it.
 - **A main loop with a timer always due starves idle callbacks**, and
   GtkTextView lays its text out in idles: replacing a shown buffer's text
   on every 2 ms tick grows memory steadily (plain C does the same). The
@@ -199,14 +207,9 @@ to calls, handles or signals.
   hand-write their own GTK bindings and add reactive UI on top. Tapi aims
   to be the broad, generated low-level layer underneath; not yet verified
   against their code.
-- **One dependency or one per library.** A project that depends on Tapi
-  loads every library in Tapi's `:jolt/native` on its first require of a
-  Tapi namespace (Jolt loads a dependency's libraries then), so an app
-  using only GTK needs libadwaita installed too, and adding WebKitGTK
-  here would make every app need it. Split into one dependency per
-  library (core, gtk, adw, webkit), each declaring its own libraries,
-  and an app loads what it depends on. Not decided; first,
-  tapi.action calls GTK functions directly, so the core is not GTK-free.
+- **The core package calls GTK.** `tapi.action` (in core) calls GTK
+  functions directly, so core is not GTK-free. Otherwise each package
+  (core, gtk, adw) declares only the libraries its own bindings call.
 - **Packaging.** Meson, Flatpak and gresource notes are in the
   conversation history, not here yet. The Flatpak build is the riskiest
   part (offline dependency resolution for `jolt build`).
@@ -302,7 +305,9 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
 - Finalization that does work: call the explicit method (`done!`).
 - README states the lifetime guarantees.
 - The stress application (`examples/stress.clj`), run section by section
-  or all together, with flat counts and RSS.
+  or all together, with flat counts and memory split into Jolt's heap,
+  malloc in use and resident memory; the one-hour run with every
+  section passes (malloc in use 10.6 -> 10.7 MB).
 - The leak checks pass inside a running Gtk.Application.
 
 ### Calling functions

@@ -966,3 +966,11 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   while malloc keeps freed memory: with `malloc_trim` at each sample it
   wanders 421-444 MB, with one arena it stops at 441-445 MB after two
   minutes.
+- The one-hour stress run with every section passes (2026-12-14, e7b8053),
+  the first since parent rooting went: 37 checks, every count flat and
+  back to the baseline after teardown, malloc in use 10.6 MB after
+  warm-up and 10.7 MB at the end (flat from minute 6), Jolt's heap 259 MB
+  throughout, resident memory 436 -> 449 MB by minute 13 and flat after
+  (malloc keeping freed memory). Run under Xvfb with
+  `GDK_DEBUG=no-portals` (GTK 4.24's accent-colour leak, above), on two
+  cores at nice 19: about 220,000 ticks.
