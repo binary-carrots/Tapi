@@ -287,8 +287,9 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
 - No `eval` at run time; `jolt build --closed-world` tree-shakes an app
   (8.7 MB minimal).
 - The support matrix, SUPPORT.md (`jolt -A:dev run -m support`).
-- Benchmarks against C, PyGObject and gjs (`dev/bench*`,
-  `dev/BENCH_NOTES.md`): calls 8-17x faster than both.
+- Benchmarks against C, PyGObject, gjs and java-gi (`dev/bench*`,
+  `dev/BENCH_NOTES.md`): calls 5x faster than gjs and 12x
+  faster than PyGObject, level with java-gi.
 
 ### Objects and lifetimes
 

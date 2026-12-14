@@ -1,3 +1,37 @@
+# Current figures (2026-12-14, a1e2f85)
+
+The same operations in C, Tapi, PyGObject, gjs and java-gi, GTK 4.24.2,
+best of 3, fast state throughout (C append + remove 818-834 ns before
+each run). Two runs of each, alternated; ranges where they differ:
+
+| Operation                     | C       | Tapi         | PyGObject 3.58.1 | gjs 1.90.2  | java-gi 1.0.0-RC3 |
+|-------------------------------|---------|--------------|------------------|-------------|-------------------|
+| setter (set_margin_top)       | 5.6 ns  | 39-41 ns     | 501-503 ns       | 210-211 ns  | 49 ns    |
+| getter (get_margin_top)       | 5.5 ns  | 34-35 ns     | 445-446 ns       | 200-201 ns  | 33 ns    |
+| new button + free             | 17.5 µs | 23.9-24.4 µs | 24.0 µs          | 18.1-18.2 µs| 26.9 µs  |
+|   (incl. collection)          |         | 31.5-31.6 µs |                  | 22.7-22.9 µs| 31.5 µs  |
+| emit "clicked" -> handler     | 0.15 µs | 1.43-1.52 µs | 0.91 µs          | 1.14-1.15 µs| 1.39 µs  |
+| append + remove child (box)   | 0.82 µs | 2.11 µs      | 2.18-2.19 µs     | 1.66-1.71 µs| 0.98 µs  |
+| connect a handler             |         | 3.1 µs       | 79-81 µs*        | 3.15 µs     | 11.3 µs  |
+
+(\* PyGObject's handlers piling up on one object, see below.)
+
+Calls are 5x faster than gjs and 12-13x faster than PyGObject, level
+with java-gi. Creation is level with PyGObject and java-gi. Emit is the
+slowest of the four (Tapi's dispatch inside the callback, not Jolt's
+entry). Append + remove is level with PyGObject and gjs; java-gi has no
+toggle references, so it pays only GTK's cost and its call.
+
+Run with:
+
+- C: `gcc -O2 dev/bench_c.c -o bench $(pkg-config --cflags --libs gtk4) && ./bench`
+- Tapi: `jolt -A:dev run -m bench` (dev/bench.clj)
+- PyGObject: `python3 dev/bench_py.py`
+- gjs: `gjs -m dev/bench_gjs.js`
+- java-gi: `cd dev/javagi && clojure -M:run` (Clojure 1.12, JDK 25)
+
+The sections below are the history, oldest first.
+
 # Binding overhead benchmark (2026-12-08)
 
 The same operations in C, Tapi, PyGObject and gjs, GTK 4.24.2, best of 3:
