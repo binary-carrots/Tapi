@@ -3,4 +3,4 @@
 ;; functions into the source it emits. Keep it that way: no :deps on core.
 {:paths ["src" "dev"]
  ;; GIR parsing lives in Giran, shared with Rasma
- :deps  {giran/giran {:local/root "../../giran"}}}
+ :deps  {giran/giran {:git/url "https://github.com/binary-carrots/Giran.git" :git/sha "2e0eae5bc80f203ecb8fa08ee696e309868a0269"}}}

@@ -24,7 +24,7 @@ One repository, four folders, each with its own `deps.edn`. `adw` depends on
 `gtk`, `gtk` on `core`; a project depends on the one it needs (see
 [Using Tapi from a project](#using-tapi-from-a-project)). `generator` stands
 alone: it needs neither the runtime nor any native library. It reads GIR
-files with [Giran](https://github.com/ronniedroid/giran), a library of its
+files with [Giran](https://github.com/binary-carrots/Giran), a library of its
 own, which other tools that read GIR use too.
 
 ```

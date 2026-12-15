@@ -6,7 +6,7 @@
  ;; Tools, tests and examples: jolt -A:dev run -m runner
  :aliases {:dev {:extra-paths ["generator/src" "generator/dev" "generator/test"
                                "core/test" "dev" "test" "examples"]
-                 :extra-deps  {giran/giran {:local/root "../giran"}}}}
+                 :extra-deps  {giran/giran {:git/url "https://github.com/binary-carrots/Giran.git" :git/sha "2e0eae5bc80f203ecb8fa08ee696e309868a0269"}}}}
 
  ;; Where the generator writes a namespace, by its first segment; without
  ;; an entry here, under generated/ (see tapi.output).
