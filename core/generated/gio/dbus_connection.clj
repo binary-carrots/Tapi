@@ -55,6 +55,7 @@
 (ffi/defcfn ^:private c-g-dbus-connection-get-stream "g_dbus_connection_get_stream" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-dbus-connection-get-unique-name "g_dbus_connection_get_unique_name" [:pointer] :string)
 (ffi/defcfn ^:private c-g-dbus-connection-is-closed "g_dbus_connection_is_closed" [:pointer] :int)
+(ffi/defcfn ^:private c-g-dbus-connection-register-object-with-closures "g_dbus_connection_register_object_with_closures" [:pointer :string :pointer :pointer :pointer :pointer :pointer] :uint)
 (ffi/defcfn ^:private c-g-dbus-connection-register-object-with-closures2 "g_dbus_connection_register_object_with_closures2" [:pointer :string :pointer :pointer :pointer :pointer :pointer] :uint)
 (ffi/defcfn ^:private c-g-dbus-connection-remove-filter "g_dbus_connection_remove_filter" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-g-dbus-connection-send-message "g_dbus_connection_send_message" [:pointer :pointer :uint :pointer :pointer] :int)
@@ -718,6 +719,32 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.dbus-connection/is-closed?" "self" :type "GDBusConnection" self))
     (tapi/gboolean->bool (c-g-dbus-connection-is-closed self-ptr))))
+
+(defn register-object
+  "g_dbus_connection_register_object_with_closures
+
+  (self, object_path: utf8, interface_info: DBusInterfaceInfo, method_call_closure: GObject.Closure, get_property_closure: GObject.Closure, set_property_closure: GObject.Closure) -> guint
+
+  Deprecated since Gio 2.84. Deprecated in favour of
+  gio.dbus-connection/register-object-with-closures2, which has more
+  binding-friendly reference counting semantics."
+  {:deprecated "2.84"}
+  [self object-path interface-info method-call-closure get-property-closure set-property-closure]
+  (tapi/deprecated! "gio.dbus-connection/register-object (g_dbus_connection_register_object_with_closures) is deprecated since Gio 2.84. Deprecated in favour of gio.dbus-connection/register-object-with-closures2, which has more binding-friendly reference counting semantics.")
+  (let [self-ptr (obj/checked-ptr self tc-g-dbus-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.dbus-connection/register-object" "self" :type "GDBusConnection" self))
+    (when-not (string? object-path)
+      (tapi/bad-argument! "gio.dbus-connection/register-object" "object-path" :string "utf8" object-path))
+    (when (nil? interface-info)
+      (tapi/bad-argument! "gio.dbus-connection/register-object" "interface-info" :not-nil "Gio.DBusInterfaceInfo" interface-info))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-dbus-connection-register-object-with-closures self-ptr object-path (boxed/ptr interface-info) (tapi/->ptr (boxed/ptr method-call-closure)) (tapi/->ptr (boxed/ptr get-property-closure)) (tapi/->ptr (boxed/ptr set-property-closure)) err) self interface-info method-call-closure get-property-closure set-property-closure)]
+          (tapi/check-error! err)
+          ret)
+        (finally
+          (ffi/free err))))))
 
 (defn register-object-with-closures2
   "g_dbus_connection_register_object_with_closures2

@@ -26,12 +26,14 @@
 (ffi/defcfn ^:private c-adw-action-row-add-prefix "adw_action_row_add_prefix" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-action-row-add-suffix "adw_action_row_add_suffix" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-action-row-get-activatable-widget "adw_action_row_get_activatable_widget" [:pointer] :pointer)
+(ffi/defcfn ^:private c-adw-action-row-get-icon-name "adw_action_row_get_icon_name" [:pointer] :string)
 (ffi/defcfn ^:private c-adw-action-row-get-subtitle "adw_action_row_get_subtitle" [:pointer] :string)
 (ffi/defcfn ^:private c-adw-action-row-get-subtitle-lines "adw_action_row_get_subtitle_lines" [:pointer] :int)
 (ffi/defcfn ^:private c-adw-action-row-get-subtitle-selectable "adw_action_row_get_subtitle_selectable" [:pointer] :int)
 (ffi/defcfn ^:private c-adw-action-row-get-title-lines "adw_action_row_get_title_lines" [:pointer] :int)
 (ffi/defcfn ^:private c-adw-action-row-remove "adw_action_row_remove" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-action-row-set-activatable-widget "adw_action_row_set_activatable_widget" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-adw-action-row-set-icon-name "adw_action_row_set_icon_name" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-action-row-set-subtitle "adw_action_row_set_subtitle" [:pointer :string] :void)
 (ffi/defcfn ^:private c-adw-action-row-set-subtitle-lines "adw_action_row_set_subtitle_lines" [:pointer :int] :void)
 (ffi/defcfn ^:private c-adw-action-row-set-subtitle-selectable "adw_action_row_set_subtitle_selectable" [:pointer :int] :void)
@@ -103,6 +105,21 @@
       (tapi/bad-argument! "adw.action-row/activatable-widget" "self" :type "AdwActionRow" self))
     (own/acquire (c-adw-action-row-get-activatable-widget self-ptr))))
 
+(defn icon-name
+  "adw_action_row_get_icon_name
+
+  (self) -> utf8
+
+  Deprecated since Adw 1.3. Use adw.action-row/add-prefix! to add an
+  icon."
+  {:deprecated "1.3"}
+  [self]
+  (tapi/deprecated! "adw.action-row/icon-name (adw_action_row_get_icon_name) is deprecated since Adw 1.3. Use adw.action-row/add-prefix! to add an icon.")
+  (let [self-ptr (obj/checked-ptr self tc-adw-action-row)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "adw.action-row/icon-name" "self" :type "AdwActionRow" self))
+    (c-adw-action-row-get-icon-name self-ptr)))
+
 (defn subtitle
   "adw_action_row_get_subtitle
 
@@ -169,6 +186,24 @@
     (when (and (some? widget) (nil? widget-ptr))
       (tapi/bad-argument! "adw.action-row/set-activatable-widget!" "widget" :type "GtkWidget" widget))
     (obj/keep-alive (c-adw-action-row-set-activatable-widget self-ptr (tapi/->ptr widget-ptr)) widget)
+    self))
+
+(defn set-icon-name!
+  "adw_action_row_set_icon_name
+
+  (self, icon_name: utf8) -> none
+
+  Deprecated since Adw 1.3. Use adw.action-row/add-prefix! to add an
+  icon."
+  {:deprecated "1.3"}
+  [self icon-name]
+  (tapi/deprecated! "adw.action-row/set-icon-name! (adw_action_row_set_icon_name) is deprecated since Adw 1.3. Use adw.action-row/add-prefix! to add an icon.")
+  (let [self-ptr (obj/checked-ptr self tc-adw-action-row)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "adw.action-row/set-icon-name!" "self" :type "AdwActionRow" self))
+    (when-not (or (nil? icon-name) (string? icon-name))
+      (tapi/bad-argument! "adw.action-row/set-icon-name!" "icon-name" :string-or-nil "utf8" icon-name))
+    (tapi/call-with-cstring icon-name (fn [icon-name-p] (c-adw-action-row-set-icon-name self-ptr icon-name-p)))
     self))
 
 (defn set-subtitle!

@@ -21,6 +21,7 @@
 (ffi/defcfn ^:private c-g-volume-monitor-get-mounts "g_volume_monitor_get_mounts" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-volume-monitor-get-volume-for-uuid "g_volume_monitor_get_volume_for_uuid" [:pointer :string] :pointer)
 (ffi/defcfn ^:private c-g-volume-monitor-get-volumes "g_volume_monitor_get_volumes" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-volume-monitor-adopt-orphan-mount "g_volume_monitor_adopt_orphan_mount" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-volume-monitor-get "g_volume_monitor_get" [] :pointer)
 (def ^:private c-parent-g-volume-monitor-drive-changed (vfunc/parent-fn "Gio.VolumeMonitor.drive_changed" 208 [:pointer :pointer] :void))
 (def ^:private c-parent-g-volume-monitor-drive-connected (vfunc/parent-fn "Gio.VolumeMonitor.drive_connected" 192 [:pointer :pointer] :void))
@@ -101,6 +102,25 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.volume-monitor/volumes" "self" :type "GVolumeMonitor" self))
     (tapi/take-list (obj/keep-alive (c-g-volume-monitor-get-volumes self-ptr) self) :list :full (fn [e] (own/adopt e)))))
+
+(defn adopt-orphan-mount
+  "g_volume_monitor_adopt_orphan_mount
+
+  (mount: Mount) -> Volume
+
+  Deprecated since Gio 2.20. Instead of using this function,
+  gio.volume-monitor implementations should instead create shadow mounts
+  with the URI of the mount they intend to adopt. See the proxy volume
+  monitor in gvfs for an example of this. Also see
+  gio.mount/is-shadowed?, gio.mount/shadow! and gio.mount/unshadow!
+  functions."
+  {:deprecated "2.20"}
+  [mount]
+  (tapi/deprecated! "gio.volume-monitor/adopt-orphan-mount (g_volume_monitor_adopt_orphan_mount) is deprecated since Gio 2.20. Instead of using this function, gio.volume-monitor implementations should instead create shadow mounts with the URI of the mount they intend to adopt. See the proxy volume monitor in gvfs for an example of this. Also see gio.mount/is-shadowed?, gio.mount/shadow! and gio.mount/unshadow! functions.")
+  (let [mount-ptr (obj/checked-ptr mount tc-g-mount)]
+    (when (nil? mount-ptr)
+      (tapi/bad-argument! "gio.volume-monitor/adopt-orphan-mount" "mount" :type "GMount" mount))
+    (own/adopt (obj/keep-alive (c-g-volume-monitor-adopt-orphan-mount mount-ptr) mount))))
 
 (defn get
   "g_volume_monitor_get

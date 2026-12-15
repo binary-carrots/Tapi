@@ -14,15 +14,20 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [cairo.enums]
             [gdk.enums]
             [gdk.errors]))
 
 (ffi/defcfn ^:private c-cairo-gobject-region-get-type "cairo_gobject_region_get_type" [] :size_t)
+(ffi/defcfn ^:private c-cairo-gobject-surface-get-type "cairo_gobject_surface_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-surface-get-type "gdk_surface_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-surface-new-popup "gdk_surface_new_popup" [:pointer :int] :pointer)
 (ffi/defcfn ^:private c-gdk-surface-new-toplevel "gdk_surface_new_toplevel" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-surface-beep "gdk_surface_beep" [:pointer] :void)
+(ffi/defcfn ^:private c-gdk-surface-create-cairo-context "gdk_surface_create_cairo_context" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-surface-create-gl-context "gdk_surface_create_gl_context" [:pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-gdk-surface-create-similar-surface "gdk_surface_create_similar_surface" [:pointer :int :int :int] :pointer)
+(ffi/defcfn ^:private c-gdk-surface-create-vulkan-context "gdk_surface_create_vulkan_context" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-surface-destroy "gdk_surface_destroy" [:pointer] :void)
 (ffi/defcfn ^:private c-gdk-surface-get-cursor "gdk_surface_get_cursor" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-surface-get-device-cursor "gdk_surface_get_device_cursor" [:pointer :pointer] :pointer)
@@ -41,6 +46,7 @@
 (ffi/defcfn ^:private c-gdk-surface-set-cursor "gdk_surface_set_cursor" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gdk-surface-set-device-cursor "gdk_surface_set_device_cursor" [:pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-gdk-surface-set-input-region "gdk_surface_set_input_region" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gdk-surface-set-opaque-region "gdk_surface_set_opaque_region" [:pointer :pointer] :void)
 
 (def ^:private tc-gdk-cursor (obj/type-check :GdkCursor "Gdk.Cursor"))
 (def ^:private tc-gdk-device (obj/type-check :GdkDevice "Gdk.Device"))
@@ -84,6 +90,21 @@
     (c-gdk-surface-beep self-ptr)
     self))
 
+(defn create-cairo-context
+  "gdk_surface_create_cairo_context
+
+  (self) -> CairoContext
+
+  Deprecated since Gdk 4.18. Drawing content with Cairo should be done
+  via Cairo rendernodes, not by using the Cairo renderer."
+  {:deprecated "4.18"}
+  [self]
+  (tapi/deprecated! "gdk.surface/create-cairo-context (gdk_surface_create_cairo_context) is deprecated since Gdk 4.18. Drawing content with Cairo should be done via Cairo rendernodes, not by using the Cairo renderer.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-surface)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.surface/create-cairo-context" "self" :type "GdkSurface" self))
+    (own/adopt (obj/keep-alive (c-gdk-surface-create-cairo-context self-ptr) self))))
+
 (defn create-gl-context
   "gdk_surface_create_gl_context
 
@@ -95,6 +116,46 @@
     (let [err (ffi/alloc :pointer)]
       (try
         (let [ret (obj/keep-alive (c-gdk-surface-create-gl-context self-ptr err) self)]
+          (tapi/check-error! err)
+          (own/adopt ret))
+        (finally
+          (ffi/free err))))))
+
+(defn create-similar-surface
+  "gdk_surface_create_similar_surface
+
+  (self, content: cairo.Content, width: gint, height: gint) -> cairo.Surface
+
+  Deprecated since Gdk 4.12. Create a suitable cairo image surface
+  yourself."
+  {:deprecated "4.12"}
+  [self content width height]
+  (tapi/deprecated! "gdk.surface/create-similar-surface (gdk_surface_create_similar_surface) is deprecated since Gdk 4.12. Create a suitable cairo image surface yourself.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-surface)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.surface/create-similar-surface" "self" :type "GdkSurface" self))
+    (when-not (and (integer? width) (<= -2147483648 width 2147483647))
+      (tapi/bad-argument! "gdk.surface/create-similar-surface" "width" :integer "gint" width -2147483648 2147483647))
+    (when-not (and (integer? height) (<= -2147483648 height 2147483647))
+      (tapi/bad-argument! "gdk.surface/create-similar-surface" "height" :integer "gint" height -2147483648 2147483647))
+    (boxed/adopt (c-cairo-gobject-surface-get-type) (obj/keep-alive (c-gdk-surface-create-similar-surface self-ptr (tapi/->enum cairo.enums/content content) width height) self))))
+
+(defn create-vulkan-context
+  "gdk_surface_create_vulkan_context
+
+  (self) -> VulkanContext
+
+  Deprecated since Gdk 4.14. GTK does not expose any Vulkan internals.
+  This function is a leftover that was accidentally exposed."
+  {:deprecated "4.14"}
+  [self]
+  (tapi/deprecated! "gdk.surface/create-vulkan-context (gdk_surface_create_vulkan_context) is deprecated since Gdk 4.14. GTK does not expose any Vulkan internals. This function is a leftover that was accidentally exposed.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-surface)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.surface/create-vulkan-context" "self" :type "GdkSurface" self))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-gdk-surface-create-vulkan-context self-ptr err) self)]
           (tapi/check-error! err)
           (own/adopt ret))
         (finally
@@ -309,6 +370,22 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gdk.surface/set-input-region!" "self" :type "GdkSurface" self))
     (obj/keep-alive (c-gdk-surface-set-input-region self-ptr (tapi/->ptr (boxed/ptr region))) region)
+    self))
+
+(defn set-opaque-region!
+  "gdk_surface_set_opaque_region
+
+  (self, region: cairo.Region) -> none
+
+  Deprecated since Gdk 4.16. GDK can figure out the opaque parts of a
+  window itself by inspecting the contents that are drawn."
+  {:deprecated "4.16"}
+  [self region]
+  (tapi/deprecated! "gdk.surface/set-opaque-region! (gdk_surface_set_opaque_region) is deprecated since Gdk 4.16. GDK can figure out the opaque parts of a window itself by inspecting the contents that are drawn.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-surface)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.surface/set-opaque-region!" "self" :type "GdkSurface" self))
+    (obj/keep-alive (c-gdk-surface-set-opaque-region self-ptr (tapi/->ptr (boxed/ptr region))) region)
     self))
 
 (defn connect-enter-monitor!

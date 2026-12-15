@@ -34,6 +34,7 @@
 (ffi/defcfn ^:private c-gtk-gesture-is-active "gtk_gesture_is_active" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-gesture-is-grouped-with "gtk_gesture_is_grouped_with" [:pointer :pointer] :int)
 (ffi/defcfn ^:private c-gtk-gesture-is-recognized "gtk_gesture_is_recognized" [:pointer] :int)
+(ffi/defcfn ^:private c-gtk-gesture-set-sequence-state "gtk_gesture_set_sequence_state" [:pointer :pointer :int] :int)
 (ffi/defcfn ^:private c-gtk-gesture-set-state "gtk_gesture_set_state" [:pointer :int] :int)
 (ffi/defcfn ^:private c-gtk-gesture-ungroup "gtk_gesture_ungroup" [:pointer] :void)
 
@@ -217,6 +218,22 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gtk.gesture/is-recognized?" "self" :type "GtkGesture" self))
     (tapi/gboolean->bool (obj/keep-alive (c-gtk-gesture-is-recognized self-ptr) self))))
+
+(defn set-sequence-state
+  "gtk_gesture_set_sequence_state
+
+  (self, sequence: Gdk.EventSequence, state: EventSequenceState) -> gboolean
+
+  Deprecated since Gtk 4.10.. Use gtk.gesture/set-state."
+  {:deprecated "4.10."}
+  [self sequence state]
+  (tapi/deprecated! "gtk.gesture/set-sequence-state (gtk_gesture_set_sequence_state) is deprecated since Gtk 4.10.. Use gtk.gesture/set-state.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-gesture)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.gesture/set-sequence-state" "self" :type "GtkGesture" self))
+    (when (nil? sequence)
+      (tapi/bad-argument! "gtk.gesture/set-sequence-state" "sequence" :not-nil "Gdk.EventSequence" sequence))
+    (tapi/gboolean->bool (obj/keep-alive (c-gtk-gesture-set-sequence-state self-ptr (boxed/ptr sequence) (tapi/->enum gtk.enums/event-sequence-state state)) self sequence))))
 
 (defn set-state
   "gtk_gesture_set_state

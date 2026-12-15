@@ -132,6 +132,8 @@
 (defn -main [ns-name & names]
   (let [girs    (types/with-cairo (keep load-gir dependencies))
         reg     (types/registry girs)
+        ;; Tapi's names in deprecation notes (see gen/name-index)
+        reg     (assoc reg ::gen/names (gen/name-index girs reg))
         by-name (into {} (map (juxt :name identity)) girs)
         targets (if (= "all" ns-name) shipped [ns-name])]
     (doseq [n targets]

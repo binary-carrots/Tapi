@@ -506,6 +506,10 @@
           (widget/measure h :horizontal -1)
           (count! :asked-vfuncs))
         (tapi-action/set-action! b c :card :remove)
+        ;; deprecated functions (GTK 4.10): they warn once, then run as any
+        (widget/hide! c)
+        (widget/show! c)
+        (count! :deprecated-calls)
         ;; installed on c, so it must not capture c: it counts only
         (tapi-action/install! c :extra {:ping #(count! :class-actions)})
         (let [g (tracked (tapi-action/install! (simple-action-group/new)

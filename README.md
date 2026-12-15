@@ -727,8 +727,8 @@ namespaces. Only the packages in use load theirs, so a GTK app runs without
 libadwaita installed, and a `core` one without GTK. A missing library fails
 that first require with an error naming it.
 
-Tapi ships every type and function of these libraries that is not
-deprecated, except C plumbing a Clojure program has no use for (C's own
+Tapi ships every type and function of these libraries, deprecated ones
+included, except C plumbing a Clojure program has no use for (C's own
 collections, locks, memory, test helpers; the list is `tapi.scope`). An app
 only loads the namespaces it requires.
 
@@ -745,6 +745,31 @@ jolt -A:gen run -m generate GLib Scanner
 ```
 
 For a library no Tapi package declares, add it to your own `:jolt/native`.
+
+### Deprecated functions
+
+What the C library deprecates is generated like the rest, and marked so
+that both the editor and the running program point it out:
+
+- Its var has `{:deprecated "4.10"}` (a deprecated type's namespace too),
+  and its docstring says since when and what to use instead. clj-kondo and
+  clojure-lsp warn where it is required or called, and strike it through.
+- The first call of each one in a process prints a warning on stderr:
+
+  ```
+  tapi: warning: gtk.widget/show! (gtk_widget_show) is deprecated since Gtk 4.10. Use gtk.widget/set-visible! instead.
+  ```
+
+  What to use instead is the library's own note, with Tapi's names for
+  what Tapi ships, and C's for the rest.
+
+The warning goes through the function in the atom
+`tapi.core/on-deprecated`, which gets the message; reset it to collect the
+messages or to silence them:
+
+```clojure
+(reset! tapi.core/on-deprecated (fn [_message]))
+```
 
 ### Background threads
 

@@ -7,6 +7,7 @@
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
+            [tapi.boxed :as boxed]
             [tapi.callback :as callback]
             [tapi.object :as obj]
             [tapi.ownership :as own]
@@ -16,10 +17,16 @@
 (ffi/defcfn ^:private c-g-async-initable-init-async "g_async_initable_init_async" [:pointer :int :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-async-initable-init-finish "g_async_initable_init_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-async-initable-new-finish "g_async_initable_new_finish" [:pointer :pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-g-async-initable-newv-async "g_async_initable_newv_async" [:size_t :uint :pointer :int :pointer :pointer :pointer] :void)
 
 (def ^:private tc-g-async-initable (obj/type-check :GAsyncInitable "Gio.AsyncInitable"))
 (def ^:private tc-g-async-result (obj/type-check :GAsyncResult "Gio.AsyncResult"))
 (def ^:private tc-g-cancellable (obj/type-check :GCancellable "Gio.Cancellable"))
+
+(def ^:private rec-g-object-parameter
+  (boxed/record-type "GParameter" 0
+                     (ffi/layout [:struct [[:name :pointer] [:value [:struct [[:g-type :size_t] [:data [:array [:union [[:v-int :int] [:v-uint :uint] [:v-long :long] [:v-ulong :ulong] [:v-int64 :int64] [:v-uint64 :uint64] [:v-float :float] [:v-double :double] [:v-pointer :pointer]]] 2]]]]]]])
+                     {:name {:kind :string :ffi :pointer :path :name :writable? false}}))
 
 (def ^:private cb-gio-async-ready-callback
   (callback/cb {:type "Gio.AsyncReadyCallback"
@@ -99,6 +106,43 @@
           (own/adopt ret))
         (finally
           (ffi/free err))))))
+
+(defn newv-async!
+  "g_async_initable_newv_async
+
+  (object_type: GType, n_parameters: guint, parameters: GObject.Parameter, io_priority: gint, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.54. Use g_object_new_with_properties() and
+  gio.async-initable/init-async! instead. See GParameter for more
+  information.
+
+  opts, a map, optional:
+    :io-priority  default G_PRIORITY_DEFAULT (0)
+    :cancellable  default nil"
+  {:deprecated "2.54"}
+  ([object-type n-parameters parameters callback]
+   (newv-async! object-type n-parameters parameters callback nil))
+  ([object-type n-parameters parameters callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:io-priority :cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.async-initable/newv-async!" "opts" :options ":io-priority :cancellable" opts))
+   (let [io-priority (get opts :io-priority 0)
+         cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.async-initable/newv-async! (g_async_initable_newv_async) is deprecated since Gio 2.54. Use g_object_new_with_properties() and gio.async-initable/init-async! instead. See GParameter for more information.")
+     (let [cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when-not (and (integer? object-type) (<= 0 object-type 18446744073709551615))
+         (tapi/bad-argument! "gio.async-initable/newv-async!" "object-type" :integer "GType" object-type 0 18446744073709551615))
+       (when-not (and (integer? n-parameters) (<= 0 n-parameters 4294967295))
+         (tapi/bad-argument! "gio.async-initable/newv-async!" "n-parameters" :integer "guint" n-parameters 0 4294967295))
+       (when (nil? parameters)
+         (tapi/bad-argument! "gio.async-initable/newv-async!" "parameters" :not-nil "GObject.Parameter" parameters))
+       (when-not (and (integer? io-priority) (<= -2147483648 io-priority 2147483647))
+         (tapi/bad-argument! "gio.async-initable/newv-async!" "io-priority" :integer "gint" io-priority -2147483648 2147483647))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.async-initable/newv-async!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.async-initable/newv-async!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-async-initable-newv-async object-type n-parameters (boxed/ptr parameters) io-priority (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) parameters cancellable)
+       nil))))
 
 ;; Skipped (not generated yet):
 ;;   GAsyncInitableIface.init_async -- virtual function not implemented: an argument described by another

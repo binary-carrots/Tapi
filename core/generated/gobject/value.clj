@@ -4,7 +4,7 @@
 
 (ns gobject.value
   "GObject.Value (GValue)."
-  (:refer-clojure :exclude [boolean? double float int long])
+  (:refer-clojure :exclude [boolean? char double float int long])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
@@ -20,6 +20,7 @@
 (ffi/defcfn ^:private c-g-value-fits-pointer "g_value_fits_pointer" [:pointer] :int)
 (ffi/defcfn ^:private c-g-value-get-boolean "g_value_get_boolean" [:pointer] :int)
 (ffi/defcfn ^:private c-g-value-get-boxed "g_value_get_boxed" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-value-get-char "g_value_get_char" [:pointer] :char)
 (ffi/defcfn ^:private c-g-value-get-double "g_value_get_double" [:pointer] :double)
 (ffi/defcfn ^:private c-g-value-get-enum "g_value_get_enum" [:pointer] :int)
 (ffi/defcfn ^:private c-g-value-get-flags "g_value_get_flags" [:pointer] :uint)
@@ -44,6 +45,8 @@
 (ffi/defcfn ^:private c-g-value-reset "g_value_reset" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-value-set-boolean "g_value_set_boolean" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-value-set-boxed "g_value_set_boxed" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-value-set-boxed-take-ownership "g_value_set_boxed_take_ownership" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-value-set-char "g_value_set_char" [:pointer :char] :void)
 (ffi/defcfn ^:private c-g-value-set-double "g_value_set_double" [:pointer :double] :void)
 (ffi/defcfn ^:private c-g-value-set-enum "g_value_set_enum" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-value-set-flags "g_value_set_flags" [:pointer :uint] :void)
@@ -61,6 +64,7 @@
 (ffi/defcfn ^:private c-g-value-set-static-boxed "g_value_set_static_boxed" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-value-set-static-string "g_value_set_static_string" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-value-set-string "g_value_set_string" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-value-set-string-take-ownership "g_value_set_string_take_ownership" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-value-set-uchar "g_value_set_uchar" [:pointer :uint8] :void)
 (ffi/defcfn ^:private c-g-value-set-uint "g_value_set_uint" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-g-value-set-uint64 "g_value_set_uint64" [:pointer :uint64] :void)
@@ -156,6 +160,20 @@
   (when (nil? self)
     (tapi/bad-argument! "gobject.value/boxed" "self" :not-nil "GObject.Value" self))
   (obj/keep-alive (c-g-value-get-boxed (boxed/ptr self)) self))
+
+(defn char
+  "g_value_get_char
+
+  (self) -> gchar
+
+  Deprecated since GObject 2.32. This function's return type is broken,
+  see gobject.value/schar."
+  {:deprecated "2.32"}
+  [self]
+  (tapi/deprecated! "gobject.value/char (g_value_get_char) is deprecated since GObject 2.32. This function's return type is broken, see gobject.value/schar.")
+  (when (nil? self)
+    (tapi/bad-argument! "gobject.value/char" "self" :not-nil "GObject.Value" self))
+  (obj/keep-alive (c-g-value-get-char (boxed/ptr self)) self))
 
 (defn double
   "g_value_get_double
@@ -380,6 +398,37 @@
   (c-g-value-set-boxed (boxed/ptr self) v-boxed)
   self)
 
+(defn set-boxed-take-ownership!
+  "g_value_set_boxed_take_ownership
+
+  (self, v_boxed: gpointer) -> none
+
+  Deprecated since GObject 2.4. Use gobject.value/take-boxed! instead."
+  {:deprecated "2.4"}
+  [self v-boxed]
+  (tapi/deprecated! "gobject.value/set-boxed-take-ownership! (g_value_set_boxed_take_ownership) is deprecated since GObject 2.4. Use gobject.value/take-boxed! instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "gobject.value/set-boxed-take-ownership!" "self" :not-nil "GObject.Value" self))
+  (c-g-value-set-boxed-take-ownership (boxed/ptr self) v-boxed)
+  self)
+
+(defn set-char!
+  "g_value_set_char
+
+  (self, v_char: gchar) -> none
+
+  Deprecated since GObject 2.32. This function's input type is broken,
+  see gobject.value/set-schar!"
+  {:deprecated "2.32"}
+  [self v-char]
+  (tapi/deprecated! "gobject.value/set-char! (g_value_set_char) is deprecated since GObject 2.32. This function's input type is broken, see gobject.value/set-schar!")
+  (when (nil? self)
+    (tapi/bad-argument! "gobject.value/set-char!" "self" :not-nil "GObject.Value" self))
+  (when-not (char? v-char)
+    (tapi/bad-argument! "gobject.value/set-char!" "v-char" :char "gchar" v-char))
+  (c-g-value-set-char (boxed/ptr self) v-char)
+  self)
+
 (defn set-double!
   "g_value_set_double
 
@@ -575,6 +624,22 @@
   (when-not (or (nil? v-string) (string? v-string))
     (tapi/bad-argument! "gobject.value/set-string!" "v-string" :string-or-nil "utf8" v-string))
   (tapi/call-with-cstring v-string (fn [v-string-p] (c-g-value-set-string (boxed/ptr self) v-string-p)))
+  self)
+
+(defn set-string-take-ownership!
+  "g_value_set_string_take_ownership
+
+  (self, v_string: utf8) -> none
+
+  Deprecated since GObject 2.4. Use gobject.value/take-string! instead."
+  {:deprecated "2.4"}
+  [self v-string]
+  (tapi/deprecated! "gobject.value/set-string-take-ownership! (g_value_set_string_take_ownership) is deprecated since GObject 2.4. Use gobject.value/take-string! instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "gobject.value/set-string-take-ownership!" "self" :not-nil "GObject.Value" self))
+  (when-not (or (nil? v-string) (string? v-string))
+    (tapi/bad-argument! "gobject.value/set-string-take-ownership!" "v-string" :string-or-nil "utf8" v-string))
+  (tapi/call-with-cstring v-string (fn [v-string-p] (c-g-value-set-string-take-ownership (boxed/ptr self) v-string-p)))
   self)
 
 (defn set-uchar!

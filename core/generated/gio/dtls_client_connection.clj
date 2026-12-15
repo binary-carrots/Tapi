@@ -12,11 +12,14 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
+            [gio.enums]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-dtls-client-connection-get-type "g_dtls_client_connection_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-dtls-client-connection-get-server-identity "g_dtls_client_connection_get_server_identity" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-dtls-client-connection-get-validation-flags "g_dtls_client_connection_get_validation_flags" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-dtls-client-connection-set-server-identity "g_dtls_client_connection_set_server_identity" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-dtls-client-connection-set-validation-flags "g_dtls_client_connection_set_validation_flags" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-g-dtls-client-connection-new "g_dtls_client_connection_new" [:pointer :pointer :pointer] :pointer)
 
 (def ^:private tc-g-datagram-based (obj/type-check :GDatagramBased "Gio.DatagramBased"))
@@ -39,6 +42,20 @@
       (tapi/bad-argument! "gio.dtls-client-connection/server-identity" "self" :type "GDtlsClientConnection" self))
     (own/acquire (c-g-dtls-client-connection-get-server-identity self-ptr))))
 
+(defn validation-flags
+  "g_dtls_client_connection_get_validation_flags
+
+  (self) -> TlsCertificateFlags
+
+  Deprecated since Gio 2.74. Do not attempt to ignore validation errors."
+  {:deprecated "2.74"}
+  [self]
+  (tapi/deprecated! "gio.dtls-client-connection/validation-flags (g_dtls_client_connection_get_validation_flags) is deprecated since Gio 2.74. Do not attempt to ignore validation errors.")
+  (let [self-ptr (obj/checked-ptr self tc-g-dtls-client-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.dtls-client-connection/validation-flags" "self" :type "GDtlsClientConnection" self))
+    (tapi/flags-> gio.enums/tls-certificate-flags (c-g-dtls-client-connection-get-validation-flags self-ptr))))
+
 (defn set-server-identity!
   "g_dtls_client_connection_set_server_identity
 
@@ -51,6 +68,21 @@
     (when (nil? identity-ptr)
       (tapi/bad-argument! "gio.dtls-client-connection/set-server-identity!" "identity" :type "GSocketConnectable" identity))
     (obj/keep-alive (c-g-dtls-client-connection-set-server-identity self-ptr identity-ptr) identity)
+    self))
+
+(defn set-validation-flags!
+  "g_dtls_client_connection_set_validation_flags
+
+  (self, flags: TlsCertificateFlags) -> none
+
+  Deprecated since Gio 2.74. Do not attempt to ignore validation errors."
+  {:deprecated "2.74"}
+  [self flags]
+  (tapi/deprecated! "gio.dtls-client-connection/set-validation-flags! (g_dtls_client_connection_set_validation_flags) is deprecated since Gio 2.74. Do not attempt to ignore validation errors.")
+  (let [self-ptr (obj/checked-ptr self tc-g-dtls-client-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.dtls-client-connection/set-validation-flags!" "self" :type "GDtlsClientConnection" self))
+    (c-g-dtls-client-connection-set-validation-flags self-ptr (tapi/->flags gio.enums/tls-certificate-flags flags))
     self))
 
 (defn new

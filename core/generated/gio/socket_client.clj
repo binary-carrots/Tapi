@@ -41,6 +41,7 @@
 (ffi/defcfn ^:private c-g-socket-client-get-socket-type "g_socket_client_get_socket_type" [:pointer] :int)
 (ffi/defcfn ^:private c-g-socket-client-get-timeout "g_socket_client_get_timeout" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-socket-client-get-tls "g_socket_client_get_tls" [:pointer] :int)
+(ffi/defcfn ^:private c-g-socket-client-get-tls-validation-flags "g_socket_client_get_tls_validation_flags" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-socket-client-set-enable-proxy "g_socket_client_set_enable_proxy" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-socket-client-set-family "g_socket_client_set_family" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-socket-client-set-local-address "g_socket_client_set_local_address" [:pointer :pointer] :void)
@@ -49,6 +50,7 @@
 (ffi/defcfn ^:private c-g-socket-client-set-socket-type "g_socket_client_set_socket_type" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-socket-client-set-timeout "g_socket_client_set_timeout" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-g-socket-client-set-tls "g_socket_client_set_tls" [:pointer :int] :void)
+(ffi/defcfn ^:private c-g-socket-client-set-tls-validation-flags "g_socket_client_set_tls_validation_flags" [:pointer :uint] :void)
 (def ^:private c-parent-g-socket-client-event (vfunc/parent-fn "Gio.SocketClient.event" 136 [:pointer :int :pointer :pointer] :void))
 
 (def ^:private tc-g-async-result (obj/type-check :GAsyncResult "Gio.AsyncResult"))
@@ -482,6 +484,20 @@
       (tapi/bad-argument! "gio.socket-client/tls?" "self" :type "GSocketClient" self))
     (tapi/gboolean->bool (c-g-socket-client-get-tls self-ptr))))
 
+(defn tls-validation-flags
+  "g_socket_client_get_tls_validation_flags
+
+  (self) -> TlsCertificateFlags
+
+  Deprecated since Gio 2.72. Do not attempt to ignore validation errors."
+  {:deprecated "2.72"}
+  [self]
+  (tapi/deprecated! "gio.socket-client/tls-validation-flags (g_socket_client_get_tls_validation_flags) is deprecated since Gio 2.72. Do not attempt to ignore validation errors.")
+  (let [self-ptr (obj/checked-ptr self tc-g-socket-client)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.socket-client/tls-validation-flags" "self" :type "GSocketClient" self))
+    (tapi/flags-> gio.enums/tls-certificate-flags (c-g-socket-client-get-tls-validation-flags self-ptr))))
+
 (defn set-enable-proxy!
   "g_socket_client_set_enable_proxy
 
@@ -576,6 +592,21 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.socket-client/set-tls!" "self" :type "GSocketClient" self))
     (c-g-socket-client-set-tls self-ptr (tapi/->gboolean tls))
+    self))
+
+(defn set-tls-validation-flags!
+  "g_socket_client_set_tls_validation_flags
+
+  (self, flags: TlsCertificateFlags) -> none
+
+  Deprecated since Gio 2.72. Do not attempt to ignore validation errors."
+  {:deprecated "2.72"}
+  [self flags]
+  (tapi/deprecated! "gio.socket-client/set-tls-validation-flags! (g_socket_client_set_tls_validation_flags) is deprecated since Gio 2.72. Do not attempt to ignore validation errors.")
+  (let [self-ptr (obj/checked-ptr self tc-g-socket-client)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.socket-client/set-tls-validation-flags!" "self" :type "GSocketClient" self))
+    (c-g-socket-client-set-tls-validation-flags self-ptr (tapi/->flags gio.enums/tls-certificate-flags flags))
     self))
 
 (defn connect-event!

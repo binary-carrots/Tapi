@@ -961,7 +961,7 @@
                      {:kind :record :name "Boxed" :get-type "g_boxed_get_type"}
                      {:kind :record :name "Nothing"}
                      {:kind :record :name "Mutex" :get-type "g_mutex_get_type"}]}]
-    (is (= ["Boxed" "Plain"] (gen/bindable-types g)))))
+    (is (= ["Boxed" "Old" "Plain"] (gen/bindable-types g)) "deprecated types ship too")))
 
 (deftest errors
   (let [g   (gir/parse-string
@@ -982,3 +982,76 @@
       (is (str/includes? src "  :demo-spawn-error/too-big, :demo-spawn-error/fork"))
       (is (not (str/includes? src "2big"))))
     (is (str/includes? src "[gio.errors]"))))
+
+(def dep-gir
+  "<repository xmlns=\"x\" xmlns:c=\"y\" xmlns:glib=\"z\">
+  <namespace name=\"Dep\" version=\"1.0\" shared-library=\"libdep.so.1\">
+    <class name=\"Widget\" c:type=\"DepWidget\" glib:type-name=\"DepWidget\" glib:get-type=\"dep_widget_get_type\">
+      <method name=\"show\" c:identifier=\"dep_widget_show\" deprecated=\"1\" deprecated-version=\"4.10\">
+        <doc-deprecated xml:space=\"preserve\">Use [method@Dep.Widget.set_visible]
+   instead</doc-deprecated>
+        <return-value><type name=\"none\"/></return-value>
+        <parameters><instance-parameter name=\"self\"><type name=\"Widget\"/></instance-parameter></parameters>
+      </method>
+      <method name=\"set_visible\" c:identifier=\"dep_widget_set_visible\">
+        <return-value><type name=\"none\"/></return-value>
+        <parameters><instance-parameter name=\"self\"><type name=\"Widget\"/></instance-parameter>
+          <parameter name=\"visible\"><type name=\"gboolean\"/></parameter></parameters>
+      </method>
+      <glib:signal name=\"poked\" deprecated=\"1\"><return-value><type name=\"none\"/></return-value></glib:signal>
+    </class>
+    <class name=\"Tree\" c:type=\"DepTree\" glib:type-name=\"DepTree\" glib:get-type=\"dep_tree_get_type\"
+           deprecated=\"1\" deprecated-version=\"4.12\">
+      <doc-deprecated xml:space=\"preserve\">Use #DepList</doc-deprecated>
+      <constructor name=\"new\" c:identifier=\"dep_tree_new\">
+        <return-value><type name=\"Tree\" c:type=\"DepTree*\"/></return-value>
+      </constructor>
+    </class>
+  </namespace>
+</repository>")
+
+(deftest deprecated
+  (let [g   (gir/parse-string dep-gir)
+        reg (types/registry [g])
+        w   (gen/type-source g reg "Widget" {})
+        t   (gen/type-source g reg "Tree" {})]
+    (testing "GIR's version and note are read"
+      (is (= {:deprecated? true :deprecated-version "4.10"
+              :deprecated-doc "Use [method@Dep.Widget.set_visible]\n   instead"}
+             (select-keys (first (:methods (gir/find-type g "Widget")))
+                          [:deprecated? :deprecated-version :deprecated-doc]))))
+    (is (seq (read-all w)))
+    (is (seq (read-all t)))
+    (testing "a deprecated function is generated, marked for clj-kondo and clojure-lsp"
+      (is (str/includes? w "(defn show!\n  \"dep_widget_show\n\n  (self) -> none\n\n  Deprecated since Dep 4.10. Use Dep.Widget.set_visible instead.\"\n  {:deprecated \"4.10\"}\n  [self]\n")))
+    (testing "and warns when called"
+      (is (str/includes? w "  (tapi/deprecated! \"dep.widget/show! (dep_widget_show) is deprecated since Dep 4.10. Use Dep.Widget.set_visible instead.\")\n")))
+    (testing "the rest of the type is not"
+      (is (not (str/includes? (re-find #"(?s)\(defn set-visible!.*?\n\n" w) "deprecated"))))
+    (testing "a deprecated signal, with no version"
+      (is (str/includes? w "  {:deprecated true}\n  [self f]\n  (tapi/deprecated! \"dep.widget/connect-poked! (signal poked) is deprecated in Dep.\")")))
+    (testing "a deprecated type: the namespace is marked, and its functions with the type's note"
+      (is (str/includes? t "(ns ^{:deprecated \"4.12\"} dep.tree\n"))
+      (is (str/includes? t "Deprecated since Dep 4.12. Use DepList.\""))
+      (is (str/includes? t "  {:deprecated \"4.12\"}\n  []\n  (tapi/deprecated! \"dep.tree/new (dep_tree_new) is deprecated since Dep 4.12. Dep.Tree is deprecated. Use DepList.\")")))
+    (testing "with the registry's name index, Tapi's names; what Tapi lacks keeps GIR's"
+      (let [reg (assoc reg ::gen/names (gen/name-index [g] reg))
+            w   (gen/type-source g reg "Widget" {})
+            t   (gen/type-source g reg "Tree" {})]
+        (is (= "dep.widget/set-visible!" (get (::gen/names reg) "Dep.Widget.set_visible")
+               (get (::gen/names reg) "dep_widget_set_visible")))
+        (is (= "dep.tree" (get (::gen/names reg) "DepTree")))
+        (is (= "dep.widget/connect-poked!" (get (::gen/names reg) "Dep.Widget::poked")))
+        (is (str/includes? w "Use dep.widget/set-visible! instead.\")"))
+        (is (str/includes? t "is deprecated since Dep 4.12. dep.tree is deprecated. Use DepList.\")"))
+        (let [plain @#'gen/plain-doc]
+          (is (= "Use dep.tree, not DepTreeish, or dep.widget/set-visible! (dep_unknown)"
+                 (plain reg "Dep" "Use DepTree, not DepTreeish, or dep_widget_set_visible (dep_unknown)"))
+              "bare C names, exact ones only"))))
+    (testing "links to the library's documentation become absolute"
+      (let [doc-url @#'gen/doc-url]
+        (is (= "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/migrating.html#x"
+               (doc-url "Adw" "migrating.html#x")))
+        (is (= "https://docs.gtk.org/gtk4/class.GLArea.html" (doc-url "Gsk" "../gtk4/class.GLArea.html")))
+        (is (= "https://example.org/a" (doc-url "Dep" "https://example.org/a")))
+        (is (nil? (doc-url "Dep" "guide.html")))))))

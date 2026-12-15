@@ -97,3 +97,13 @@
     (is (= 0 (tapi/call-with-strv nil identity)))
     (is (nil? (tapi/read-strv 0)))
     (is (nil? (tapi/take-strv 0)))))
+
+(deftest deprecated-warns-once
+  (let [seen (atom [])
+        old  @tapi/on-deprecated]
+    (reset! tapi/on-deprecated #(swap! seen conj %))
+    (try
+      (dotimes [_ 3] (tapi/deprecated! "demo/old! is deprecated"))
+      (tapi/deprecated! "demo/older! is deprecated")
+      (is (= ["demo/old! is deprecated" "demo/older! is deprecated"] @seen))
+      (finally (reset! tapi/on-deprecated old)))))

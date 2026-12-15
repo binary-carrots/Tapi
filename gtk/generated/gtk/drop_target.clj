@@ -7,7 +7,7 @@
 
   Inherits from (their functions also take this type's handles):
   gtk.event-controller, gobject.object"
-  (:refer-clojure :exclude [])
+  (:refer-clojure :exclude [drop])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
@@ -23,6 +23,7 @@
 (ffi/defcfn ^:private c-gtk-drop-target-new "gtk_drop_target_new" [:size_t :uint] :pointer)
 (ffi/defcfn ^:private c-gtk-drop-target-get-actions "gtk_drop_target_get_actions" [:pointer] :uint)
 (ffi/defcfn ^:private c-gtk-drop-target-get-current-drop "gtk_drop_target_get_current_drop" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gtk-drop-target-get-drop "gtk_drop_target_get_drop" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-drop-target-get-formats "gtk_drop_target_get_formats" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-drop-target-get-gtypes "gtk_drop_target_get_gtypes" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-drop-target-get-preload "gtk_drop_target_get_preload" [:pointer] :int)
@@ -68,6 +69,20 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gtk.drop-target/current-drop" "self" :type "GtkDropTarget" self))
     (own/acquire (c-gtk-drop-target-get-current-drop self-ptr))))
+
+(defn drop
+  "gtk_drop_target_get_drop
+
+  (self) -> Gdk.Drop
+
+  Deprecated since Gtk 4.4. Use gtk.drop-target/current-drop instead."
+  {:deprecated "4.4"}
+  [self]
+  (tapi/deprecated! "gtk.drop-target/drop (gtk_drop_target_get_drop) is deprecated since Gtk 4.4. Use gtk.drop-target/current-drop instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-drop-target)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.drop-target/drop" "self" :type "GtkDropTarget" self))
+    (own/acquire (c-gtk-drop-target-get-drop self-ptr))))
 
 (defn formats
   "gtk_drop_target_get_formats

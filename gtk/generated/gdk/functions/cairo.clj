@@ -13,10 +13,15 @@
 (ffi/defcfn ^:private c-cairo-gobject-region-get-type "cairo_gobject_region_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-rectangle-get-type "gdk_rectangle_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-rgba-get-type "gdk_rgba_get_type" [] :size_t)
+(ffi/defcfn ^:private c-gdk-cairo-draw-from-gl "gdk_cairo_draw_from_gl" [:pointer :pointer :int :int :int :int :int :int :int] :void)
 (ffi/defcfn ^:private c-gdk-cairo-rectangle "gdk_cairo_rectangle" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gdk-cairo-region "gdk_cairo_region" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gdk-cairo-region-create-from-surface "gdk_cairo_region_create_from_surface" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gdk-cairo-set-source-pixbuf "gdk_cairo_set_source_pixbuf" [:pointer :pointer :double :double] :void)
 (ffi/defcfn ^:private c-gdk-cairo-set-source-rgba "gdk_cairo_set_source_rgba" [:pointer :pointer] :void)
+
+(def ^:private tc-gdk-pixbuf (obj/type-check :GdkPixbuf "GdkPixbuf.Pixbuf"))
+(def ^:private tc-gdk-surface (obj/type-check :GdkSurface "Gdk.Surface"))
 
 (def ^:private rec-gdk-rectangle
   (boxed/record-type "GdkRectangle" (c-gdk-rectangle-get-type)
@@ -33,6 +38,41 @@
                       :green {:kind :number :ffi :float :path :green :writable? true}
                       :blue {:kind :number :ffi :float :path :blue :writable? true}
                       :alpha {:kind :number :ffi :float :path :alpha :writable? true}}))
+
+(defn cairo-draw-from-gl!
+  "gdk_cairo_draw_from_gl
+
+  (cr: cairo.Context, surface: Surface, source: gint, source_type: gint, buffer_scale: gint, x: gint, y: gint, width: gint, height: gint) -> none
+
+  Deprecated since Gdk 4.6. The function is overly complex and produces
+  broken output in various combinations of arguments. If you want to draw
+  with GL textures in GTK, use Gdk.GLTexture.new; if you want to use that
+  texture in Cairo, use Gdk.Texture.download to download the data into a
+  Cairo image surface."
+  {:deprecated "4.6"}
+  [cr surface source source-type buffer-scale x y width height]
+  (tapi/deprecated! "gdk.functions.cairo/cairo-draw-from-gl! (gdk_cairo_draw_from_gl) is deprecated since Gdk 4.6. The function is overly complex and produces broken output in various combinations of arguments. If you want to draw with GL textures in GTK, use Gdk.GLTexture.new; if you want to use that texture in Cairo, use Gdk.Texture.download to download the data into a Cairo image surface.")
+  (let [surface-ptr (obj/checked-ptr surface tc-gdk-surface)]
+    (when (nil? cr)
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "cr" :not-nil "cairo.Context" cr))
+    (when (nil? surface-ptr)
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "surface" :type "GdkSurface" surface))
+    (when-not (and (integer? source) (<= -2147483648 source 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "source" :integer "gint" source -2147483648 2147483647))
+    (when-not (and (integer? source-type) (<= -2147483648 source-type 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "source-type" :integer "gint" source-type -2147483648 2147483647))
+    (when-not (and (integer? buffer-scale) (<= -2147483648 buffer-scale 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "buffer-scale" :integer "gint" buffer-scale -2147483648 2147483647))
+    (when-not (and (integer? x) (<= -2147483648 x 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "x" :integer "gint" x -2147483648 2147483647))
+    (when-not (and (integer? y) (<= -2147483648 y 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "y" :integer "gint" y -2147483648 2147483647))
+    (when-not (and (integer? width) (<= -2147483648 width 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "width" :integer "gint" width -2147483648 2147483647))
+    (when-not (and (integer? height) (<= -2147483648 height 2147483647))
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-draw-from-gl!" "height" :integer "gint" height -2147483648 2147483647))
+    (obj/keep-alive (c-gdk-cairo-draw-from-gl (boxed/ptr cr) surface-ptr source source-type buffer-scale x y width height) cr surface)
+    nil))
 
 (defn cairo-rectangle!
   "gdk_cairo_rectangle
@@ -66,6 +106,28 @@
   (when (nil? surface)
     (tapi/bad-argument! "gdk.functions.cairo/cairo-region-create-from-surface" "surface" :not-nil "cairo.Surface" surface))
   (boxed/adopt (c-cairo-gobject-region-get-type) (obj/keep-alive (c-gdk-cairo-region-create-from-surface (boxed/ptr surface)) surface)))
+
+(defn cairo-set-source-pixbuf!
+  "gdk_cairo_set_source_pixbuf
+
+  (cr: cairo.Context, pixbuf: GdkPixbuf.Pixbuf, pixbuf_x: gdouble, pixbuf_y: gdouble) -> none
+
+  Deprecated since Gdk 4.20. Use cairo_set_source_surface() and
+  gdk_texture_download()."
+  {:deprecated "4.20"}
+  [cr pixbuf pixbuf-x pixbuf-y]
+  (tapi/deprecated! "gdk.functions.cairo/cairo-set-source-pixbuf! (gdk_cairo_set_source_pixbuf) is deprecated since Gdk 4.20. Use cairo_set_source_surface() and gdk_texture_download().")
+  (let [pixbuf-ptr (obj/checked-ptr pixbuf tc-gdk-pixbuf)]
+    (when (nil? cr)
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-set-source-pixbuf!" "cr" :not-nil "cairo.Context" cr))
+    (when (nil? pixbuf-ptr)
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-set-source-pixbuf!" "pixbuf" :type "GdkPixbuf" pixbuf))
+    (when-not (number? pixbuf-x)
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-set-source-pixbuf!" "pixbuf-x" :number "gdouble" pixbuf-x))
+    (when-not (number? pixbuf-y)
+      (tapi/bad-argument! "gdk.functions.cairo/cairo-set-source-pixbuf!" "pixbuf-y" :number "gdouble" pixbuf-y))
+    (obj/keep-alive (c-gdk-cairo-set-source-pixbuf (boxed/ptr cr) pixbuf-ptr (double pixbuf-x) (double pixbuf-y)) cr pixbuf)
+    nil))
 
 (defn cairo-set-source-rgba!
   "gdk_cairo_set_source_rgba

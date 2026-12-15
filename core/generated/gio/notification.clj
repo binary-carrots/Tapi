@@ -26,6 +26,7 @@
 (ffi/defcfn ^:private c-g-notification-set-icon "g_notification_set_icon" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-notification-set-priority "g_notification_set_priority" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-notification-set-title "g_notification_set_title" [:pointer :string] :void)
+(ffi/defcfn ^:private c-g-notification-set-urgent "g_notification_set_urgent" [:pointer :int] :void)
 
 (def ^:private tc-g-icon (obj/type-check :GIcon "Gio.Icon"))
 (def ^:private tc-g-notification (obj/type-check :GNotification "Gio.Notification"))
@@ -165,5 +166,21 @@
     (when-not (string? title)
       (tapi/bad-argument! "gio.notification/set-title!" "title" :string "utf8" title))
     (c-g-notification-set-title self-ptr title)
+    self))
+
+(defn set-urgent!
+  "g_notification_set_urgent
+
+  (self, urgent: gboolean) -> none
+
+  Deprecated since Gio 2.42. Since 2.42, this has been deprecated in
+  favour of gio.notification/set-priority!."
+  {:deprecated "2.42"}
+  [self urgent]
+  (tapi/deprecated! "gio.notification/set-urgent! (g_notification_set_urgent) is deprecated since Gio 2.42. Since 2.42, this has been deprecated in favour of gio.notification/set-priority!.")
+  (let [self-ptr (obj/checked-ptr self tc-g-notification)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.notification/set-urgent!" "self" :type "GNotification" self))
+    (c-g-notification-set-urgent self-ptr (tapi/->gboolean urgent))
     self))
 

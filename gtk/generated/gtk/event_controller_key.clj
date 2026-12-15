@@ -18,12 +18,14 @@
 
 (ffi/defcfn ^:private c-gtk-event-controller-key-get-type "gtk_event_controller_key_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-event-controller-key-new "gtk_event_controller_key_new" [] :pointer)
+(ffi/defcfn ^:private c-gtk-event-controller-key-forward "gtk_event_controller_key_forward" [:pointer :pointer] :int)
 (ffi/defcfn ^:private c-gtk-event-controller-key-get-group "gtk_event_controller_key_get_group" [:pointer] :uint)
 (ffi/defcfn ^:private c-gtk-event-controller-key-get-im-context "gtk_event_controller_key_get_im_context" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-event-controller-key-set-im-context "gtk_event_controller_key_set_im_context" [:pointer :pointer] :void)
 
 (def ^:private tc-gtk-event-controller-key (obj/type-check :GtkEventControllerKey "Gtk.EventControllerKey"))
 (def ^:private tc-gtk-im-context (obj/type-check :GtkIMContext "Gtk.IMContext"))
+(def ^:private tc-gtk-widget (obj/type-check :GtkWidget "Gtk.Widget"))
 
 (defn gtype
   "The GType of GtkEventControllerKey (gtk_event_controller_key_get_type),
@@ -37,6 +39,24 @@
   () -> EventController"
   []
   (own/adopt (c-gtk-event-controller-key-new)))
+
+(defn forward
+  "gtk_event_controller_key_forward
+
+  (self, widget: Widget) -> gboolean
+
+  Deprecated since Gtk 4.24. Use gtk.editable/set-input-interceptor!
+  instead."
+  {:deprecated "4.24"}
+  [self widget]
+  (tapi/deprecated! "gtk.event-controller-key/forward (gtk_event_controller_key_forward) is deprecated since Gtk 4.24. Use gtk.editable/set-input-interceptor! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-event-controller-key)
+        widget-ptr (obj/checked-ptr widget tc-gtk-widget)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.event-controller-key/forward" "self" :type "GtkEventControllerKey" self))
+    (when (nil? widget-ptr)
+      (tapi/bad-argument! "gtk.event-controller-key/forward" "widget" :type "GtkWidget" widget))
+    (tapi/gboolean->bool (obj/keep-alive (c-gtk-event-controller-key-forward self-ptr widget-ptr) self widget))))
 
 (defn group
   "gtk_event_controller_key_get_group

@@ -14,6 +14,7 @@
 (ffi/defcfn ^:private c-g-bit-storage "g_bit_storage" [:ulong] :uint)
 (ffi/defcfn ^:private c-g-find-program-in-path "g_find_program_in_path" [:string] :pointer)
 (ffi/defcfn ^:private c-g-format-size "g_format_size" [:uint64] :pointer)
+(ffi/defcfn ^:private c-g-format-size-for-display "g_format_size_for_display" [:int64] :pointer)
 (ffi/defcfn ^:private c-g-format-size-full "g_format_size_full" [:uint64 :uint] :pointer)
 (ffi/defcfn ^:private c-g-get-application-name "g_get_application_name" [] :string)
 (ffi/defcfn ^:private c-g-get-home-dir "g_get_home_dir" [] :string)
@@ -84,6 +85,21 @@
   (when-not (and (integer? size) (<= 0 size 18446744073709551615))
     (tapi/bad-argument! "glib.functions.utils/format-size" "size" :integer "guint64" size 0 18446744073709551615))
   (tapi/take-string (c-g-format-size size)))
+
+(defn format-size-for-display
+  "g_format_size_for_display
+
+  (size: gint64) -> utf8
+
+  Deprecated since GLib 2.30. This function is broken due to its use of
+  SI suffixes to denote IEC units. Use glib.functions.utils/format-size
+  instead."
+  {:deprecated "2.30"}
+  [size]
+  (tapi/deprecated! "glib.functions.utils/format-size-for-display (g_format_size_for_display) is deprecated since GLib 2.30. This function is broken due to its use of SI suffixes to denote IEC units. Use glib.functions.utils/format-size instead.")
+  (when-not (and (integer? size) (<= -9223372036854775808 size 9223372036854775807))
+    (tapi/bad-argument! "glib.functions.utils/format-size-for-display" "size" :integer "gint64" size -9223372036854775808 9223372036854775807))
+  (tapi/take-string (c-g-format-size-for-display size)))
 
 (defn format-size-full
   "g_format_size_full
@@ -245,4 +261,5 @@
   nil)
 
 ;; Skipped (not generated yet):
+;;   g_atexit -- callback marshalling not implemented: no user_data
 ;;   g_parse_debug_string -- marshalling not implemented: array

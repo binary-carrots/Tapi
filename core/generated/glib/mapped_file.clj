@@ -93,4 +93,5 @@
   (boxed/adopt (c-g-mapped-file-get-type) (obj/keep-alive (c-g-mapped-file-ref (boxed/ptr self)) self)))
 
 ;; Skipped (not generated yet):
+;;   g_mapped_file_free -- the tapi.boxed handle frees its value when collected
 ;;   g_mapped_file_unref -- the tapi.boxed handle frees its value when collected

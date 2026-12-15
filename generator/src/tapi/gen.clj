@@ -827,14 +827,117 @@
 ;; ---------------------------------------------------------------------------
 ;; One callable
 
-(defn- doc-string [callable sig]
+(defn- tapi-name
+  "Tapi's name for `k` (a GIR path, \"Gtk.Widget.set_visible\", or a C
+  name) from the registry's name index (see name-index); a GIR path without
+  its library (\"Calendar:date\") is looked up in library `current` too."
+  [reg current k]
+  (let [index (::names reg)]
+    (or (get index k) (get index (str current "." k)))))
+
+(def ^:private doc-sites
+  "Where each library's documentation is online: GIR's links between pages
+  are relative to it."
+  {"GLib"    "https://docs.gtk.org/glib/"
+   "GObject" "https://docs.gtk.org/gobject/"
+   "Gio"     "https://docs.gtk.org/gio/"
+   "Gtk"     "https://docs.gtk.org/gtk4/"
+   "Gdk"     "https://docs.gtk.org/gdk4/"
+   "Gsk"     "https://docs.gtk.org/gsk4/"
+   "Pango"   "https://docs.gtk.org/Pango/"
+   "Adw"     "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/"})
+
+(defn- doc-url
+  "Link `url` of library `current`'s documentation, made absolute; nil when
+  relative to a library whose site is not known."
+  [current url]
+  (if (re-find #"^[a-z]+://" url)
+    url
+    (when-let [base (doc-sites current)]
+      (loop [base base, url url]
+        (if (str/starts-with? url "../")
+          (recur (str/replace base #"[^/]+/$" "") (subs url 3))
+          (str base url))))))
+
+(defn- plain-doc
+  "GIR documentation text as plain text, with Tapi's names where it has
+  them: gi-docgen links (`[method@Gtk.Widget.set_visible]` ->
+  gtk.widget/set-visible!), C functions (`g_idle_add()`, or bare), gtk-doc's
+  `#GtkWidget` and bare C types (GtkColumnView); else GIR's or C's name. `[text](url)` becomes `text (url)`,
+  with url made absolute (see doc-sites), and white space is collapsed."
+  [reg current s]
+  (let [named #(or (tapi-name reg current %1) %2)]
+    (-> s
+        (str/replace #"\[property@([^\]:]+):([^\]]+)\]"
+                     (fn [[_ t p]] (str "the :" p " property of " (named t t))))
+        (str/replace #"\[[a-z]+@([^\]]+)\]" (fn [[_ path]] (named path path)))
+        (str/replace #"\[([^\]]+)\]\(([^)]*)\)"
+                     (fn [[_ text url]] (if-let [u (doc-url current url)] (str text " (" u ")") text)))
+        (str/replace #"\b([a-z][a-z0-9]*_[a-z0-9_]+)\(\)" (fn [[all c]] (named c all)))
+        (str/replace #"(^|[\s(])#([A-Z][A-Za-z0-9]*)" (fn [[_ pre t]] (str pre (named t t))))
+        ;; bare C names (GtkColumnView, gtk_widget_show): only exact ones
+        (str/replace #"(^|[\s(`])([A-Z][a-z]+[A-Z][A-Za-z0-9]*|[a-z][a-z0-9]*_[a-z0-9_]+)\b"
+                     (fn [[all pre c]] (if-let [n (get (::names reg) c)] (str pre n) all)))
+        (str/replace #"(^|[\s(])%([A-Za-z_])" "$1$2")
+        (str/replace #"\s+" " ")
+        str/trim)))
+
+(defn- deprecation-note
+  "\"since Gtk 4.10. Use Gtk.Widget.set_visible instead.\", for a docstring
+  and the warning: when `x` (a callable, signal or type) is deprecated, the
+  library release that deprecated it and what GIR says to use instead."
+  [reg current x]
+  (let [doc (some->> (:deprecated-doc x) (plain-doc reg current))]
+    (str (if-let [v (:deprecated-version x)] (str "since " current " " v) (str "in " current))
+         (when doc (str ". " doc))
+         (when-not (and doc (re-find #"[.!?]$" doc)) "."))))
+
+(defn- wrap-text
+  "Text `s` in lines of at most ~72 characters, those after the first
+  indented two spaces (a docstring paragraph)."
+  [s]
+  (->> (reduce (fn [lines w]
+                 (let [cur (peek lines)]
+                   (if (and cur (< (+ (count cur) (count w) 1) 72))
+                     (conj (pop lines) (str cur " " w))
+                     (conj lines w))))
+               [] (str/split s #" "))
+       (str/join "\n  ")))
+
+(defn- deprecated-meta
+  "The attribute map of a deprecated function's defn, which clj-kondo and
+  clojure-lsp read: {:deprecated \"4.10\"}."
+  [x]
+  (str "  {:deprecated " (if-let [v (:deprecated-version x)] (pr-str v) "true") "}"))
+
+(defn- deprecated-call
+  "The call that warns, once per process, when deprecated function `fq`
+  (C's `c-name`, or nil) is first called."
+  [reg current fq c-name x]
+  (str "(tapi/deprecated! \"" (escape-doc (str fq (when c-name (str " (" c-name ")"))
+                                              " is deprecated " (deprecation-note reg current x)))
+       "\")"))
+
+(defn- inherit-deprecation
+  "Callable or signal `c` of type `t` (\"Gtk.TreeView\"), deprecated when
+  the type is, with the type's note."
+  [qn t c]
+  (if (and (:deprecated? t) (not (:deprecated? c)))
+    (cond-> (assoc c :deprecated? true
+                     :deprecated-doc (str "[class@" qn "] is deprecated."
+                                          (when-let [d (:deprecated-doc t)] (str " " d))))
+      (:deprecated-version t) (assoc :deprecated-version (:deprecated-version t)))
+    c))
+
+(defn- doc-string [reg current callable sig]
   (let [params (map (fn [p] (str (:name p) ": " (type-label (:type p)))) (:params callable))
         ret    (type-label (get-in callable [:return :type]))]
     (escape-doc
      (str (:c-name callable) "\n\n  ("
           (str/join ", " (concat (when (:instance callable) ["self"]) params))
           ") -> " ret
-          (when (:deprecated? callable) "\n\n  Deprecated.")))))
+          (when (:deprecated? callable)
+            (str "\n\n  " (wrap-text (str "Deprecated " (deprecation-note reg current callable)))))))))
 
 (defn- param-spec?
   "Whether signal argument `a` is a GParamSpec, which a handler gets as the
@@ -1209,6 +1312,12 @@
                         (concat [(str "(let [" (str/join (str "\n        ") bindings) "]")]
                                 (indent 2 (concat (butlast inner) [(str (last inner) ")")])))
                         inner)
+            inner     (if (:deprecated? callable)
+                        (cons (deprecated-call reg current-ns fq (get callable :deprecated-c-name (:c-name callable))
+                                              callable)
+                              inner)
+                        inner)
+            meta      (when (:deprecated? callable) [(deprecated-meta callable)])
             ;; optional parameters (tapi.optional): by name, in a trailing
             ;; options map, in parameter order
             order     (into {} (map-indexed (fn [i p] [p i]) params))
@@ -1222,7 +1331,7 @@
                         (throw (ex-info (str "tapi.optional: " (:c-name callable) " has a parameter named opts") {})))
             req       (remove osyms params)
             okeys     (str/join " " (map :key opts))
-            doc       (cond-> (doc-string callable sig)
+            doc       (cond-> (doc-string reg current-ns callable sig)
                         (seq opts)
                         (str "\n\n  opts, a map, optional:\n"
                              (str/join "\n" (map #(str "    " (:key %) "  default "
@@ -1233,8 +1342,9 @@
               (join-lines
                (concat
                 [(str "(defn " clj-name)
-                 (str "  \"" doc "\"")
-                 (str "  ([" (str/join " " req) "]")
+                 (str "  \"" doc "\"")]
+                meta
+                [(str "  ([" (str/join " " req) "]")
                  (str "   (" clj-name (apply str (map #(str " " %) req)) " nil))")
                  (str "  ([" (str/join " " (concat req ["opts"])) "]")
                  (str "   (when-not (or (nil? opts) (and (map? opts) (every? #{" okeys "} (keys opts))))")
@@ -1250,8 +1360,9 @@
                (join-lines
                 (concat
                  [(str "(defn " clj-name)
-                  (str "  \"" doc "\"")
-                  (str "  [" (str/join " " params) "]")]
+                  (str "  \"" doc "\"")]
+                 meta
+                 [(str "  [" (str/join " " params) "]")]
                  (indent 2 inner)
                  [")"]))
                ;; closing paren goes on the last body line
@@ -1275,7 +1386,7 @@
 ;; ---------------------------------------------------------------------------
 ;; Signals
 
-(defn- emit-signal [reg current-ns signal]
+(defn- emit-signal [reg current-ns clj-ns signal]
   (let [sig    (types/signature reg current-ns signal)
         bad    (:reason (signal-status-of sig))
         nm     (str "connect-" (names/snake->kebab (:name signal)) "!")]
@@ -1292,32 +1403,45 @@
                        ". Returns the handler id."
                        (when (:detailed? signal)
                          (str "\n\n  With `detail`, connects to `" (:name signal) "::detail` only."))
-                       "\"")]
+                       (when (:deprecated? signal)
+                         (str "\n\n  " (escape-doc (wrap-text (str "Deprecated " (deprecation-note reg current-ns signal))))))
+                       "\"")
+            dep?  (:deprecated? signal)
+            meta  (when dep? [(deprecated-meta signal)])
+            warn  (when dep? (deprecated-call reg current-ns (str clj-ns "/" nm)
+                                              (str "signal " (:name signal)) signal))]
         {:name nm
          :gtypes gtypes
          :defn
          (join-lines
           (if (:detailed? signal)
-            [(str "(defn " nm)
-             doc
-             (str "  ([self f] (" nm " self nil f))")
-             "  ([self detail f]"
-             (str "   (signal/connect! self (cond-> \"" (:name signal) "\" detail (str \"::\" (tapi/->name detail)))")
+            (concat
+             [(str "(defn " nm)
+              doc]
+             meta
+             [(str "  ([self f] (" nm " self nil f))")
+              "  ([self detail f]"]
+             (when warn [(str "   " warn)])
+             [(str "   (signal/connect! self (cond-> \"" (:name signal) "\" detail (str \"::\" (tapi/->name detail)))")
              (str "                    " (str/replace shape "\n" "\n "))
-             "                    f)))"]
-            [(str "(defn " nm)
-             doc
-             "  [self f]"
-             (str "  (signal/connect! self \"" (:name signal) "\"")
+             "                    f)))"])
+            (concat
+             [(str "(defn " nm)
+              doc]
+             meta
+             ["  [self f]"]
+             (when warn [(str "  " warn)])
+             [(str "  (signal/connect! self \"" (:name signal) "\"")
              (str "                   " shape)
-             "                   f))"]))}))))
+             "                   f))"])))}))))
 
 ;; ---------------------------------------------------------------------------
 ;; Virtual functions (tapi.vfunc): override-x! and parent-x
 
-(defn- skip-callable? [c skip-deprecated?]
-  (or (not (gir/usable? c))
-      (and skip-deprecated? (:deprecated? c))))
+(defn- skip-callable?
+  "Deprecated callables are generated too, marked (see deprecated-call)."
+  [c]
+  (not (gir/usable? c)))
 
 (defn final-class?
   "True for a class that cannot be derived from: GIR marks it final, or it
@@ -1387,7 +1511,8 @@
                      (layout/field-key (:name v) 0))
         ;; the C name only labels errors and names the private var
         v       (assoc (types/fix-callback-types v)
-                       :c-name (str "parent_" (names/camel->kebab (:c-type t)) "_" (:name v)))
+                       :c-name (str "parent_" (names/camel->kebab (:c-type t)) "_" (:name v))
+                       :deprecated-c-name (str c-class "." (:name v)))
         sig     (types/signature reg current-ns v)]
     (if-let [r (vfunc-reason reg qn offset v sig)]
       [{:skipped r :name (str "override-" kebab "!") :c-name (str c-class "." (:name v))}]
@@ -1415,19 +1540,27 @@
          [{:name   (str "override-" kebab "!")
           :gtypes gtypes
           :defn   (join-lines
+                   (concat
                    [(str "(defn override-" kebab "!")
                     (str "  \"" c-class "." (:name v)
                          (if iface?
                            ", for :implements (see tapi.class)."
                            ", for :class-init (see tapi.vfunc)."))
                     ""
-                    (str "  f: (" params ")" (escape-doc answer) "\"")
-                    (if iface? "  [iface f]" "  [klass f]")
-                    (str "  (vfunc/override! " (if iface? "iface" "klass") " (" (cfn-name (:get-type t)) ")")
+                    (str "  f: (" params ")" (escape-doc answer)
+                         (when (:deprecated? v)
+                           (str "\n\n  " (escape-doc (wrap-text (str "Deprecated " (deprecation-note reg current-ns v))))))
+                         "\"")]
+                   (when (:deprecated? v) [(deprecated-meta v)])
+                   [(if iface? "  [iface f]" "  [klass f]")]
+                   (when (:deprecated? v)
+                     [(str "  " (deprecated-call reg current-ns (str clj-ns "/override-" kebab "!")
+                                                 (str c-class "." (:name v)) v))])
+                   [(str "  (vfunc/override! " (if iface? "iface" "klass") " (" (cfn-name (:get-type t)) ")")
                     (str "                   (vfunc/descr {:name \"" vf "\" :offset " offset)
                     (str "                                 :args [" (str/join " " (map vfunc-descr args)) "]")
                     (str "                                 :ret " (descr-src ret) "})")
-                    "                   f))"])}
+                    "                   f))"]))}
          (-> e
              (assoc :cfn (str "(def ^:private " cfn " (vfunc/parent-fn \"" vf "\" " offset " " types " " ret-ffi "))"))
              (dissoc :c-name)
@@ -1442,14 +1575,14 @@
 (defn- emit-vfuncs
   "Every virtual function class or interface `t` declares, unless it is a
   final class."
-  [reg current-ns clj-ns t skip-deprecated?]
+  [reg current-ns clj-ns t]
   (when (and (:get-type t)
              (or (= :interface (:kind t))
                  (and (= :class (:kind t)) (not (final-class? t))
                       (types/gobject-class? reg (str current-ns "." (:name t))))))
-    (mapcat #(emit-vfunc reg current-ns clj-ns t %)
+    (mapcat #(emit-vfunc reg current-ns clj-ns t (inherit-deprecation (str current-ns "." (:name t)) t %))
             ;; no C symbol of its own, which skip-callable? asks for
-            (remove #(skip-callable? (assoc % :c-name (:name %)) skip-deprecated?)
+            (remove #(skip-callable? (assoc % :c-name (:name %)))
                     (:virtual-methods t)))))
 
 ;; ---------------------------------------------------------------------------
@@ -1557,11 +1690,11 @@
   GIR namespace `gir-ns`, as `ns-name` with docstring `doc`. `extra` are
   emitted results added as they are (gtype-fn), `vfuncs` those of its
   virtual functions."
-  [gir-ns reg {:keys [ns-name doc callables signals vfuncs extra]} {:keys [library-version]}]
+  [gir-ns reg {:keys [ns-name doc deprecated callables signals vfuncs extra]} {:keys [library-version]}]
   (let [current   (:name gir-ns)
         nm        (names/assign-names callables)
         emitted   (map #(emit-callable reg current ns-name % (nm (:c-name %))) callables)
-        signals   (map #(emit-signal reg current %) signals)
+        signals   (map #(emit-signal reg current ns-name %) signals)
         emitted-ok (remove :skipped (concat emitted signals vfuncs))
         _         (when-let [twice (seq (filter (set (map :name (remove :skipped vfuncs)))
                                                 (map :name (remove :skipped (concat emitted signals)))))]
@@ -1614,8 +1747,13 @@
             (or library-version "(version unknown)") ".")
        (str ";; Needs " (str/join ", " libs) " declared under :jolt/native in deps.edn.")
        ""
-       (str "(ns " ns-name)
-       (str "  \"" (escape-doc doc) "\"" (when nothing? ")"))]
+       (str "(ns " (when deprecated
+                     (str "^{:deprecated "
+                          (if-let [v (:deprecated-version deprecated)] (pr-str v) "true") "} "))
+            ns-name)
+       (str "  \"" (escape-doc (cond-> doc
+                                 deprecated (str "\n\n  " (wrap-text (str "Deprecated " (deprecation-note reg current deprecated))))))
+            "\"" (when nothing? ")"))]
       (cond
         nothing?        ["" ";; This type has no functions or signals of its own to bind."]
         (seq requires)  [(str "  (:refer-clojure :exclude [" (str/join " " clashes) "])")
@@ -1664,17 +1802,20 @@
   `:library-version` is the release of the library the GIR file describes
   (e.g. \"4.24.2\"), recorded in the header; the caller looks it up, so
   generation stays a pure function of its inputs."
-  [gir-ns reg type-name {:keys [skip-deprecated?] :or {skip-deprecated? true} :as opts}]
+  [gir-ns reg type-name opts]
   (let [t       (gir/find-type gir-ns type-name)
         _       (when-not t (throw (ex-info (str "No such type " type-name) {})))
-        current (:name gir-ns)]
+        current (:name gir-ns)
+        qn      (str current "." type-name)]
     (unit-source gir-ns reg
                  {:ns-name   (names/type-ns current type-name)
                   :doc       (ns-doc current reg type-name t)
-                  :callables (remove #(skip-callable? % skip-deprecated?)
-                                     (concat (:constructors t) (:methods t) (:functions t)))
-                  :signals   (:signals t)
-                  :vfuncs    (emit-vfuncs reg current (names/type-ns current type-name) t skip-deprecated?)
+                  :deprecated (when (:deprecated? t) t)
+                  :callables (map #(inherit-deprecation qn t %)
+                                  (remove skip-callable?
+                                          (concat (:constructors t) (:methods t) (:functions t))))
+                  :signals   (map #(inherit-deprecation qn t %) (:signals t))
+                  :vfuncs    (emit-vfuncs reg current (names/type-ns current type-name) t)
                   :extra     #(keep identity [(gtype-fn t %)
                                               (when (#{:record :union} (:kind t))
                                                 (from-map-fn reg (str current "." type-name) t %))])}
@@ -1716,7 +1857,7 @@
 (defn functions-source
   "Source text for one group of the free functions of a GIR namespace
   (see function-group): g_timeout_add_full, gtk_show_uri and the like."
-  [gir-ns reg group {:keys [skip-deprecated?] :or {skip-deprecated? true} :as opts}]
+  [gir-ns reg group opts]
   (let [current (:name gir-ns)
         fs      (filter #(= group (function-group gir-ns %)) (:functions gir-ns))
         headers (sort (distinct (keep :source-file fs)))]
@@ -1729,7 +1870,7 @@
                                     (str/join ", " (map #(last (str/split % #"/")) headers))
                                     "no recorded header")
                                   ".")
-                  :callables (remove #(skip-callable? % skip-deprecated?) fs)
+                  :callables (remove skip-callable? fs)
                   :signals   []
                   :extra     (constantly nil)}
                  opts)))
@@ -1740,17 +1881,16 @@
 (defn bindable-types
   "Names of the types of a GIR namespace Tapi ships bindings for, sorted:
   every class and interface, and the records and unions that have functions
-  or a GType. Not deprecated types, nor C class structures, nor what
+  or a GType, deprecated ones too. Not C class structures, nor what
   tapi.scope leaves out."
   [gir-ns]
   (sort
    (for [t (concat (:classes gir-ns) (:interfaces gir-ns) (:records gir-ns) (:unions gir-ns))
-         :when (not (or (:deprecated? t)
-                        (:class-struct-for t)
+         :when (not (or (:class-struct-for t)
                         (scope/left-out? (:name gir-ns) (:name t))))
          :when (or (#{:class :interface} (:kind t))
                    (:get-type t)
-                   (some #(not (skip-callable? % true))
+                   (some #(not (skip-callable? %))
                          (concat (:constructors t) (:methods t) (:functions t))))]
      (:name t))))
 
@@ -1758,6 +1898,53 @@
   "The free function groups of a GIR namespace Tapi ships, sorted."
   [gir-ns]
   (remove #(scope/left-out? (:name gir-ns) (str "functions." %)) (function-groups gir-ns)))
+
+(defn- generated?
+  "Whether the generator emits callable `c` of GIR namespace `current`."
+  [reg current c]
+  (= :implemented (:status (callable-status reg current (types/fix-callback-types c)))))
+
+(defn name-index
+  "Tapi's names for what GIR documentation names, so a deprecation note
+  can say gtk.widget/set-visible! where GIR says
+  [method@Gtk.Widget.set_visible]: a type's GIR path and C type lead to
+  its namespace (\"Gtk.ListView\", \"GtkListView\" -> \"gtk.list-view\"), a
+  function's GIR path and C name to its var, a signal's path
+  (\"Gtk.Widget::show\") to its connect function. Only what Tapi ships.
+
+  `reg` is the registry of `girs`; keep the result in it under ::names
+  (generate does), or notes keep GIR's names."
+  [girs reg]
+  (into {}
+        (concat
+         (for [g     girs
+               :let  [cur (:name g)]
+               tn    (bindable-types g)
+               :let  [t   (gir/find-type g tn)
+                      tns (names/type-ns cur tn)
+                      cs  (remove skip-callable? (concat (:constructors t) (:methods t) (:functions t)))
+                      nm  (names/assign-names cs)]
+               entry (concat
+                      [[(str cur "." tn) tns]]
+                      (when (:c-type t) [[(:c-type t) tns]])
+                      (for [c   cs
+                            :when (generated? reg cur c)
+                            k   [(str cur "." tn "." (:name c)) (:c-name c)]]
+                        [k (str tns "/" (nm (:c-name c)))])
+                      (for [sg (:signals t)
+                            :when (= :implemented (:status (signal-status reg cur sg)))]
+                        [(str cur "." tn "::" (:name sg))
+                         (str tns "/connect-" (names/snake->kebab (:name sg)) "!")]))]
+           entry)
+         (for [g    girs
+               :let [cur (:name g)]
+               grp  (bindable-groups g)
+               :let [fs (remove skip-callable? (filter #(= grp (function-group g %)) (:functions g)))
+                     nm (names/assign-names fs)]
+               c    fs
+               :when (generated? reg cur c)
+               k    [(str cur "." (:name c)) (:c-name c)]]
+           [k (str (functions-ns cur grp) "/" (nm (:c-name c)))]))))
 
 (defn binds-something?
   "False for generated source without a single function: everything in it

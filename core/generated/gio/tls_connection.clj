@@ -28,7 +28,9 @@
 (ffi/defcfn ^:private c-g-tls-connection-get-peer-certificate "g_tls_connection_get_peer_certificate" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-tls-connection-get-peer-certificate-errors "g_tls_connection_get_peer_certificate_errors" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-tls-connection-get-protocol-version "g_tls_connection_get_protocol_version" [:pointer] :int)
+(ffi/defcfn ^:private c-g-tls-connection-get-rehandshake-mode "g_tls_connection_get_rehandshake_mode" [:pointer] :int)
 (ffi/defcfn ^:private c-g-tls-connection-get-require-close-notify "g_tls_connection_get_require_close_notify" [:pointer] :int)
+(ffi/defcfn ^:private c-g-tls-connection-get-use-system-certdb "g_tls_connection_get_use_system_certdb" [:pointer] :int)
 (ffi/defcfn ^:private c-g-tls-connection-handshake "g_tls_connection_handshake" [:pointer :pointer :pointer] :int :blocking)
 (ffi/defcfn ^:private c-g-tls-connection-handshake-async "g_tls_connection_handshake_async" [:pointer :int :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-tls-connection-handshake-finish "g_tls_connection_handshake_finish" [:pointer :pointer :pointer] :int)
@@ -36,7 +38,9 @@
 (ffi/defcfn ^:private c-g-tls-connection-set-certificate "g_tls_connection_set_certificate" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-tls-connection-set-database "g_tls_connection_set_database" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-tls-connection-set-interaction "g_tls_connection_set_interaction" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-tls-connection-set-rehandshake-mode "g_tls_connection_set_rehandshake_mode" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-tls-connection-set-require-close-notify "g_tls_connection_set_require_close_notify" [:pointer :int] :void)
+(ffi/defcfn ^:private c-g-tls-connection-set-use-system-certdb "g_tls_connection_set_use_system_certdb" [:pointer :int] :void)
 (def ^:private c-parent-g-tls-connection-accept-certificate (vfunc/parent-fn "Gio.TlsConnection.accept_certificate" 256 [:pointer :pointer :uint] :int))
 
 (def ^:private tc-g-async-result (obj/type-check :GAsyncResult "Gio.AsyncResult"))
@@ -152,6 +156,22 @@
       (tapi/bad-argument! "gio.tls-connection/protocol-version" "self" :type "GTlsConnection" self))
     (tapi/enum-> gio.enums/tls-protocol-version (c-g-tls-connection-get-protocol-version self-ptr))))
 
+(defn rehandshake-mode
+  "g_tls_connection_get_rehandshake_mode
+
+  (self) -> TlsRehandshakeMode
+
+  Deprecated since Gio 2.60.. Changing the rehandshake mode is no longer
+  required for compatibility. Also, rehandshaking has been removed from
+  the TLS protocol in TLS 1.3."
+  {:deprecated "2.60."}
+  [self]
+  (tapi/deprecated! "gio.tls-connection/rehandshake-mode (g_tls_connection_get_rehandshake_mode) is deprecated since Gio 2.60.. Changing the rehandshake mode is no longer required for compatibility. Also, rehandshaking has been removed from the TLS protocol in TLS 1.3.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-connection/rehandshake-mode" "self" :type "GTlsConnection" self))
+    (tapi/enum-> gio.enums/tls-rehandshake-mode (c-g-tls-connection-get-rehandshake-mode self-ptr))))
+
 (defn require-close-notify?
   "g_tls_connection_get_require_close_notify
 
@@ -161,6 +181,20 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.tls-connection/require-close-notify?" "self" :type "GTlsConnection" self))
     (tapi/gboolean->bool (c-g-tls-connection-get-require-close-notify self-ptr))))
+
+(defn use-system-certdb?
+  "g_tls_connection_get_use_system_certdb
+
+  (self) -> gboolean
+
+  Deprecated since Gio 2.30. Use gio.tls-connection/database instead."
+  {:deprecated "2.30"}
+  [self]
+  (tapi/deprecated! "gio.tls-connection/use-system-certdb? (g_tls_connection_get_use_system_certdb) is deprecated since Gio 2.30. Use gio.tls-connection/database instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-connection/use-system-certdb?" "self" :type "GTlsConnection" self))
+    (tapi/gboolean->bool (c-g-tls-connection-get-use-system-certdb self-ptr))))
 
 (defn handshake
   "g_tls_connection_handshake
@@ -291,6 +325,23 @@
     (obj/keep-alive (c-g-tls-connection-set-interaction self-ptr (tapi/->ptr interaction-ptr)) interaction)
     self))
 
+(defn set-rehandshake-mode!
+  "g_tls_connection_set_rehandshake_mode
+
+  (self, mode: TlsRehandshakeMode) -> none
+
+  Deprecated since Gio 2.60.. Changing the rehandshake mode is no longer
+  required for compatibility. Also, rehandshaking has been removed from
+  the TLS protocol in TLS 1.3."
+  {:deprecated "2.60."}
+  [self mode]
+  (tapi/deprecated! "gio.tls-connection/set-rehandshake-mode! (g_tls_connection_set_rehandshake_mode) is deprecated since Gio 2.60.. Changing the rehandshake mode is no longer required for compatibility. Also, rehandshaking has been removed from the TLS protocol in TLS 1.3.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-connection/set-rehandshake-mode!" "self" :type "GTlsConnection" self))
+    (c-g-tls-connection-set-rehandshake-mode self-ptr (tapi/->enum gio.enums/tls-rehandshake-mode mode))
+    self))
+
 (defn set-require-close-notify!
   "g_tls_connection_set_require_close_notify
 
@@ -300,6 +351,22 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.tls-connection/set-require-close-notify!" "self" :type "GTlsConnection" self))
     (c-g-tls-connection-set-require-close-notify self-ptr (tapi/->gboolean require-close-notify))
+    self))
+
+(defn set-use-system-certdb!
+  "g_tls_connection_set_use_system_certdb
+
+  (self, use_system_certdb: gboolean) -> none
+
+  Deprecated since Gio 2.30. Use gio.tls-connection/set-database!
+  instead."
+  {:deprecated "2.30"}
+  [self use-system-certdb]
+  (tapi/deprecated! "gio.tls-connection/set-use-system-certdb! (g_tls_connection_set_use_system_certdb) is deprecated since Gio 2.30. Use gio.tls-connection/set-database! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-connection/set-use-system-certdb!" "self" :type "GTlsConnection" self))
+    (c-g-tls-connection-set-use-system-certdb self-ptr (tapi/->gboolean use-system-certdb))
     self))
 
 (defn connect-accept-certificate!

@@ -29,10 +29,12 @@
 (ffi/defcfn ^:private c-gtk-im-context-focus-out "gtk_im_context_focus_out" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-im-context-get-client-widget "gtk_im_context_get_client_widget" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-im-context-get-preedit-string "gtk_im_context_get_preedit_string" [:pointer :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-im-context-get-surrounding "gtk_im_context_get_surrounding" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-gtk-im-context-get-surrounding-with-selection "gtk_im_context_get_surrounding_with_selection" [:pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-gtk-im-context-reset "gtk_im_context_reset" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-im-context-set-client-widget "gtk_im_context_set_client_widget" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-im-context-set-cursor-location "gtk_im_context_set_cursor_location" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-im-context-set-surrounding "gtk_im_context_set_surrounding" [:pointer :string :int :int] :void)
 (ffi/defcfn ^:private c-gtk-im-context-set-surrounding-with-selection "gtk_im_context_set_surrounding_with_selection" [:pointer :string :int :int :int] :void)
 (ffi/defcfn ^:private c-gtk-im-context-set-use-preedit "gtk_im_context_set_use_preedit" [:pointer :int] :void)
 (def ^:private c-parent-gtk-im-context-activate-osk (vfunc/parent-fn "Gtk.IMContext.activate_osk" 280 [:pointer] :void))
@@ -50,6 +52,7 @@
 (def ^:private c-parent-gtk-im-context-retrieve-surrounding (vfunc/parent-fn "Gtk.IMContext.retrieve_surrounding" 168 [:pointer] :int))
 (def ^:private c-parent-gtk-im-context-set-client-widget (vfunc/parent-fn "Gtk.IMContext.set_client_widget" 184 [:pointer :pointer] :void))
 (def ^:private c-parent-gtk-im-context-set-cursor-location (vfunc/parent-fn "Gtk.IMContext.set_cursor_location" 232 [:pointer :pointer] :void))
+(def ^:private c-parent-gtk-im-context-set-surrounding (vfunc/parent-fn "Gtk.IMContext.set_surrounding" 248 [:pointer :string :int :int] :void))
 (def ^:private c-parent-gtk-im-context-set-surrounding-with-selection (vfunc/parent-fn "Gtk.IMContext.set_surrounding_with_selection" 264 [:pointer :string :int :int :int] :void))
 (def ^:private c-parent-gtk-im-context-set-use-preedit (vfunc/parent-fn "Gtk.IMContext.set_use_preedit" 240 [:pointer :int] :void))
 
@@ -181,6 +184,28 @@
           (ffi/free attrs-out)
           (ffi/free cursor-pos-out))))))
 
+(defn get-surrounding
+  "gtk_im_context_get_surrounding
+
+  (self, text: utf8, cursor_index: gint) -> gboolean
+
+  Deprecated since Gtk 4.2. Use
+  gtk.im-context/get-surrounding-with-selection instead."
+  {:deprecated "4.2"}
+  [self]
+  (tapi/deprecated! "gtk.im-context/get-surrounding (gtk_im_context_get_surrounding) is deprecated since Gtk 4.2. Use gtk.im-context/get-surrounding-with-selection instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-im-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.im-context/get-surrounding" "self" :type "GtkIMContext" self))
+    (let [text-out (ffi/alloc :pointer)
+          cursor-index-out (ffi/alloc :int)]
+      (try
+        (let [ret (obj/keep-alive (c-gtk-im-context-get-surrounding self-ptr text-out cursor-index-out) self)]
+          [(tapi/gboolean->bool ret) (tapi/take-string (ffi/read text-out :pointer)) (ffi/read cursor-index-out :int)])
+        (finally
+          (ffi/free text-out)
+          (ffi/free cursor-index-out))))))
+
 (defn get-surrounding-with-selection
   "gtk_im_context_get_surrounding_with_selection
 
@@ -236,6 +261,28 @@
     (when (nil? area)
       (tapi/bad-argument! "gtk.im-context/set-cursor-location!" "area" :not-nil "Gdk.Rectangle" area))
     (obj/keep-alive (boxed/call-with rec-gdk-rectangle area (fn [area-p] (c-gtk-im-context-set-cursor-location self-ptr area-p))) area)
+    self))
+
+(defn set-surrounding!
+  "gtk_im_context_set_surrounding
+
+  (self, text: utf8, len: gint, cursor_index: gint) -> none
+
+  Deprecated since Gtk 4.2. Use
+  gtk.im-context/set-surrounding-with-selection! instead."
+  {:deprecated "4.2"}
+  [self text len cursor-index]
+  (tapi/deprecated! "gtk.im-context/set-surrounding! (gtk_im_context_set_surrounding) is deprecated since Gtk 4.2. Use gtk.im-context/set-surrounding-with-selection! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-im-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.im-context/set-surrounding!" "self" :type "GtkIMContext" self))
+    (when-not (string? text)
+      (tapi/bad-argument! "gtk.im-context/set-surrounding!" "text" :string "utf8" text))
+    (when-not (and (integer? len) (<= -2147483648 len 2147483647))
+      (tapi/bad-argument! "gtk.im-context/set-surrounding!" "len" :integer "gint" len -2147483648 2147483647))
+    (when-not (and (integer? cursor-index) (<= -2147483648 cursor-index 2147483647))
+      (tapi/bad-argument! "gtk.im-context/set-surrounding!" "cursor-index" :integer "gint" cursor-index -2147483648 2147483647))
+    (c-gtk-im-context-set-surrounding self-ptr text len cursor-index)
     self))
 
 (defn set-surrounding-with-selection!
@@ -698,6 +745,45 @@
     (obj/keep-alive (boxed/call-with rec-gdk-rectangle area (fn [area-p] (c-parent-gtk-im-context-set-cursor-location cls self-ptr area-p))) area)
     self))
 
+(defn override-set-surrounding!
+  "GtkIMContextClass.set_surrounding, for :class-init (see tapi.vfunc).
+
+  f: (self, text: utf8, len: gint, cursor_index: gint)
+
+  Deprecated since Gtk 4.2. Use
+  gtk.im-context/set-surrounding-with-selection! instead."
+  {:deprecated "4.2"}
+  [klass f]
+  (tapi/deprecated! "gtk.im-context/override-set-surrounding! (GtkIMContextClass.set_surrounding) is deprecated since Gtk 4.2. Use gtk.im-context/set-surrounding-with-selection! instead.")
+  (vfunc/override! klass (c-gtk-im-context-get-type)
+                   (vfunc/descr {:name "Gtk.IMContext.set_surrounding" :offset 248
+                                 :args [{:ffi :string :marshal :string} {:ffi :int :marshal :none} {:ffi :int :marshal :none}]
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn parent-set-surrounding!
+  "GtkIMContextClass.set_surrounding of the parent of class cls, the one
+  whose function calls this.
+
+  (cls, self, text: utf8, len: gint, cursor_index: gint) -> none
+
+  Deprecated since Gtk 4.2. Use
+  gtk.im-context/set-surrounding-with-selection! instead."
+  {:deprecated "4.2"}
+  [cls self text len cursor-index]
+  (tapi/deprecated! "gtk.im-context/parent-set-surrounding! (GtkIMContextClass.set_surrounding) is deprecated since Gtk 4.2. Use gtk.im-context/set-surrounding-with-selection! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-im-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.im-context/parent-set-surrounding!" "self" :type "GtkIMContext" self))
+    (when-not (string? text)
+      (tapi/bad-argument! "gtk.im-context/parent-set-surrounding!" "text" :string "utf8" text))
+    (when-not (and (integer? len) (<= -2147483648 len 2147483647))
+      (tapi/bad-argument! "gtk.im-context/parent-set-surrounding!" "len" :integer "gint" len -2147483648 2147483647))
+    (when-not (and (integer? cursor-index) (<= -2147483648 cursor-index 2147483647))
+      (tapi/bad-argument! "gtk.im-context/parent-set-surrounding!" "cursor-index" :integer "gint" cursor-index -2147483648 2147483647))
+    (c-parent-gtk-im-context-set-surrounding cls self-ptr text len cursor-index)
+    self))
+
 (defn override-set-surrounding-with-selection!
   "GtkIMContextClass.set_surrounding_with_selection, for :class-init (see tapi.vfunc).
 
@@ -754,4 +840,5 @@
 
 ;; Skipped (not generated yet):
 ;;   GtkIMContextClass.get_preedit_string -- virtual function not implemented: out parameter other than a number, boolean, enum or flags
+;;   GtkIMContextClass.get_surrounding -- virtual function not implemented: out parameter other than a number, boolean, enum or flags
 ;;   GtkIMContextClass.get_surrounding_with_selection -- virtual function not implemented: out parameter other than a number, boolean, enum or flags

@@ -14,6 +14,7 @@
 (ffi/defcfn ^:private c-g-spawn-async "g_spawn_async" [:pointer :pointer :pointer :uint :pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-spawn-async-with-fds "g_spawn_async_with_fds" [:pointer :pointer :pointer :uint :pointer :pointer :pointer :int :int :int :pointer] :int)
 (ffi/defcfn ^:private c-g-spawn-async-with-pipes "g_spawn_async_with_pipes" [:pointer :pointer :pointer :uint :pointer :pointer :pointer :pointer :pointer :pointer :pointer] :int)
+(ffi/defcfn ^:private c-g-spawn-check-exit-status "g_spawn_check_exit_status" [:int :pointer] :int)
 (ffi/defcfn ^:private c-g-spawn-check-wait-status "g_spawn_check_wait_status" [:int :pointer] :int)
 (ffi/defcfn ^:private c-g-spawn-close-pid "g_spawn_close_pid" [:int] :void)
 (ffi/defcfn ^:private c-g-spawn-command-line-async "g_spawn_command_line_async" [:string :pointer] :int)
@@ -104,6 +105,27 @@
         (ffi/free standard-input-out)
         (ffi/free standard-output-out)
         (ffi/free standard-error-out)
+        (ffi/free err)))))
+
+(defn spawn-check-exit-status
+  "g_spawn_check_exit_status
+
+  (wait_status: gint) -> gboolean
+
+  Deprecated since GLib 2.70. Use
+  glib.functions.spawn/spawn-check-wait-status instead, and check whether
+  your code is conflating wait and exit statuses."
+  {:deprecated "2.70"}
+  [wait-status]
+  (tapi/deprecated! "glib.functions.spawn/spawn-check-exit-status (g_spawn_check_exit_status) is deprecated since GLib 2.70. Use glib.functions.spawn/spawn-check-wait-status instead, and check whether your code is conflating wait and exit statuses.")
+  (when-not (and (integer? wait-status) (<= -2147483648 wait-status 2147483647))
+    (tapi/bad-argument! "glib.functions.spawn/spawn-check-exit-status" "wait-status" :integer "gint" wait-status -2147483648 2147483647))
+  (let [err (ffi/alloc :pointer)]
+    (try
+      (let [ret (c-g-spawn-check-exit-status wait-status err)]
+        (tapi/check-error! err)
+        (tapi/gboolean->bool ret))
+      (finally
         (ffi/free err)))))
 
 (defn spawn-check-wait-status

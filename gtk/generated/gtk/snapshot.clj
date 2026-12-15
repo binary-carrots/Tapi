@@ -14,9 +14,11 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.gtk]
-            [gsk.enums]))
+            [gsk.enums]
+            [pango.enums]))
 
 (ffi/defcfn ^:private c-cairo-gobject-context-get-type "cairo_gobject_context_get_type" [] :size_t)
+(ffi/defcfn ^:private c-g-bytes-get-type "g_bytes_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-rgba-get-type "gdk_rgba_get_type" [] :size_t)
 (ffi/defcfn ^:private c-graphene-point3d-get-type "graphene_point3d_get_type" [] :size_t)
 (ffi/defcfn ^:private c-graphene-point-get-type "graphene_point_get_type" [] :size_t)
@@ -35,6 +37,7 @@
 (ffi/defcfn ^:private c-gtk-snapshot-append-scaled-texture "gtk_snapshot_append_scaled_texture" [:pointer :pointer :int :pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-append-stroke "gtk_snapshot_append_stroke" [:pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-append-texture "gtk_snapshot_append_texture" [:pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-gl-shader-pop-texture "gtk_snapshot_gl_shader_pop_texture" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-perspective "gtk_snapshot_perspective" [:pointer :float] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-pop "gtk_snapshot_pop" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-blend "gtk_snapshot_push_blend" [:pointer :int] :void)
@@ -46,12 +49,18 @@
 (ffi/defcfn ^:private c-gtk-snapshot-push-copy "gtk_snapshot_push_copy" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-cross-fade "gtk_snapshot_push_cross_fade" [:pointer :double] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-fill "gtk_snapshot_push_fill" [:pointer :pointer :int] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-push-gl-shader "gtk_snapshot_push_gl_shader" [:pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-isolation "gtk_snapshot_push_isolation" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-mask "gtk_snapshot_push_mask" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-opacity "gtk_snapshot_push_opacity" [:pointer :double] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-repeat "gtk_snapshot_push_repeat" [:pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-rounded-clip "gtk_snapshot_push_rounded_clip" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-push-stroke "gtk_snapshot_push_stroke" [:pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-render-background "gtk_snapshot_render_background" [:pointer :pointer :double :double :double :double] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-render-focus "gtk_snapshot_render_focus" [:pointer :pointer :double :double :double :double] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-render-frame "gtk_snapshot_render_frame" [:pointer :pointer :double :double :double :double] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-render-insertion-cursor "gtk_snapshot_render_insertion_cursor" [:pointer :pointer :double :double :pointer :int :int] :void)
+(ffi/defcfn ^:private c-gtk-snapshot-render-layout "gtk_snapshot_render_layout" [:pointer :pointer :double :double :pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-restore "gtk_snapshot_restore" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-rotate "gtk_snapshot_rotate" [:pointer :float] :void)
 (ffi/defcfn ^:private c-gtk-snapshot-rotate-3d "gtk_snapshot_rotate_3d" [:pointer :float :pointer] :void)
@@ -67,7 +76,9 @@
 (ffi/defcfn ^:private c-gtk-snapshot-translate-3d "gtk_snapshot_translate_3d" [:pointer :pointer] :void)
 
 (def ^:private tc-gdk-texture (obj/type-check :GdkTexture "Gdk.Texture"))
+(def ^:private tc-gsk-gl-shader (obj/type-check :GskGLShader "Gsk.GLShader"))
 (def ^:private tc-gtk-snapshot (obj/type-check :GtkSnapshot "Gtk.Snapshot"))
+(def ^:private tc-gtk-style-context (obj/type-check :GtkStyleContext "Gtk.StyleContext"))
 (def ^:private tc-pango-layout (obj/type-check :PangoLayout "Pango.Layout"))
 
 (def ^:private rec-gdk-rgba
@@ -302,6 +313,22 @@
     (obj/keep-alive (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (c-gtk-snapshot-append-texture self-ptr texture-ptr bounds-p))) texture bounds)
     self))
 
+(defn gl-shader-pop-texture!
+  "gtk_snapshot_gl_shader_pop_texture
+
+  (self) -> none
+
+  Deprecated since Gtk 4.16. GTK's new Vulkan-focused rendering does not
+  support this feature. Use gtk.gl-area for OpenGL rendering."
+  {:deprecated "4.16"}
+  [self]
+  (tapi/deprecated! "gtk.snapshot/gl-shader-pop-texture! (gtk_snapshot_gl_shader_pop_texture) is deprecated since Gtk 4.16. GTK's new Vulkan-focused rendering does not support this feature. Use gtk.gl-area for OpenGL rendering.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/gl-shader-pop-texture!" "self" :type "GtkSnapshot" self))
+    (c-gtk-snapshot-gl-shader-pop-texture self-ptr)
+    self))
+
 (defn perspective!
   "gtk_snapshot_perspective
 
@@ -445,6 +472,29 @@
     (obj/keep-alive (c-gtk-snapshot-push-fill self-ptr (boxed/ptr path) (tapi/->enum gsk.enums/fill-rule fill-rule)) path)
     self))
 
+(defn push-gl-shader!
+  "gtk_snapshot_push_gl_shader
+
+  (self, shader: Gsk.GLShader, bounds: Graphene.Rect, take_args: GLib.Bytes) -> none
+
+  Deprecated since Gtk 4.16. GTK's new Vulkan-focused rendering does not
+  support this feature. Use gtk.gl-area for OpenGL rendering."
+  {:deprecated "4.16"}
+  [self shader bounds take-args]
+  (tapi/deprecated! "gtk.snapshot/push-gl-shader! (gtk_snapshot_push_gl_shader) is deprecated since Gtk 4.16. GTK's new Vulkan-focused rendering does not support this feature. Use gtk.gl-area for OpenGL rendering.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)
+        shader-ptr (obj/checked-ptr shader tc-gsk-gl-shader)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/push-gl-shader!" "self" :type "GtkSnapshot" self))
+    (when (nil? shader-ptr)
+      (tapi/bad-argument! "gtk.snapshot/push-gl-shader!" "shader" :type "GskGLShader" shader))
+    (when (nil? bounds)
+      (tapi/bad-argument! "gtk.snapshot/push-gl-shader!" "bounds" :not-nil "Graphene.Rect" bounds))
+    (when (nil? take-args)
+      (tapi/bad-argument! "gtk.snapshot/push-gl-shader!" "take-args" :not-nil "GLib.Bytes" take-args))
+    (obj/keep-alive (boxed/call-with rec-graphene-rect bounds (fn [bounds-p] (c-gtk-snapshot-push-gl-shader self-ptr shader-ptr bounds-p (boxed/dup (c-g-bytes-get-type) take-args)))) shader bounds take-args)
+    self))
+
 (defn push-isolation!
   "gtk_snapshot_push_isolation
 
@@ -519,6 +569,136 @@
     (when (nil? stroke)
       (tapi/bad-argument! "gtk.snapshot/push-stroke!" "stroke" :not-nil "Gsk.Stroke" stroke))
     (obj/keep-alive (c-gtk-snapshot-push-stroke self-ptr (boxed/ptr path) (boxed/ptr stroke)) path stroke)
+    self))
+
+(defn render-background!
+  "gtk_snapshot_render_background
+
+  (self, context: StyleContext, x: gdouble, y: gdouble, width: gdouble, height: gdouble) -> none
+
+  Deprecated since Gtk 4.10."
+  {:deprecated "4.10"}
+  [self context x y width height]
+  (tapi/deprecated! "gtk.snapshot/render-background! (gtk_snapshot_render_background) is deprecated since Gtk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)
+        context-ptr (obj/checked-ptr context tc-gtk-style-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-background!" "self" :type "GtkSnapshot" self))
+    (when (nil? context-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-background!" "context" :type "GtkStyleContext" context))
+    (when-not (number? x)
+      (tapi/bad-argument! "gtk.snapshot/render-background!" "x" :number "gdouble" x))
+    (when-not (number? y)
+      (tapi/bad-argument! "gtk.snapshot/render-background!" "y" :number "gdouble" y))
+    (when-not (number? width)
+      (tapi/bad-argument! "gtk.snapshot/render-background!" "width" :number "gdouble" width))
+    (when-not (number? height)
+      (tapi/bad-argument! "gtk.snapshot/render-background!" "height" :number "gdouble" height))
+    (obj/keep-alive (c-gtk-snapshot-render-background self-ptr context-ptr (double x) (double y) (double width) (double height)) context)
+    self))
+
+(defn render-focus!
+  "gtk_snapshot_render_focus
+
+  (self, context: StyleContext, x: gdouble, y: gdouble, width: gdouble, height: gdouble) -> none
+
+  Deprecated since Gtk 4.10."
+  {:deprecated "4.10"}
+  [self context x y width height]
+  (tapi/deprecated! "gtk.snapshot/render-focus! (gtk_snapshot_render_focus) is deprecated since Gtk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)
+        context-ptr (obj/checked-ptr context tc-gtk-style-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-focus!" "self" :type "GtkSnapshot" self))
+    (when (nil? context-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-focus!" "context" :type "GtkStyleContext" context))
+    (when-not (number? x)
+      (tapi/bad-argument! "gtk.snapshot/render-focus!" "x" :number "gdouble" x))
+    (when-not (number? y)
+      (tapi/bad-argument! "gtk.snapshot/render-focus!" "y" :number "gdouble" y))
+    (when-not (number? width)
+      (tapi/bad-argument! "gtk.snapshot/render-focus!" "width" :number "gdouble" width))
+    (when-not (number? height)
+      (tapi/bad-argument! "gtk.snapshot/render-focus!" "height" :number "gdouble" height))
+    (obj/keep-alive (c-gtk-snapshot-render-focus self-ptr context-ptr (double x) (double y) (double width) (double height)) context)
+    self))
+
+(defn render-frame!
+  "gtk_snapshot_render_frame
+
+  (self, context: StyleContext, x: gdouble, y: gdouble, width: gdouble, height: gdouble) -> none
+
+  Deprecated since Gtk 4.10."
+  {:deprecated "4.10"}
+  [self context x y width height]
+  (tapi/deprecated! "gtk.snapshot/render-frame! (gtk_snapshot_render_frame) is deprecated since Gtk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)
+        context-ptr (obj/checked-ptr context tc-gtk-style-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-frame!" "self" :type "GtkSnapshot" self))
+    (when (nil? context-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-frame!" "context" :type "GtkStyleContext" context))
+    (when-not (number? x)
+      (tapi/bad-argument! "gtk.snapshot/render-frame!" "x" :number "gdouble" x))
+    (when-not (number? y)
+      (tapi/bad-argument! "gtk.snapshot/render-frame!" "y" :number "gdouble" y))
+    (when-not (number? width)
+      (tapi/bad-argument! "gtk.snapshot/render-frame!" "width" :number "gdouble" width))
+    (when-not (number? height)
+      (tapi/bad-argument! "gtk.snapshot/render-frame!" "height" :number "gdouble" height))
+    (obj/keep-alive (c-gtk-snapshot-render-frame self-ptr context-ptr (double x) (double y) (double width) (double height)) context)
+    self))
+
+(defn render-insertion-cursor!
+  "gtk_snapshot_render_insertion_cursor
+
+  (self, context: StyleContext, x: gdouble, y: gdouble, layout: Pango.Layout, index: gint, direction: Pango.Direction) -> none
+
+  Deprecated since Gtk 4.10."
+  {:deprecated "4.10"}
+  [self context x y layout index direction]
+  (tapi/deprecated! "gtk.snapshot/render-insertion-cursor! (gtk_snapshot_render_insertion_cursor) is deprecated since Gtk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)
+        context-ptr (obj/checked-ptr context tc-gtk-style-context)
+        layout-ptr (obj/checked-ptr layout tc-pango-layout)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-insertion-cursor!" "self" :type "GtkSnapshot" self))
+    (when (nil? context-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-insertion-cursor!" "context" :type "GtkStyleContext" context))
+    (when-not (number? x)
+      (tapi/bad-argument! "gtk.snapshot/render-insertion-cursor!" "x" :number "gdouble" x))
+    (when-not (number? y)
+      (tapi/bad-argument! "gtk.snapshot/render-insertion-cursor!" "y" :number "gdouble" y))
+    (when (nil? layout-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-insertion-cursor!" "layout" :type "PangoLayout" layout))
+    (when-not (and (integer? index) (<= -2147483648 index 2147483647))
+      (tapi/bad-argument! "gtk.snapshot/render-insertion-cursor!" "index" :integer "gint" index -2147483648 2147483647))
+    (obj/keep-alive (c-gtk-snapshot-render-insertion-cursor self-ptr context-ptr (double x) (double y) layout-ptr index (tapi/->enum pango.enums/direction direction)) context layout)
+    self))
+
+(defn render-layout!
+  "gtk_snapshot_render_layout
+
+  (self, context: StyleContext, x: gdouble, y: gdouble, layout: Pango.Layout) -> none
+
+  Deprecated since Gtk 4.10."
+  {:deprecated "4.10"}
+  [self context x y layout]
+  (tapi/deprecated! "gtk.snapshot/render-layout! (gtk_snapshot_render_layout) is deprecated since Gtk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-snapshot)
+        context-ptr (obj/checked-ptr context tc-gtk-style-context)
+        layout-ptr (obj/checked-ptr layout tc-pango-layout)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-layout!" "self" :type "GtkSnapshot" self))
+    (when (nil? context-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-layout!" "context" :type "GtkStyleContext" context))
+    (when-not (number? x)
+      (tapi/bad-argument! "gtk.snapshot/render-layout!" "x" :number "gdouble" x))
+    (when-not (number? y)
+      (tapi/bad-argument! "gtk.snapshot/render-layout!" "y" :number "gdouble" y))
+    (when (nil? layout-ptr)
+      (tapi/bad-argument! "gtk.snapshot/render-layout!" "layout" :type "PangoLayout" layout))
+    (obj/keep-alive (c-gtk-snapshot-render-layout self-ptr context-ptr (double x) (double y) layout-ptr) context layout)
     self))
 
 (defn restore!

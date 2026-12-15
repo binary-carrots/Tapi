@@ -10,6 +10,7 @@
             [glib.enums]
             [glib.errors]))
 
+(ffi/defcfn ^:private c-g-basename "g_basename" [:string] :string)
 (ffi/defcfn ^:private c-g-build-filenamev "g_build_filenamev" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-build-pathv "g_build_pathv" [:string :pointer] :pointer)
 (ffi/defcfn ^:private c-g-canonicalize-filename "g_canonicalize_filename" [:string :pointer] :pointer)
@@ -27,6 +28,23 @@
 (ffi/defcfn ^:private c-g-path-get-dirname "g_path_get_dirname" [:string] :pointer)
 (ffi/defcfn ^:private c-g-path-is-absolute "g_path_is_absolute" [:string] :int)
 (ffi/defcfn ^:private c-g-path-skip-root "g_path_skip_root" [:string] :string)
+
+(defn basename
+  "g_basename
+
+  (file_name: filename) -> filename
+
+  Deprecated since GLib 2.2. Use
+  glib.functions.fileutils/path-get-basename instead, but notice that
+  glib.functions.fileutils/path-get-basename allocates new memory for the
+  returned string, unlike this function which returns a pointer into the
+  argument."
+  {:deprecated "2.2"}
+  [file-name]
+  (tapi/deprecated! "glib.functions.fileutils/basename (g_basename) is deprecated since GLib 2.2. Use glib.functions.fileutils/path-get-basename instead, but notice that glib.functions.fileutils/path-get-basename allocates new memory for the returned string, unlike this function which returns a pointer into the argument.")
+  (when-not (string? file-name)
+    (tapi/bad-argument! "glib.functions.fileutils/basename" "file-name" :string "filename" file-name))
+  (c-g-basename file-name))
 
 (defn build-filenamev
   "g_build_filenamev

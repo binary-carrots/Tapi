@@ -31,6 +31,7 @@
 (ffi/defcfn ^:private c-g-dtls-connection-get-peer-certificate "g_dtls_connection_get_peer_certificate" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-dtls-connection-get-peer-certificate-errors "g_dtls_connection_get_peer_certificate_errors" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-dtls-connection-get-protocol-version "g_dtls_connection_get_protocol_version" [:pointer] :int)
+(ffi/defcfn ^:private c-g-dtls-connection-get-rehandshake-mode "g_dtls_connection_get_rehandshake_mode" [:pointer] :int)
 (ffi/defcfn ^:private c-g-dtls-connection-get-require-close-notify "g_dtls_connection_get_require_close_notify" [:pointer] :int)
 (ffi/defcfn ^:private c-g-dtls-connection-handshake "g_dtls_connection_handshake" [:pointer :pointer :pointer] :int :blocking)
 (ffi/defcfn ^:private c-g-dtls-connection-handshake-async "g_dtls_connection_handshake_async" [:pointer :int :pointer :pointer :pointer] :void)
@@ -39,6 +40,7 @@
 (ffi/defcfn ^:private c-g-dtls-connection-set-certificate "g_dtls_connection_set_certificate" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-dtls-connection-set-database "g_dtls_connection_set_database" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-dtls-connection-set-interaction "g_dtls_connection_set_interaction" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-dtls-connection-set-rehandshake-mode "g_dtls_connection_set_rehandshake_mode" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-dtls-connection-set-require-close-notify "g_dtls_connection_set_require_close_notify" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-dtls-connection-shutdown "g_dtls_connection_shutdown" [:pointer :int :int :pointer :pointer] :int :blocking)
 (ffi/defcfn ^:private c-g-dtls-connection-shutdown-async "g_dtls_connection_shutdown_async" [:pointer :int :int :int :pointer :pointer :pointer] :void)
@@ -231,6 +233,22 @@
       (tapi/bad-argument! "gio.dtls-connection/protocol-version" "self" :type "GDtlsConnection" self))
     (tapi/enum-> gio.enums/tls-protocol-version (c-g-dtls-connection-get-protocol-version self-ptr))))
 
+(defn rehandshake-mode
+  "g_dtls_connection_get_rehandshake_mode
+
+  (self) -> TlsRehandshakeMode
+
+  Deprecated since Gio 2.64.. Changing the rehandshake mode is no longer
+  required for compatibility. Also, rehandshaking has been removed from
+  the TLS protocol in TLS 1.3."
+  {:deprecated "2.64."}
+  [self]
+  (tapi/deprecated! "gio.dtls-connection/rehandshake-mode (g_dtls_connection_get_rehandshake_mode) is deprecated since Gio 2.64.. Changing the rehandshake mode is no longer required for compatibility. Also, rehandshaking has been removed from the TLS protocol in TLS 1.3.")
+  (let [self-ptr (obj/checked-ptr self tc-g-dtls-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.dtls-connection/rehandshake-mode" "self" :type "GDtlsConnection" self))
+    (tapi/enum-> gio.enums/tls-rehandshake-mode (c-g-dtls-connection-get-rehandshake-mode self-ptr))))
+
 (defn require-close-notify?
   "g_dtls_connection_get_require_close_notify
 
@@ -368,6 +386,23 @@
     (when (and (some? interaction) (nil? interaction-ptr))
       (tapi/bad-argument! "gio.dtls-connection/set-interaction!" "interaction" :type "GTlsInteraction" interaction))
     (obj/keep-alive (c-g-dtls-connection-set-interaction self-ptr (tapi/->ptr interaction-ptr)) interaction)
+    self))
+
+(defn set-rehandshake-mode!
+  "g_dtls_connection_set_rehandshake_mode
+
+  (self, mode: TlsRehandshakeMode) -> none
+
+  Deprecated since Gio 2.60.. Changing the rehandshake mode is no longer
+  required for compatibility. Also, rehandshaking has been removed from
+  the TLS protocol in TLS 1.3."
+  {:deprecated "2.60."}
+  [self mode]
+  (tapi/deprecated! "gio.dtls-connection/set-rehandshake-mode! (g_dtls_connection_set_rehandshake_mode) is deprecated since Gio 2.60.. Changing the rehandshake mode is no longer required for compatibility. Also, rehandshaking has been removed from the TLS protocol in TLS 1.3.")
+  (let [self-ptr (obj/checked-ptr self tc-g-dtls-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.dtls-connection/set-rehandshake-mode!" "self" :type "GDtlsConnection" self))
+    (c-g-dtls-connection-set-rehandshake-mode self-ptr (tapi/->enum gio.enums/tls-rehandshake-mode mode))
     self))
 
 (defn set-require-close-notify!

@@ -20,6 +20,8 @@
 (ffi/defcfn ^:private c-gtk-icon-paintable-get-type "gtk_icon_paintable_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-icon-paintable-new-for-file "gtk_icon_paintable_new_for_file" [:pointer :int :int] :pointer)
 (ffi/defcfn ^:private c-gtk-icon-paintable-get-file "gtk_icon_paintable_get_file" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gtk-icon-paintable-get-icon-name "gtk_icon_paintable_get_icon_name" [:pointer] :string)
+(ffi/defcfn ^:private c-gtk-icon-paintable-is-symbolic "gtk_icon_paintable_is_symbolic" [:pointer] :int)
 
 (def ^:private tc-g-file (obj/type-check :GFile "Gio.File"))
 (def ^:private tc-gtk-icon-paintable (obj/type-check :GtkIconPaintable "Gtk.IconPaintable"))
@@ -53,4 +55,32 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gtk.icon-paintable/file" "self" :type "GtkIconPaintable" self))
     (own/adopt (c-gtk-icon-paintable-get-file self-ptr))))
+
+(defn icon-name
+  "gtk_icon_paintable_get_icon_name
+
+  (self) -> filename
+
+  Deprecated since Gtk 4.20."
+  {:deprecated "4.20"}
+  [self]
+  (tapi/deprecated! "gtk.icon-paintable/icon-name (gtk_icon_paintable_get_icon_name) is deprecated since Gtk 4.20.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-icon-paintable)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.icon-paintable/icon-name" "self" :type "GtkIconPaintable" self))
+    (c-gtk-icon-paintable-get-icon-name self-ptr)))
+
+(defn is-symbolic?
+  "gtk_icon_paintable_is_symbolic
+
+  (self) -> gboolean
+
+  Deprecated since Gtk 4.20."
+  {:deprecated "4.20"}
+  [self]
+  (tapi/deprecated! "gtk.icon-paintable/is-symbolic? (gtk_icon_paintable_is_symbolic) is deprecated since Gtk 4.20.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-icon-paintable)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.icon-paintable/is-symbolic?" "self" :type "GtkIconPaintable" self))
+    (tapi/gboolean->bool (c-gtk-icon-paintable-is-symbolic self-ptr))))
 

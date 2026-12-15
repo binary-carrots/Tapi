@@ -55,6 +55,7 @@
 (ffi/defcfn ^:private c-gtk-window-maximize "gtk_window_maximize" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-window-minimize "gtk_window_minimize" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-window-present "gtk_window_present" [:pointer] :void)
+(ffi/defcfn ^:private c-gtk-window-present-with-time "gtk_window_present_with_time" [:pointer :uint32] :void)
 (ffi/defcfn ^:private c-gtk-window-set-application "gtk_window_set_application" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-window-set-child "gtk_window_set_child" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-window-set-decorated "gtk_window_set_decorated" [:pointer :int] :void)
@@ -448,6 +449,23 @@
     (c-gtk-window-present self-ptr)
     self))
 
+(defn present-with-time!
+  "gtk_window_present_with_time
+
+  (self, timestamp: guint32) -> none
+
+  Deprecated since Gtk 4.14. Use gtk.window/present!"
+  {:deprecated "4.14"}
+  [self timestamp]
+  (tapi/deprecated! "gtk.window/present-with-time! (gtk_window_present_with_time) is deprecated since Gtk 4.14. Use gtk.window/present!")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-window)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.window/present-with-time!" "self" :type "GtkWindow" self))
+    (when-not (and (integer? timestamp) (<= 0 timestamp 4294967295))
+      (tapi/bad-argument! "gtk.window/present-with-time!" "timestamp" :integer "guint32" timestamp 0 4294967295))
+    (c-gtk-window-present-with-time self-ptr timestamp)
+    self))
+
 (defn set-application!
   "gtk_window_set_application
 
@@ -837,8 +855,13 @@
 
 (defn connect-keys-changed!
   "Connects f to the `keys-changed` signal. f is called with the
-  instance. Returns the handler id."
+  instance. Returns the handler id.
+
+  Deprecated since Gtk 4.10. Use gtk.shortcut and gtk.event-controller to
+  implement keyboard shortcuts."
+  {:deprecated "4.10"}
   [self f]
+  (tapi/deprecated! "gtk.window/connect-keys-changed! (signal keys-changed) is deprecated since Gtk 4.10. Use gtk.shortcut and gtk.event-controller to implement keyboard shortcuts.")
   (signal/connect! self "keys-changed"
                    (signal/sig {:args []
                                 :ret {:ffi :void :marshal :none}})

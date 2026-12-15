@@ -14,6 +14,8 @@
 (ffi/defcfn ^:private c-g-time-zone-get-type "g_time_zone_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-date-time-new "g_date_time_new" [:pointer :int :int :int :int :int :double] :pointer)
 (ffi/defcfn ^:private c-g-date-time-new-from-iso8601 "g_date_time_new_from_iso8601" [:string :pointer] :pointer)
+(ffi/defcfn ^:private c-g-date-time-new-from-timeval-local "g_date_time_new_from_timeval_local" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-date-time-new-from-timeval-utc "g_date_time_new_from_timeval_utc" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-date-time-new-from-unix-local "g_date_time_new_from_unix_local" [:int64] :pointer)
 (ffi/defcfn ^:private c-g-date-time-new-from-unix-local-usec "g_date_time_new_from_unix_local_usec" [:int64] :pointer)
 (ffi/defcfn ^:private c-g-date-time-new-from-unix-utc "g_date_time_new_from_unix_utc" [:int64] :pointer)
@@ -57,10 +59,17 @@
 (ffi/defcfn ^:private c-g-date-time-is-daylight-savings "g_date_time_is_daylight_savings" [:pointer] :int)
 (ffi/defcfn ^:private c-g-date-time-ref "g_date_time_ref" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-date-time-to-local "g_date_time_to_local" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-date-time-to-timeval "g_date_time_to_timeval" [:pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-date-time-to-timezone "g_date_time_to_timezone" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-date-time-to-unix "g_date_time_to_unix" [:pointer] :int64)
 (ffi/defcfn ^:private c-g-date-time-to-unix-usec "g_date_time_to_unix_usec" [:pointer] :int64)
 (ffi/defcfn ^:private c-g-date-time-to-utc "g_date_time_to_utc" [:pointer] :pointer)
+
+(def ^:private rec-g-lib-time-val
+  (boxed/record-type "GTimeVal" 0
+                     (ffi/layout [:struct [[:tv-sec :long] [:tv-usec :long]]])
+                     {:tv-sec {:kind :number :ffi :long :path :tv-sec :writable? true}
+                      :tv-usec {:kind :number :ffi :long :path :tv-usec :writable? true}}))
 
 (defn gtype
   "The GType of GDateTime (g_date_time_get_type),
@@ -97,6 +106,34 @@
   (when-not (string? text)
     (tapi/bad-argument! "glib.date-time/new-from-iso8601" "text" :string "utf8" text))
   (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (c-g-date-time-new-from-iso8601 text (tapi/->ptr (boxed/ptr default-tz))) default-tz)))
+
+(defn new-from-timeval-local
+  "g_date_time_new_from_timeval_local
+
+  (tv: TimeVal) -> DateTime
+
+  Deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use
+  glib.date-time/new-from-unix-local instead."
+  {:deprecated "2.62"}
+  [tv]
+  (tapi/deprecated! "glib.date-time/new-from-timeval-local (g_date_time_new_from_timeval_local) is deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use glib.date-time/new-from-unix-local instead.")
+  (when (nil? tv)
+    (tapi/bad-argument! "glib.date-time/new-from-timeval-local" "tv" :not-nil "GLib.TimeVal" tv))
+  (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (boxed/call-with rec-g-lib-time-val tv (fn [tv-p] (c-g-date-time-new-from-timeval-local tv-p))) tv)))
+
+(defn new-from-timeval-utc
+  "g_date_time_new_from_timeval_utc
+
+  (tv: TimeVal) -> DateTime
+
+  Deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use
+  glib.date-time/new-from-unix-utc instead."
+  {:deprecated "2.62"}
+  [tv]
+  (tapi/deprecated! "glib.date-time/new-from-timeval-utc (g_date_time_new_from_timeval_utc) is deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use glib.date-time/new-from-unix-utc instead.")
+  (when (nil? tv)
+    (tapi/bad-argument! "glib.date-time/new-from-timeval-utc" "tv" :not-nil "GLib.TimeVal" tv))
+  (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (boxed/call-with rec-g-lib-time-val tv (fn [tv-p] (c-g-date-time-new-from-timeval-utc tv-p))) tv)))
 
 (defn new-from-unix-local
   "g_date_time_new_from_unix_local
@@ -545,6 +582,22 @@
   (when (nil? self)
     (tapi/bad-argument! "glib.date-time/to-local" "self" :not-nil "GLib.DateTime" self))
   (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (c-g-date-time-to-local (boxed/ptr self)) self)))
+
+(defn to-timeval
+  "g_date_time_to_timeval
+
+  (self, tv: TimeVal) -> gboolean
+
+  Deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use
+  glib.date-time/to-unix instead."
+  {:deprecated "2.62"}
+  [self tv]
+  (tapi/deprecated! "glib.date-time/to-timeval (g_date_time_to_timeval) is deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use glib.date-time/to-unix instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.date-time/to-timeval" "self" :not-nil "GLib.DateTime" self))
+  (when (nil? tv)
+    (tapi/bad-argument! "glib.date-time/to-timeval" "tv" :not-nil "GLib.TimeVal" tv))
+  (tapi/gboolean->bool (obj/keep-alive (boxed/call-with rec-g-lib-time-val tv (fn [tv-p] (c-g-date-time-to-timeval (boxed/ptr self) tv-p))) self tv)))
 
 (defn to-timezone
   "g_date_time_to_timezone

@@ -18,6 +18,8 @@
 (ffi/defcfn ^:private c-g-volume-get-type "g_volume_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-volume-can-eject "g_volume_can_eject" [:pointer] :int)
 (ffi/defcfn ^:private c-g-volume-can-mount "g_volume_can_mount" [:pointer] :int)
+(ffi/defcfn ^:private c-g-volume-eject "g_volume_eject" [:pointer :uint :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-volume-eject-finish "g_volume_eject_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-volume-eject-with-operation "g_volume_eject_with_operation" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-volume-eject-with-operation-finish "g_volume_eject_with_operation_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-volume-enumerate-identifiers "g_volume_enumerate_identifiers" [:pointer] :pointer)
@@ -71,6 +73,59 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.volume/can-mount?" "self" :type "GVolume" self))
     (tapi/gboolean->bool (obj/keep-alive (c-g-volume-can-mount self-ptr) self))))
+
+(defn eject!
+  "g_volume_eject
+
+  (self, flags: MountUnmountFlags, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.22. Use gio.volume/eject-with-operation!
+  instead.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.22"}
+  ([self flags callback]
+   (eject! self flags callback nil))
+  ([self flags callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.volume/eject!" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.volume/eject! (g_volume_eject) is deprecated since Gio 2.22. Use gio.volume/eject-with-operation! instead.")
+     (let [self-ptr (obj/checked-ptr self tc-g-volume)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.volume/eject!" "self" :type "GVolume" self))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.volume/eject!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.volume/eject!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-volume-eject self-ptr (tapi/->flags gio.enums/mount-unmount-flags flags) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn eject-finish
+  "g_volume_eject_finish
+
+  (self, result: AsyncResult) -> gboolean
+
+  Deprecated since Gio 2.22. Use gio.volume/eject-with-operation-finish
+  instead."
+  {:deprecated "2.22"}
+  [self result]
+  (tapi/deprecated! "gio.volume/eject-finish (g_volume_eject_finish) is deprecated since Gio 2.22. Use gio.volume/eject-with-operation-finish instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-volume)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.volume/eject-finish" "self" :type "GVolume" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.volume/eject-finish" "result" :type "GAsyncResult" result))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-volume-eject-finish self-ptr result-ptr err) self result)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
 
 (defn eject-with-operation!
   "g_volume_eject_with_operation
@@ -460,6 +515,8 @@
                    f))
 
 ;; Skipped (not generated yet):
+;;   GVolumeIface.eject -- virtual function not implemented: an argument described by another
+;;   GVolumeIface.eject_finish -- virtual function not implemented: it reports a GError
 ;;   GVolumeIface.eject_with_operation -- virtual function not implemented: an argument described by another
 ;;   GVolumeIface.eject_with_operation_finish -- virtual function not implemented: it reports a GError
 ;;   GVolumeIface.enumerate_identifiers -- virtual function not implemented: result array

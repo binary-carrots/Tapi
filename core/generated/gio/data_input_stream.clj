@@ -36,6 +36,9 @@
 (ffi/defcfn ^:private c-g-data-input-stream-read-uint16 "g_data_input_stream_read_uint16" [:pointer :pointer :pointer] :uint16 :blocking)
 (ffi/defcfn ^:private c-g-data-input-stream-read-uint32 "g_data_input_stream_read_uint32" [:pointer :pointer :pointer] :uint32 :blocking)
 (ffi/defcfn ^:private c-g-data-input-stream-read-uint64 "g_data_input_stream_read_uint64" [:pointer :pointer :pointer] :uint64 :blocking)
+(ffi/defcfn ^:private c-g-data-input-stream-read-until "g_data_input_stream_read_until" [:pointer :string :pointer :pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-g-data-input-stream-read-until-async "g_data_input_stream_read_until_async" [:pointer :string :int :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-data-input-stream-read-until-finish "g_data_input_stream_read_until_finish" [:pointer :pointer :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-data-input-stream-read-upto "g_data_input_stream_read_upto" [:pointer :string :ssize_t :pointer :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-data-input-stream-read-upto-async "g_data_input_stream_read_upto_async" [:pointer :string :ssize_t :int :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-data-input-stream-read-upto-finish "g_data_input_stream_read_upto_finish" [:pointer :pointer :pointer :pointer] :pointer)
@@ -406,6 +409,105 @@
              ret)
            (finally
              (ffi/free err))))))))
+
+(defn read-until
+  "g_data_input_stream_read_until
+
+  (self, stop_chars: utf8, length: gsize, cancellable: Cancellable) -> utf8
+
+  Deprecated since Gio 2.56. Use gio.data-input-stream/read-upto instead,
+  which has more consistent behaviour regarding the stop character.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.56"}
+  ([self stop-chars]
+   (read-until self stop-chars nil))
+  ([self stop-chars opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.data-input-stream/read-until" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.data-input-stream/read-until (g_data_input_stream_read_until) is deprecated since Gio 2.56. Use gio.data-input-stream/read-upto instead, which has more consistent behaviour regarding the stop character.")
+     (let [self-ptr (obj/checked-ptr self tc-g-data-input-stream)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.data-input-stream/read-until" "self" :type "GDataInputStream" self))
+       (when-not (string? stop-chars)
+         (tapi/bad-argument! "gio.data-input-stream/read-until" "stop-chars" :string "utf8" stop-chars))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.data-input-stream/read-until" "cancellable" :type "GCancellable" cancellable))
+       (let [length-out (ffi/alloc :size_t)
+             err (ffi/alloc :pointer)]
+         (try
+           (let [ret (obj/keep-alive (c-g-data-input-stream-read-until self-ptr stop-chars length-out (tapi/->ptr cancellable-ptr) err) self cancellable)]
+             (tapi/check-error! err)
+             [(tapi/take-string ret) (ffi/read length-out :size_t)])
+           (finally
+             (ffi/free length-out)
+             (ffi/free err))))))))
+
+(defn read-until-async!
+  "g_data_input_stream_read_until_async
+
+  (self, stop_chars: utf8, io_priority: gint, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.56. Use gio.data-input-stream/read-upto-async!
+  instead, which has more consistent behaviour regarding the stop
+  character.
+
+  opts, a map, optional:
+    :io-priority  default G_PRIORITY_DEFAULT (0)
+    :cancellable  default nil"
+  {:deprecated "2.56"}
+  ([self stop-chars callback]
+   (read-until-async! self stop-chars callback nil))
+  ([self stop-chars callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:io-priority :cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.data-input-stream/read-until-async!" "opts" :options ":io-priority :cancellable" opts))
+   (let [io-priority (get opts :io-priority 0)
+         cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.data-input-stream/read-until-async! (g_data_input_stream_read_until_async) is deprecated since Gio 2.56. Use gio.data-input-stream/read-upto-async! instead, which has more consistent behaviour regarding the stop character.")
+     (let [self-ptr (obj/checked-ptr self tc-g-data-input-stream)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.data-input-stream/read-until-async!" "self" :type "GDataInputStream" self))
+       (when-not (string? stop-chars)
+         (tapi/bad-argument! "gio.data-input-stream/read-until-async!" "stop-chars" :string "utf8" stop-chars))
+       (when-not (and (integer? io-priority) (<= -2147483648 io-priority 2147483647))
+         (tapi/bad-argument! "gio.data-input-stream/read-until-async!" "io-priority" :integer "gint" io-priority -2147483648 2147483647))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.data-input-stream/read-until-async!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.data-input-stream/read-until-async!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-data-input-stream-read-until-async self-ptr stop-chars io-priority (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn read-until-finish
+  "g_data_input_stream_read_until_finish
+
+  (self, result: AsyncResult, length: gsize) -> utf8
+
+  Deprecated since Gio 2.56. Use gio.data-input-stream/read-upto-finish
+  instead, which has more consistent behaviour regarding the stop
+  character."
+  {:deprecated "2.56"}
+  [self result]
+  (tapi/deprecated! "gio.data-input-stream/read-until-finish (g_data_input_stream_read_until_finish) is deprecated since Gio 2.56. Use gio.data-input-stream/read-upto-finish instead, which has more consistent behaviour regarding the stop character.")
+  (let [self-ptr (obj/checked-ptr self tc-g-data-input-stream)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.data-input-stream/read-until-finish" "self" :type "GDataInputStream" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.data-input-stream/read-until-finish" "result" :type "GAsyncResult" result))
+    (let [length-out (ffi/alloc :size_t)
+          err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-data-input-stream-read-until-finish self-ptr result-ptr length-out err) self result)]
+          (tapi/check-error! err)
+          [(tapi/take-string ret) (ffi/read length-out :size_t)])
+        (finally
+          (ffi/free length-out)
+          (ffi/free err))))))
 
 (defn read-upto
   "g_data_input_stream_read_upto

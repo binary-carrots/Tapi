@@ -40,6 +40,7 @@
 (ffi/defcfn ^:private c-g-settings-get-has-unapplied "g_settings_get_has_unapplied" [:pointer] :int)
 (ffi/defcfn ^:private c-g-settings-get-int "g_settings_get_int" [:pointer :string] :int)
 (ffi/defcfn ^:private c-g-settings-get-int64 "g_settings_get_int64" [:pointer :string] :int64)
+(ffi/defcfn ^:private c-g-settings-get-range "g_settings_get_range" [:pointer :string] :pointer)
 (ffi/defcfn ^:private c-g-settings-get-string "g_settings_get_string" [:pointer :string] :pointer)
 (ffi/defcfn ^:private c-g-settings-get-strv "g_settings_get_strv" [:pointer :string] :pointer)
 (ffi/defcfn ^:private c-g-settings-get-uint "g_settings_get_uint" [:pointer :string] :uint)
@@ -48,6 +49,8 @@
 (ffi/defcfn ^:private c-g-settings-get-value "g_settings_get_value" [:pointer :string] :pointer)
 (ffi/defcfn ^:private c-g-settings-is-writable "g_settings_is_writable" [:pointer :string] :int)
 (ffi/defcfn ^:private c-g-settings-list-children "g_settings_list_children" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-settings-list-keys "g_settings_list_keys" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-settings-range-check "g_settings_range_check" [:pointer :string :pointer] :int)
 (ffi/defcfn ^:private c-g-settings-reset "g_settings_reset" [:pointer :string] :void)
 (ffi/defcfn ^:private c-g-settings-revert "g_settings_revert" [:pointer] :void)
 (ffi/defcfn ^:private c-g-settings-set-boolean "g_settings_set_boolean" [:pointer :string :int] :int)
@@ -61,6 +64,8 @@
 (ffi/defcfn ^:private c-g-settings-set-uint "g_settings_set_uint" [:pointer :string :uint] :int)
 (ffi/defcfn ^:private c-g-settings-set-uint64 "g_settings_set_uint64" [:pointer :string :uint64] :int)
 (ffi/defcfn ^:private c-g-settings-set-value "g_settings_set_value" [:pointer :string :pointer] :int)
+(ffi/defcfn ^:private c-g-settings-list-relocatable-schemas "g_settings_list_relocatable_schemas" [] :pointer)
+(ffi/defcfn ^:private c-g-settings-list-schemas "g_settings_list_schemas" [] :pointer)
 (ffi/defcfn ^:private c-g-settings-sync "g_settings_sync" [] :void)
 (ffi/defcfn ^:private c-g-settings-unbind "g_settings_unbind" [:pointer :string] :void)
 (def ^:private c-parent-g-settings-change-event (vfunc/parent-fn "Gio.Settings.change_event" 160 [:pointer :uint32 :int] :int))
@@ -332,6 +337,22 @@
       (tapi/bad-argument! "gio.settings/get-int64" "key" :string "utf8" key))
     (obj/keep-alive (c-g-settings-get-int64 self-ptr key) self)))
 
+(defn get-range
+  "g_settings_get_range
+
+  (self, key: utf8) -> GLib.Variant
+
+  Deprecated since Gio 2.40. Use gio.settings-schema-key/range instead."
+  {:deprecated "2.40"}
+  [self key]
+  (tapi/deprecated! "gio.settings/get-range (g_settings_get_range) is deprecated since Gio 2.40. Use gio.settings-schema-key/range instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-settings)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.settings/get-range" "self" :type "GSettings" self))
+    (when-not (string? key)
+      (tapi/bad-argument! "gio.settings/get-range" "key" :string "utf8" key))
+    (variant/take (obj/keep-alive (c-g-settings-get-range self-ptr key) self))))
+
 (defn get-string
   "g_settings_get_string
 
@@ -425,6 +446,39 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.settings/list-children" "self" :type "GSettings" self))
     (tapi/take-strv (obj/keep-alive (c-g-settings-list-children self-ptr) self))))
+
+(defn list-keys
+  "g_settings_list_keys
+
+  (self) -> utf8[]
+
+  Deprecated since Gio 2.46. Use gio.settings-schema/list-keys instead."
+  {:deprecated "2.46"}
+  [self]
+  (tapi/deprecated! "gio.settings/list-keys (g_settings_list_keys) is deprecated since Gio 2.46. Use gio.settings-schema/list-keys instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-settings)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.settings/list-keys" "self" :type "GSettings" self))
+    (tapi/take-strv (obj/keep-alive (c-g-settings-list-keys self-ptr) self))))
+
+(defn range-check
+  "g_settings_range_check
+
+  (self, key: utf8, value: GLib.Variant) -> gboolean
+
+  Deprecated since Gio 2.40. Use gio.settings-schema-key/range-check
+  instead."
+  {:deprecated "2.40"}
+  [self key value]
+  (tapi/deprecated! "gio.settings/range-check (g_settings_range_check) is deprecated since Gio 2.40. Use gio.settings-schema-key/range-check instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-settings)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.settings/range-check" "self" :type "GSettings" self))
+    (when-not (string? key)
+      (tapi/bad-argument! "gio.settings/range-check" "key" :string "utf8" key))
+    (when (nil? value)
+      (tapi/bad-argument! "gio.settings/range-check" "value" :not-nil "GLib.Variant" value))
+    (tapi/gboolean->bool (obj/keep-alive (variant/call-with value (fn [value-p] (c-g-settings-range-check self-ptr key value-p))) self))))
 
 (defn reset!
   "g_settings_reset
@@ -601,6 +655,32 @@
     (when (nil? value)
       (tapi/bad-argument! "gio.settings/set-value" "value" :not-nil "GLib.Variant" value))
     (tapi/gboolean->bool (obj/keep-alive (variant/call-with value (fn [value-p] (c-g-settings-set-value self-ptr key value-p))) self))))
+
+(defn list-relocatable-schemas
+  "g_settings_list_relocatable_schemas
+
+  () -> utf8[]
+
+  Deprecated since Gio 2.40. Use gio.settings-schema-source/list-schemas
+  instead."
+  {:deprecated "2.40"}
+  []
+  (tapi/deprecated! "gio.settings/list-relocatable-schemas (g_settings_list_relocatable_schemas) is deprecated since Gio 2.40. Use gio.settings-schema-source/list-schemas instead.")
+  (tapi/read-strv (c-g-settings-list-relocatable-schemas)))
+
+(defn list-schemas
+  "g_settings_list_schemas
+
+  () -> utf8[]
+
+  Deprecated since Gio 2.40. Use gio.settings-schema-source/list-schemas
+  instead. If you used gio.settings/list-schemas to check for the
+  presence of a particular schema, use gio.settings-schema-source/lookup
+  instead of your whole loop."
+  {:deprecated "2.40"}
+  []
+  (tapi/deprecated! "gio.settings/list-schemas (g_settings_list_schemas) is deprecated since Gio 2.40. Use gio.settings-schema-source/list-schemas instead. If you used gio.settings/list-schemas to check for the presence of a particular schema, use gio.settings-schema-source/lookup instead of your whole loop.")
+  (tapi/read-strv (c-g-settings-list-schemas)))
 
 (defn sync!
   "g_settings_sync

@@ -41,7 +41,9 @@
 (ffi/defcfn ^:private c-g-date-set-julian "g_date_set_julian" [:pointer :uint32] :void)
 (ffi/defcfn ^:private c-g-date-set-month "g_date_set_month" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-date-set-parse "g_date_set_parse" [:pointer :string] :void)
+(ffi/defcfn ^:private c-g-date-set-time "g_date_set_time" [:pointer :int32] :void)
 (ffi/defcfn ^:private c-g-date-set-time-t "g_date_set_time_t" [:pointer :long] :void)
+(ffi/defcfn ^:private c-g-date-set-time-val "g_date_set_time_val" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-date-set-year "g_date_set_year" [:pointer :uint16] :void)
 (ffi/defcfn ^:private c-g-date-subtract-days "g_date_subtract_days" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-g-date-subtract-months "g_date_subtract_months" [:pointer :uint] :void)
@@ -70,6 +72,12 @@
                       :day {:kind :bits :ffi :uint :path :bits-julian :shift 2 :width 6 :writable? true}
                       :month {:kind :bits :ffi :uint :path :bits-julian :shift 8 :width 4 :writable? true}
                       :year {:kind :bits :ffi :uint :path :bits-julian :shift 12 :width 16 :writable? true}}))
+
+(def ^:private rec-g-lib-time-val
+  (boxed/record-type "GTimeVal" 0
+                     (ffi/layout [:struct [[:tv-sec :long] [:tv-usec :long]]])
+                     {:tv-sec {:kind :number :ffi :long :path :tv-sec :writable? true}
+                      :tv-usec {:kind :number :ffi :long :path :tv-usec :writable? true}}))
 
 (defn gtype
   "The GType of GDate (g_date_get_type),
@@ -386,6 +394,22 @@
   (c-g-date-set-parse (boxed/ptr self) str)
   self)
 
+(defn set-time!
+  "g_date_set_time
+
+  (self, time_: Time) -> none
+
+  Deprecated since GLib 2.10. Use glib.date/set-time-t! instead."
+  {:deprecated "2.10"}
+  [self time-]
+  (tapi/deprecated! "glib.date/set-time! (g_date_set_time) is deprecated since GLib 2.10. Use glib.date/set-time-t! instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.date/set-time!" "self" :not-nil "GLib.Date" self))
+  (when-not (and (integer? time-) (<= -2147483648 time- 2147483647))
+    (tapi/bad-argument! "glib.date/set-time!" "time-" :integer "Time" time- -2147483648 2147483647))
+  (c-g-date-set-time (boxed/ptr self) time-)
+  self)
+
 (defn set-time-t!
   "g_date_set_time_t
 
@@ -396,6 +420,23 @@
   (when-not (and (integer? timet) (<= -9223372036854775808 timet 9223372036854775807))
     (tapi/bad-argument! "glib.date/set-time-t!" "timet" :integer "time_t" timet -9223372036854775808 9223372036854775807))
   (c-g-date-set-time-t (boxed/ptr self) timet)
+  self)
+
+(defn set-time-val!
+  "g_date_set_time_val
+
+  (self, timeval: TimeVal) -> none
+
+  Deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use
+  glib.date/set-time-t! instead."
+  {:deprecated "2.62"}
+  [self timeval]
+  (tapi/deprecated! "glib.date/set-time-val! (g_date_set_time_val) is deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use glib.date/set-time-t! instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.date/set-time-val!" "self" :not-nil "GLib.Date" self))
+  (when (nil? timeval)
+    (tapi/bad-argument! "glib.date/set-time-val!" "timeval" :not-nil "GLib.TimeVal" timeval))
+  (obj/keep-alive (boxed/call-with rec-g-lib-time-val timeval (fn [timeval-p] (c-g-date-set-time-val (boxed/ptr self) timeval-p))) timeval)
   self)
 
 (defn set-year!

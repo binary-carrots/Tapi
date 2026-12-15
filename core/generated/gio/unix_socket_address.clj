@@ -19,8 +19,10 @@
 
 (ffi/defcfn ^:private c-g-unix-socket-address-get-type "g_unix_socket_address_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-unix-socket-address-new "g_unix_socket_address_new" [:string] :pointer)
+(ffi/defcfn ^:private c-g-unix-socket-address-new-abstract "g_unix_socket_address_new_abstract" [:pointer :int] :pointer)
 (ffi/defcfn ^:private c-g-unix-socket-address-new-with-type "g_unix_socket_address_new_with_type" [:pointer :int :int] :pointer)
 (ffi/defcfn ^:private c-g-unix-socket-address-get-address-type "g_unix_socket_address_get_address_type" [:pointer] :int)
+(ffi/defcfn ^:private c-g-unix-socket-address-get-is-abstract "g_unix_socket_address_get_is_abstract" [:pointer] :int)
 (ffi/defcfn ^:private c-g-unix-socket-address-get-path "g_unix_socket_address_get_path" [:pointer] :string)
 (ffi/defcfn ^:private c-g-unix-socket-address-get-path-len "g_unix_socket_address_get_path_len" [:pointer] :size_t)
 (ffi/defcfn ^:private c-g-unix-socket-address-abstract-names-supported "g_unix_socket_address_abstract_names_supported" [] :int)
@@ -42,6 +44,19 @@
     (tapi/bad-argument! "gio.unix-socket-address/new" "path" :string "utf8" path))
   (own/adopt (c-g-unix-socket-address-new path)))
 
+(defn new-abstract
+  "g_unix_socket_address_new_abstract
+
+  (path: gchar[], path_len: gint) -> SocketAddress
+
+  Deprecated in Gio. Use gio.unix-socket-address/new-with-type."
+  {:deprecated true}
+  [path]
+  (tapi/deprecated! "gio.unix-socket-address/new-abstract (g_unix_socket_address_new_abstract) is deprecated in Gio. Use gio.unix-socket-address/new-with-type.")
+  (when-not (tapi/bytes-like? path)
+    (tapi/bad-argument! "gio.unix-socket-address/new-abstract" "path" :bytes "gchar[]" path))
+  (own/adopt (tapi/call-with-bytes path (fn [path-p path-n] (c-g-unix-socket-address-new-abstract path-p path-n)))))
+
 (defn new-with-type
   "g_unix_socket_address_new_with_type
 
@@ -60,6 +75,20 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.unix-socket-address/address-type" "self" :type "GUnixSocketAddress" self))
     (tapi/enum-> gio.enums/unix-socket-address-type (c-g-unix-socket-address-get-address-type self-ptr))))
+
+(defn is-abstract?
+  "g_unix_socket_address_get_is_abstract
+
+  (self) -> gboolean
+
+  Deprecated in Gio. Use gio.unix-socket-address/address-type."
+  {:deprecated true}
+  [self]
+  (tapi/deprecated! "gio.unix-socket-address/is-abstract? (g_unix_socket_address_get_is_abstract) is deprecated in Gio. Use gio.unix-socket-address/address-type.")
+  (let [self-ptr (obj/checked-ptr self tc-g-unix-socket-address)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.unix-socket-address/is-abstract?" "self" :type "GUnixSocketAddress" self))
+    (tapi/gboolean->bool (obj/keep-alive (c-g-unix-socket-address-get-is-abstract self-ptr) self))))
 
 (defn path
   "g_unix_socket_address_get_path

@@ -32,6 +32,7 @@
 (ffi/defcfn ^:private c-gtk-calendar-get-show-week-numbers "gtk_calendar_get_show_week_numbers" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-calendar-get-year "gtk_calendar_get_year" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-calendar-mark-day "gtk_calendar_mark_day" [:pointer :uint] :void)
+(ffi/defcfn ^:private c-gtk-calendar-select-day "gtk_calendar_select_day" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-calendar-set-date "gtk_calendar_set_date" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-calendar-set-day "gtk_calendar_set_day" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-calendar-set-month "gtk_calendar_set_month" [:pointer :int] :void)
@@ -162,6 +163,23 @@
     (when-not (and (integer? day) (<= 0 day 4294967295))
       (tapi/bad-argument! "gtk.calendar/mark-day!" "day" :integer "guint" day 0 4294967295))
     (c-gtk-calendar-mark-day self-ptr day)
+    self))
+
+(defn select-day!
+  "gtk_calendar_select_day
+
+  (self, date: GLib.DateTime) -> none
+
+  Deprecated since Gtk 4.20. Use gtk.calendar/set-date! instead."
+  {:deprecated "4.20"}
+  [self date]
+  (tapi/deprecated! "gtk.calendar/select-day! (gtk_calendar_select_day) is deprecated since Gtk 4.20. Use gtk.calendar/set-date! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-calendar)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.calendar/select-day!" "self" :type "GtkCalendar" self))
+    (when (nil? date)
+      (tapi/bad-argument! "gtk.calendar/select-day!" "date" :not-nil "GLib.DateTime" date))
+    (obj/keep-alive (c-gtk-calendar-select-day self-ptr (boxed/ptr date)) date)
     self))
 
 (defn set-date!

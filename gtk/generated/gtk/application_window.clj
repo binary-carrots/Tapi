@@ -20,12 +20,15 @@
 
 (ffi/defcfn ^:private c-gtk-application-window-get-type "gtk_application_window_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-application-window-new "gtk_application_window_new" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gtk-application-window-get-help-overlay "gtk_application_window_get_help_overlay" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-application-window-get-id "gtk_application_window_get_id" [:pointer] :uint)
 (ffi/defcfn ^:private c-gtk-application-window-get-show-menubar "gtk_application_window_get_show_menubar" [:pointer] :int)
+(ffi/defcfn ^:private c-gtk-application-window-set-help-overlay "gtk_application_window_set_help_overlay" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-application-window-set-show-menubar "gtk_application_window_set_show_menubar" [:pointer :int] :void)
 
 (def ^:private tc-gtk-application (obj/type-check :GtkApplication "Gtk.Application"))
 (def ^:private tc-gtk-application-window (obj/type-check :GtkApplicationWindow "Gtk.ApplicationWindow"))
+(def ^:private tc-gtk-shortcuts-window (obj/type-check :GtkShortcutsWindow "Gtk.ShortcutsWindow"))
 
 (defn gtype
   "The GType of GtkApplicationWindow (gtk_application_window_get_type),
@@ -42,6 +45,21 @@
     (when (nil? application-ptr)
       (tapi/bad-argument! "gtk.application-window/new" "application" :type "GtkApplication" application))
     (own/sink (obj/keep-alive (c-gtk-application-window-new application-ptr) application))))
+
+(defn help-overlay
+  "gtk_application_window_get_help_overlay
+
+  (self) -> ShortcutsWindow
+
+  Deprecated since Gtk 4.18. `gtk.shortcuts-window` will be removed in
+  GTK 5."
+  {:deprecated "4.18"}
+  [self]
+  (tapi/deprecated! "gtk.application-window/help-overlay (gtk_application_window_get_help_overlay) is deprecated since Gtk 4.18. `gtk.shortcuts-window` will be removed in GTK 5.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-application-window)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.application-window/help-overlay" "self" :type "GtkApplicationWindow" self))
+    (own/acquire (obj/keep-alive (c-gtk-application-window-get-help-overlay self-ptr) self))))
 
 (defn id
   "gtk_application_window_get_id
@@ -62,6 +80,25 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gtk.application-window/show-menubar?" "self" :type "GtkApplicationWindow" self))
     (tapi/gboolean->bool (c-gtk-application-window-get-show-menubar self-ptr))))
+
+(defn set-help-overlay!
+  "gtk_application_window_set_help_overlay
+
+  (self, help_overlay: ShortcutsWindow) -> none
+
+  Deprecated since Gtk 4.18. `gtk.shortcuts-window` will be removed in
+  GTK 5."
+  {:deprecated "4.18"}
+  [self help-overlay]
+  (tapi/deprecated! "gtk.application-window/set-help-overlay! (gtk_application_window_set_help_overlay) is deprecated since Gtk 4.18. `gtk.shortcuts-window` will be removed in GTK 5.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-application-window)
+        help-overlay-ptr (obj/checked-ptr help-overlay tc-gtk-shortcuts-window)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.application-window/set-help-overlay!" "self" :type "GtkApplicationWindow" self))
+    (when (and (some? help-overlay) (nil? help-overlay-ptr))
+      (tapi/bad-argument! "gtk.application-window/set-help-overlay!" "help-overlay" :type "GtkShortcutsWindow" help-overlay))
+    (obj/keep-alive (c-gtk-application-window-set-help-overlay self-ptr (tapi/->ptr help-overlay-ptr)) help-overlay)
+    self))
 
 (defn set-show-menubar!
   "gtk_application_window_set_show_menubar

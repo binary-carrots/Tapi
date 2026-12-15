@@ -5,7 +5,8 @@
 (ns glib.functions.other
   "Functions of GLib that belong to no type, from no recorded header."
   (:refer-clojure :exclude [])
-  (:require [jolt.ffi :as ffi]))
+  (:require [jolt.ffi :as ffi]
+            [tapi.core :as tapi]))
 
 (ffi/defcfn ^:private c-g-bookmark-file-error-quark "g_bookmark_file_error_quark" [] :uint32)
 (ffi/defcfn ^:private c-g-convert-error-quark "g_convert_error_quark" [] :uint32)
@@ -22,6 +23,7 @@
 (ffi/defcfn ^:private c-g-thread-error-quark "g_thread_error_quark" [] :uint32)
 (ffi/defcfn ^:private c-g-uri-error-quark "g_uri_error_quark" [] :uint32)
 (ffi/defcfn ^:private c-g-variant-parse-error-quark "g_variant_parse_error_quark" [] :uint32)
+(ffi/defcfn ^:private c-g-variant-parser-get-error-quark "g_variant_parser_get_error_quark" [] :uint32)
 
 (defn bookmark-file-error-quark
   "g_bookmark_file_error_quark
@@ -127,4 +129,16 @@
   () -> Quark"
   []
   (c-g-variant-parse-error-quark))
+
+(defn variant-parser-get-error-quark
+  "g_variant_parser_get_error_quark
+
+  () -> Quark
+
+  Deprecated in GLib. Use glib.functions.other/variant-parse-error-quark
+  instead."
+  {:deprecated true}
+  []
+  (tapi/deprecated! "glib.functions.other/variant-parser-get-error-quark (g_variant_parser_get_error_quark) is deprecated in GLib. Use glib.functions.other/variant-parse-error-quark instead.")
+  (c-g-variant-parser-get-error-quark))
 

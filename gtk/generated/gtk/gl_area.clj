@@ -33,6 +33,7 @@
 (ffi/defcfn ^:private c-gtk-gl-area-get-has-depth-buffer "gtk_gl_area_get_has_depth_buffer" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-gl-area-get-has-stencil-buffer "gtk_gl_area_get_has_stencil_buffer" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-gl-area-get-required-version "gtk_gl_area_get_required_version" [:pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-gl-area-get-use-es "gtk_gl_area_get_use_es" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-gl-area-make-current "gtk_gl_area_make_current" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-gl-area-queue-render "gtk_gl_area_queue_render" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-gl-area-set-allowed-apis "gtk_gl_area_set_allowed_apis" [:pointer :uint] :void)
@@ -41,6 +42,7 @@
 (ffi/defcfn ^:private c-gtk-gl-area-set-has-depth-buffer "gtk_gl_area_set_has_depth_buffer" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-gl-area-set-has-stencil-buffer "gtk_gl_area_set_has_stencil_buffer" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-gl-area-set-required-version "gtk_gl_area_set_required_version" [:pointer :int :int] :void)
+(ffi/defcfn ^:private c-gtk-gl-area-set-use-es "gtk_gl_area_set_use_es" [:pointer :int] :void)
 (def ^:private c-parent-gtk-gl-area-render (vfunc/parent-fn "Gtk.GLArea.render" 408 [:pointer :pointer] :int))
 (def ^:private c-parent-gtk-gl-area-resize (vfunc/parent-fn "Gtk.GLArea.resize" 416 [:pointer :int :int] :void))
 
@@ -165,6 +167,20 @@
           (ffi/free major-out)
           (ffi/free minor-out))))))
 
+(defn use-es?
+  "gtk_gl_area_get_use_es
+
+  (self) -> gboolean
+
+  Deprecated since Gtk 4.12. Use gtk.gl-area/api."
+  {:deprecated "4.12"}
+  [self]
+  (tapi/deprecated! "gtk.gl-area/use-es? (gtk_gl_area_get_use_es) is deprecated since Gtk 4.12. Use gtk.gl-area/api.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-gl-area)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.gl-area/use-es?" "self" :type "GtkGLArea" self))
+    (tapi/gboolean->bool (c-gtk-gl-area-get-use-es self-ptr))))
+
 (defn make-current!
   "gtk_gl_area_make_current
 
@@ -255,6 +271,21 @@
     (when-not (and (integer? minor) (<= -2147483648 minor 2147483647))
       (tapi/bad-argument! "gtk.gl-area/set-required-version!" "minor" :integer "gint" minor -2147483648 2147483647))
     (c-gtk-gl-area-set-required-version self-ptr major minor)
+    self))
+
+(defn set-use-es!
+  "gtk_gl_area_set_use_es
+
+  (self, use_es: gboolean) -> none
+
+  Deprecated since Gtk 4.12. Use gtk.gl-area/set-allowed-apis!"
+  {:deprecated "4.12"}
+  [self use-es]
+  (tapi/deprecated! "gtk.gl-area/set-use-es! (gtk_gl_area_set_use_es) is deprecated since Gtk 4.12. Use gtk.gl-area/set-allowed-apis!")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-gl-area)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.gl-area/set-use-es!" "self" :type "GtkGLArea" self))
+    (c-gtk-gl-area-set-use-es self-ptr (tapi/->gboolean use-es))
     self))
 
 (defn connect-create-context!

@@ -114,19 +114,19 @@
         "an out parameter holding a string is generated")
     (is (= [:unsupported "struct by value" "Demo.Rect"]
            ((juxt :status :construct :example) (item :callable "demo_thing_move_to")))))
-  (testing "deprecated callables are not counted, as the generator skips them"
-    (is (nil? (item :callable "demo_thing_old"))))
+  (testing "deprecated callables are counted, as the generator emits them"
+    (is (= :implemented (:status (item :callable "demo_thing_old")))))
   (testing "signals"
     (is (= :implemented (:status (item :signal "Thing::changed"))))
     (is (= [:understood "signal argument: array of numbers or pointers"]
            ((juxt :status :construct) (item :signal "Thing::got-ids")))))
-  (testing "properties, by GIR type; non-introspectable and deprecated ones are left out"
+  (testing "properties, by GIR type; non-introspectable ones are left out"
     (is (= :implemented (:status (item :property "Thing:visible"))))
     (is (= :implemented (:status (item :property "Thing:state"))))
     (is (= [:unsupported "property: type unknown to Tapi" "Elsewhere.Surface"]
            ((juxt :status :construct :example) (item :property "Thing:surface"))))
     (is (nil? (item :property "Thing:hidden")))
-    (is (nil? (item :property "Thing:legacy")))))
+    (is (= :implemented (:status (item :property "Thing:legacy"))))))
 
 (deftest agrees-with-the-generated-file
   ;; every callable the matrix calls implemented is defined in the generated
@@ -144,9 +144,9 @@
 (deftest markdown-tables
   (let [md (support/markdown [report] ["header line"])]
     (testing "one row per namespace, with implemented / total"
-      (is (str/includes? md "| Demo-1.0 | 3 / 7 (42.9%) | 3 | 1 | 0 | 85.7% |"))
-      (is (str/includes? md "| 1 / 2 (50.0%) | 2 / 3 (66.7%) | 1 / 1 |")))
+      (is (str/includes? md "| Demo-1.0 | 4 / 8 (50.0%) | 3 | 1 | 0 | 87.5% |"))
+      (is (str/includes? md "| 1 / 2 (50.0%) | 3 / 4 (75.0%) | 1 / 1 |")))
     (testing "one row per construct, with where it is on the roadmap"
-      (is (str/includes? md "| callback type without user_data | understood | 1 | 1 |  | Next: callbacks"))
-      (is (str/includes? md "| struct by value | unsupported | 1 | 1 | Demo.Rect | Open: Graphene's SIMD types, opaque structs |")))
+      (is (str/includes? md "| callback type without user_data | understood | 1 | 1 |  | Backlog: callbacks"))
+      (is (str/includes? md "| struct by value | unsupported | 1 | 1 | Demo.Rect | Known limitations: Graphene's SIMD types, opaque structs |")))
     (is (str/includes? md "header line"))))

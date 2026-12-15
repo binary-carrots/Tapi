@@ -186,6 +186,7 @@
                     f)))
 
 ;; Skipped (not generated yet):
+;;   g_object_newv -- marshalling not implemented: array
 ;;   g_object_force_floating -- reference counting belongs to tapi.ownership; use handles
 ;;   g_object_get_data -- raw gpointer data with no lifetime management
 ;;   g_object_get_property -- takes a raw GValue; use tapi.property (prop/get, prop/set!)

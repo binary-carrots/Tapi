@@ -21,6 +21,8 @@
 (ffi/defcfn ^:private c-g-drive-can-start "g_drive_can_start" [:pointer] :int)
 (ffi/defcfn ^:private c-g-drive-can-start-degraded "g_drive_can_start_degraded" [:pointer] :int)
 (ffi/defcfn ^:private c-g-drive-can-stop "g_drive_can_stop" [:pointer] :int)
+(ffi/defcfn ^:private c-g-drive-eject "g_drive_eject" [:pointer :uint :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-drive-eject-finish "g_drive_eject_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-drive-eject-with-operation "g_drive_eject_with_operation" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-drive-eject-with-operation-finish "g_drive_eject_with_operation_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-drive-enumerate-identifiers "g_drive_enumerate_identifiers" [:pointer] :pointer)
@@ -110,6 +112,58 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.drive/can-stop?" "self" :type "GDrive" self))
     (tapi/gboolean->bool (obj/keep-alive (c-g-drive-can-stop self-ptr) self))))
+
+(defn eject!
+  "g_drive_eject
+
+  (self, flags: MountUnmountFlags, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.22. Use gio.drive/eject-with-operation! instead.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.22"}
+  ([self flags callback]
+   (eject! self flags callback nil))
+  ([self flags callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.drive/eject!" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.drive/eject! (g_drive_eject) is deprecated since Gio 2.22. Use gio.drive/eject-with-operation! instead.")
+     (let [self-ptr (obj/checked-ptr self tc-g-drive)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.drive/eject!" "self" :type "GDrive" self))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.drive/eject!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.drive/eject!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-drive-eject self-ptr (tapi/->flags gio.enums/mount-unmount-flags flags) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn eject-finish
+  "g_drive_eject_finish
+
+  (self, result: AsyncResult) -> gboolean
+
+  Deprecated since Gio 2.22. Use gio.drive/eject-with-operation-finish
+  instead."
+  {:deprecated "2.22"}
+  [self result]
+  (tapi/deprecated! "gio.drive/eject-finish (g_drive_eject_finish) is deprecated since Gio 2.22. Use gio.drive/eject-with-operation-finish instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-drive)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.drive/eject-finish" "self" :type "GDrive" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.drive/eject-finish" "result" :type "GAsyncResult" result))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-drive-eject-finish self-ptr result-ptr err) self result)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
 
 (defn eject-with-operation!
   "g_drive_eject_with_operation
@@ -700,6 +754,8 @@
                    f))
 
 ;; Skipped (not generated yet):
+;;   GDriveIface.eject -- virtual function not implemented: an argument described by another
+;;   GDriveIface.eject_finish -- virtual function not implemented: it reports a GError
 ;;   GDriveIface.eject_with_operation -- virtual function not implemented: an argument described by another
 ;;   GDriveIface.eject_with_operation_finish -- virtual function not implemented: it reports a GError
 ;;   GDriveIface.enumerate_identifiers -- virtual function not implemented: result array

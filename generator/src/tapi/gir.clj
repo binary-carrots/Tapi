@@ -43,8 +43,7 @@
 
 (def ^:private skip-tags
   "Tags we never read. Dropping them at parse time saves most of the work."
-  #{"doc" "doc-deprecated" "doc-version" "doc-stability" "doc-struct"
-    "annotation"})
+  #{"doc" "doc-version" "doc-stability" "doc-struct" "annotation"})
 
 ;; ---------------------------------------------------------------------------
 ;; Small helpers
@@ -74,6 +73,21 @@
   "GIR lists prefixes and libraries as comma-separated strings."
   [s]
   (if (str/blank? s) [] (mapv str/trim (str/split s #","))))
+
+;; ---------------------------------------------------------------------------
+;; Deprecation
+
+(defn- with-deprecation
+  "`m`, the parsed element `el`, with :deprecated-version (\"4.10\") and
+  :deprecated-doc (the <doc-deprecated> text, what to use instead) when GIR
+  records them."
+  [m el]
+  (let [v   (:deprecated-version (attrs el))
+        doc (some->> (child el :doc-deprecated) :content (filter string?) (apply str)
+                     str/trim not-empty)]
+    (cond-> m
+      v   (assoc :deprecated-version v)
+      doc (assoc :deprecated-doc doc))))
 
 ;; ---------------------------------------------------------------------------
 ;; Types
@@ -146,6 +160,7 @@
              :params          (mapv parse-param (children params :parameter))}
       (child el :source-position)
       (assoc :source-file (:filename (attrs (child el :source-position))))
+      true               (with-deprecation el)
       (:shadowed-by a)   (assoc :shadowed-by (:shadowed-by a))
       (:shadows a)       (assoc :shadows (:shadows a))
       (:moved-to a)      (assoc :moved-to (:moved-to a))
@@ -165,15 +180,17 @@
 
 (defn- parse-property [el]
   (let [a (attrs el)]
-    {:name           (:name a)
-     :introspectable? (flag el :introspectable true)
-     :readable?      (flag el :readable true)
-     :writable?      (flag el :writable false)
-     :construct?     (flag el :construct)
-     :construct-only? (flag el :construct-only)
-     :deprecated?    (flag el :deprecated)
-     :transfer       (kw-attr el :transfer-ownership "none")
-     :type           (some-> (type-element el) parse-type)}))
+    (with-deprecation
+     {:name           (:name a)
+      :introspectable? (flag el :introspectable true)
+      :readable?      (flag el :readable true)
+      :writable?      (flag el :writable false)
+      :construct?     (flag el :construct)
+      :construct-only? (flag el :construct-only)
+      :deprecated?    (flag el :deprecated)
+      :transfer       (kw-attr el :transfer-ownership "none")
+      :type           (some-> (type-element el) parse-type)}
+     el)))
 
 (defn- parse-field
   "A <field>, or an anonymous <union> or <record> nested among a record's
@@ -215,70 +232,78 @@
   "Shared by <class> and <interface>."
   [el kind]
   (let [a (attrs el)]
-    {:kind            kind
-     :name            (:name a)
-     :c-type          (:c:type a)
-     :symbol-prefix   (:c:symbol-prefix a)
-     :parent          (:parent a)
-     :type-name       (:glib:type-name a)
-     :get-type        (:glib:get-type a)
-     :type-struct     (:glib:type-struct a)
-     :abstract?       (flag el :abstract)
-     :final?          (flag el :final)
-     :fundamental?    (flag el :glib:fundamental)
-     :deprecated?     (flag el :deprecated)
-     :implements      (mapv (comp :name attrs) (children el :implements))
-     :prerequisites   (mapv (comp :name attrs) (children el :prerequisite))
-     :constructors    (parse-callables el :constructor :constructor)
-     :methods         (parse-callables el :method :method)
-     :functions       (parse-callables el :function :function)
-     :virtual-methods (parse-callables el :virtual-method :virtual)
-     :signals         (parse-callables el :glib:signal :signal)
-     :properties      (mapv parse-property (children el :property))
-     :fields          (parse-fields el)}))
+    (with-deprecation
+     {:kind            kind
+      :name            (:name a)
+      :c-type          (:c:type a)
+      :symbol-prefix   (:c:symbol-prefix a)
+      :parent          (:parent a)
+      :type-name       (:glib:type-name a)
+      :get-type        (:glib:get-type a)
+      :type-struct     (:glib:type-struct a)
+      :abstract?       (flag el :abstract)
+      :final?          (flag el :final)
+      :fundamental?    (flag el :glib:fundamental)
+      :deprecated?     (flag el :deprecated)
+      :implements      (mapv (comp :name attrs) (children el :implements))
+      :prerequisites   (mapv (comp :name attrs) (children el :prerequisite))
+      :constructors    (parse-callables el :constructor :constructor)
+      :methods         (parse-callables el :method :method)
+      :functions       (parse-callables el :function :function)
+      :virtual-methods (parse-callables el :virtual-method :virtual)
+      :signals         (parse-callables el :glib:signal :signal)
+      :properties      (mapv parse-property (children el :property))
+      :fields          (parse-fields el)}
+     el)))
 
 (defn- parse-record [el]
   (let [a (attrs el)]
-    {:kind          :record
-     :name          (:name a)
-     :c-type        (:c:type a)
-     :symbol-prefix (:c:symbol-prefix a)
-     :get-type      (:glib:get-type a)
-     :type-name     (:glib:type-name a)
-     :disguised?    (flag el :disguised)
-     :opaque?       (flag el :opaque)
-     :class-struct-for (:glib:is-gtype-struct-for a)
-     :deprecated?   (flag el :deprecated)
-     :fields        (parse-fields el)
-     :constructors  (parse-callables el :constructor :constructor)
-     :methods       (parse-callables el :method :method)
-     :functions     (parse-callables el :function :function)}))
+    (with-deprecation
+     {:kind          :record
+      :name          (:name a)
+      :c-type        (:c:type a)
+      :symbol-prefix (:c:symbol-prefix a)
+      :get-type      (:glib:get-type a)
+      :type-name     (:glib:type-name a)
+      :disguised?    (flag el :disguised)
+      :opaque?       (flag el :opaque)
+      :class-struct-for (:glib:is-gtype-struct-for a)
+      :deprecated?   (flag el :deprecated)
+      :fields        (parse-fields el)
+      :constructors  (parse-callables el :constructor :constructor)
+      :methods       (parse-callables el :method :method)
+      :functions     (parse-callables el :function :function)}
+     el)))
 
 (defn- parse-union [el]
   (let [a (attrs el)]
-    {:kind          :union
-     :name          (:name a)
-     :c-type        (:c:type a)
-     :symbol-prefix (:c:symbol-prefix a)
-     :get-type      (:glib:get-type a)
-     :type-name     (:glib:type-name a)
-     :deprecated?   (flag el :deprecated)
-     :fields        (parse-fields el)
-     :constructors  (parse-callables el :constructor :constructor)
-     :methods       (parse-callables el :method :method)
-     :functions     (parse-callables el :function :function)}))
+    (with-deprecation
+     {:kind          :union
+      :name          (:name a)
+      :c-type        (:c:type a)
+      :symbol-prefix (:c:symbol-prefix a)
+      :get-type      (:glib:get-type a)
+      :type-name     (:glib:type-name a)
+      :deprecated?   (flag el :deprecated)
+      :fields        (parse-fields el)
+      :constructors  (parse-callables el :constructor :constructor)
+      :methods       (parse-callables el :method :method)
+      :functions     (parse-callables el :function :function)}
+     el)))
 
 (defn- parse-enum [el kind]
   (let [a (attrs el)]
-    {:kind      kind
-     :name      (:name a)
-     :c-type    (:c:type a)
-     :get-type  (:glib:get-type a)
-     :type-name (:glib:type-name a)
-     :error-domain (:glib:error-domain a)
-     :deprecated? (flag el :deprecated)
-     :members   (mapv parse-member (children el :member))
-     :functions (parse-callables el :function :function)}))
+    (with-deprecation
+     {:kind      kind
+      :name      (:name a)
+      :c-type    (:c:type a)
+      :get-type  (:glib:get-type a)
+      :type-name (:glib:type-name a)
+      :error-domain (:glib:error-domain a)
+      :deprecated? (flag el :deprecated)
+      :members   (mapv parse-member (children el :member))
+      :functions (parse-callables el :function :function)}
+     el)))
 
 (defn- parse-constant [el]
   (let [a (attrs el)]

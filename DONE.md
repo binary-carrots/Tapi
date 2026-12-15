@@ -410,6 +410,41 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   the length is read, not returned. Names ignore the parameters a caller
   never sees (array lengths, a callback's user_data and destroy notify),
   so `get_arguments` is the getter `arguments`.
+- Deprecated types and functions are generated, always (no flag): 1411
+  functions and 79 deprecated types' namespaces more, `widget/show!` and
+  `tree-view/new` among them. Each is marked twice:
+  - for the editor: `{:deprecated "4.10"}` on the var (GIR's
+    `deprecated-version`, or `true`), `^{:deprecated ..}` on a deprecated
+    type's namespace, and GIR's `<doc-deprecated>` text in the docstring.
+    clj-kondo, and clojure-lsp through it, warn on the require and on each
+    call. Functions of a deprecated type carry the type's note.
+  - for the running program: the first thing a deprecated function does is
+    `(tapi/deprecated! "gtk.widget/show! (gtk_widget_show) is deprecated
+    since Gtk 4.10. Use gtk.widget/set-visible! instead.")`, which reports
+    each message once per process through `tapi.core/on-deprecated`
+    (stderr by default; reset it to collect or silence). A set lookup per
+    call after the first.
+
+  The notes are GIR's `<doc-deprecated>`, in Tapi's names: `name-index`
+  maps GIR paths, C names and signals to the namespaces and vars Tapi
+  ships, so `[method@Gtk.Widget.set_visible]` becomes
+  `gtk.widget/set-visible!`, `g_date_time_to_unix()`
+  `glib.date-time/to-unix`, and `#GtkListView` and a bare GtkColumnView
+  their namespaces; bare C names only when they match exactly. What Tapi
+  does not ship keeps GIR's or C's name. Relative links into
+  a library's documentation become absolute URLs (`doc-sites`), so
+  libadwaita's "See the migration guide" keeps its address.
+
+  Rejected: a warning at build time. Jolt ignores `:inline`, has no compiler
+  hook, and caches compiled namespaces, so a compile-time warning would
+  show once at best; deprecated functions as macros would stop them being
+  passed as values (`(map widget/show! ws)`, a callback). Generating them
+  brought GLib's deprecated C plumbing too (`List`/`SList` allocators,
+  `Cache`, `Relation`, `Tuples`, `Completion`, `TrashStack`, GObject's
+  `ValueArray`): added to `tapi.scope` instead. SUPPORT.md counts deprecated
+  items now (Gtk 2942/2986 -> 3715/3769 callables). The stress
+  application's widgets section hides and shows each card through
+  `hide!`/`show!`. Checked against real GTK.
 
 ## Signals and callbacks
 

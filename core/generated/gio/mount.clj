@@ -18,6 +18,8 @@
 (ffi/defcfn ^:private c-g-mount-get-type "g_mount_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-mount-can-eject "g_mount_can_eject" [:pointer] :int)
 (ffi/defcfn ^:private c-g-mount-can-unmount "g_mount_can_unmount" [:pointer] :int)
+(ffi/defcfn ^:private c-g-mount-eject "g_mount_eject" [:pointer :uint :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-mount-eject-finish "g_mount_eject_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-mount-eject-with-operation "g_mount_eject_with_operation" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-mount-eject-with-operation-finish "g_mount_eject_with_operation_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-mount-get-default-location "g_mount_get_default_location" [:pointer] :pointer)
@@ -36,6 +38,8 @@
 (ffi/defcfn ^:private c-g-mount-remount "g_mount_remount" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-mount-remount-finish "g_mount_remount_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-mount-shadow "g_mount_shadow" [:pointer] :void)
+(ffi/defcfn ^:private c-g-mount-unmount "g_mount_unmount" [:pointer :uint :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-mount-unmount-finish "g_mount_unmount_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-mount-unmount-with-operation "g_mount_unmount_with_operation" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-mount-unmount-with-operation-finish "g_mount_unmount_with_operation_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-mount-unshadow "g_mount_unshadow" [:pointer] :void)
@@ -77,6 +81,58 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.mount/can-unmount?" "self" :type "GMount" self))
     (tapi/gboolean->bool (obj/keep-alive (c-g-mount-can-unmount self-ptr) self))))
+
+(defn eject!
+  "g_mount_eject
+
+  (self, flags: MountUnmountFlags, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.22. Use gio.mount/eject-with-operation! instead.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.22"}
+  ([self flags callback]
+   (eject! self flags callback nil))
+  ([self flags callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.mount/eject!" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.mount/eject! (g_mount_eject) is deprecated since Gio 2.22. Use gio.mount/eject-with-operation! instead.")
+     (let [self-ptr (obj/checked-ptr self tc-g-mount)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.mount/eject!" "self" :type "GMount" self))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.mount/eject!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.mount/eject!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-mount-eject self-ptr (tapi/->flags gio.enums/mount-unmount-flags flags) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn eject-finish
+  "g_mount_eject_finish
+
+  (self, result: AsyncResult) -> gboolean
+
+  Deprecated since Gio 2.22. Use gio.mount/eject-with-operation-finish
+  instead."
+  {:deprecated "2.22"}
+  [self result]
+  (tapi/deprecated! "gio.mount/eject-finish (g_mount_eject_finish) is deprecated since Gio 2.22. Use gio.mount/eject-with-operation-finish instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-mount)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.mount/eject-finish" "self" :type "GMount" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.mount/eject-finish" "result" :type "GAsyncResult" result))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-mount-eject-finish self-ptr result-ptr err) self result)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
 
 (defn eject-with-operation!
   "g_mount_eject_with_operation
@@ -351,6 +407,59 @@
     (c-g-mount-shadow self-ptr)
     self))
 
+(defn unmount!
+  "g_mount_unmount
+
+  (self, flags: MountUnmountFlags, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.22. Use gio.mount/unmount-with-operation!
+  instead.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.22"}
+  ([self flags callback]
+   (unmount! self flags callback nil))
+  ([self flags callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.mount/unmount!" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.mount/unmount! (g_mount_unmount) is deprecated since Gio 2.22. Use gio.mount/unmount-with-operation! instead.")
+     (let [self-ptr (obj/checked-ptr self tc-g-mount)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.mount/unmount!" "self" :type "GMount" self))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.mount/unmount!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.mount/unmount!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-mount-unmount self-ptr (tapi/->flags gio.enums/mount-unmount-flags flags) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn unmount-finish
+  "g_mount_unmount_finish
+
+  (self, result: AsyncResult) -> gboolean
+
+  Deprecated since Gio 2.22. Use gio.mount/unmount-with-operation-finish
+  instead."
+  {:deprecated "2.22"}
+  [self result]
+  (tapi/deprecated! "gio.mount/unmount-finish (g_mount_unmount_finish) is deprecated since Gio 2.22. Use gio.mount/unmount-with-operation-finish instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-mount)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.mount/unmount-finish" "self" :type "GMount" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.mount/unmount-finish" "result" :type "GAsyncResult" result))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-mount-unmount-finish self-ptr result-ptr err) self result)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
+
 (defn unmount-with-operation!
   "g_mount_unmount_with_operation
 
@@ -599,6 +708,8 @@
                    f))
 
 ;; Skipped (not generated yet):
+;;   GMountIface.eject -- virtual function not implemented: an argument described by another
+;;   GMountIface.eject_finish -- virtual function not implemented: it reports a GError
 ;;   GMountIface.eject_with_operation -- virtual function not implemented: an argument described by another
 ;;   GMountIface.eject_with_operation_finish -- virtual function not implemented: it reports a GError
 ;;   GMountIface.get_sort_key -- virtual function not implemented: result string
@@ -607,5 +718,7 @@
 ;;   GMountIface.guess_content_type_sync -- virtual function not implemented: it reports a GError
 ;;   GMountIface.remount -- virtual function not implemented: an argument described by another
 ;;   GMountIface.remount_finish -- virtual function not implemented: it reports a GError
+;;   GMountIface.unmount -- virtual function not implemented: an argument described by another
+;;   GMountIface.unmount_finish -- virtual function not implemented: it reports a GError
 ;;   GMountIface.unmount_with_operation -- virtual function not implemented: an argument described by another
 ;;   GMountIface.unmount_with_operation_finish -- virtual function not implemented: it reports a GError

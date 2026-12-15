@@ -25,6 +25,7 @@
 (ffi/defcfn ^:private c-g-source-dup-context "g_source_dup_context" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-source-get-can-recurse "g_source_get_can_recurse" [:pointer] :int)
 (ffi/defcfn ^:private c-g-source-get-context "g_source_get_context" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-source-get-current-time "g_source_get_current_time" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-source-get-id "g_source_get_id" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-source-get-name "g_source_get_name" [:pointer] :string)
 (ffi/defcfn ^:private c-g-source-get-priority "g_source_get_priority" [:pointer] :int)
@@ -58,6 +59,12 @@
                      {:fd {:kind :number :ffi :int :path :fd :writable? true}
                       :events {:kind :number :ffi :ushort :path :events :writable? true}
                       :revents {:kind :number :ffi :ushort :path :revents :writable? true}}))
+
+(def ^:private rec-g-lib-time-val
+  (boxed/record-type "GTimeVal" 0
+                     (ffi/layout [:struct [[:tv-sec :long] [:tv-usec :long]]])
+                     {:tv-sec {:kind :number :ffi :long :path :tv-sec :writable? true}
+                      :tv-usec {:kind :number :ffi :long :path :tv-usec :writable? true}}))
 
 (def ^:private cb-g-lib-source-func
   (callback/cb {:type "GLib.SourceFunc"
@@ -171,6 +178,22 @@
   (when (nil? self)
     (tapi/bad-argument! "glib.source/context" "self" :not-nil "GLib.Source" self))
   (boxed/copy (c-g-main-context-get-type) (obj/keep-alive (c-g-source-get-context (boxed/ptr self)) self)))
+
+(defn get-current-time!
+  "g_source_get_current_time
+
+  (self, timeval: TimeVal) -> none
+
+  Deprecated since GLib 2.28. use glib.source/time instead."
+  {:deprecated "2.28"}
+  [self timeval]
+  (tapi/deprecated! "glib.source/get-current-time! (g_source_get_current_time) is deprecated since GLib 2.28. use glib.source/time instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.source/get-current-time!" "self" :not-nil "GLib.Source" self))
+  (when (nil? timeval)
+    (tapi/bad-argument! "glib.source/get-current-time!" "timeval" :not-nil "GLib.TimeVal" timeval))
+  (obj/keep-alive (boxed/call-with rec-g-lib-time-val timeval (fn [timeval-p] (c-g-source-get-current-time (boxed/ptr self) timeval-p))) timeval)
+  self)
 
 (defn id
   "g_source_get_id

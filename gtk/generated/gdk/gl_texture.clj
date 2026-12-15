@@ -37,3 +37,5 @@
     (c-gdk-gl-texture-release self-ptr)
     self))
 
+;; Skipped (not generated yet):
+;;   gdk_gl_texture_new -- callback marshalling not implemented: no user_data

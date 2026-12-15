@@ -20,8 +20,8 @@
   \"Expressible\" (what generator/dev/typestats reports) is everything but
   :unsupported: it counts :understood items that do not work yet.
 
-  Only introspectable, non-deprecated items count, as the generator skips
-  the others."
+  Only introspectable items count, deprecated ones included, as the
+  generator emits them."
   (:require [clojure.string :as str]
             [tapi.gen :as gen]
             [tapi.gir :as gir]
@@ -153,8 +153,6 @@
 (defn- typed [gir-ns]
   (concat (gir/all-types gir-ns) [{:name nil :functions (:functions gir-ns)}]))
 
-(defn- live? [x] (not (:deprecated? x)))
-
 (defn namespace-items
   "Every counted item of `gir-ns`, as {:kind :callable|:signal|:property
   :status s :construct label-or-nil :example type-or-nil :name n}."
@@ -163,21 +161,20 @@
     (concat
      (for [t (typed gir-ns)
            c (concat (:constructors t) (:methods t) (:functions t))
-           :when (and (gir/usable? c) (live? c))
+           :when (gir/usable? c)
            :let [sig (types/signature reg cur c)
                  {:keys [status reason]} (gen/callable-status reg cur c)]]
        {:kind :callable :name (:c-name c) :status status
         :construct (construct status reason sig) :example (some-> reason example)})
      (for [t (typed gir-ns)
            s (:signals t)
-           :when (live? s)
            :let [sig (types/signature reg cur s)
                  {:keys [status reason]} (gen/signal-status reg cur s)]]
        {:kind :signal :name (str (:name t) "::" (:name s)) :status status
         :construct (construct status reason sig) :example (some-> reason example)})
      (for [t (typed gir-ns)
            p (:properties t)
-           :when (and (:introspectable? p) (live? p))
+           :when (:introspectable? p)
            :let [{:keys [status construct example]} (property-status reg cur p)]]
        {:kind :property :name (str (:name t) ":" (:name p)) :status status
         :construct construct :example example}))))
@@ -199,21 +196,21 @@
 
 (def ^:private roadmap
   "Where each construct is on the roadmap, by the start of its label."
-  [["callback"                       "Next: callbacks, the rest"]
-   ["several callbacks"              "Next: callbacks, the rest"]
-   ["GLib container"                 "Next: GLib containers"]
-   ["out parameter holding GLib container" "Next: GLib containers"]
-   ["signal argument: GLib container" "Next: GLib containers"]
-   ["caller-allocated"               "Open: Graphene's SIMD types, opaque structs"]
-   ["struct by value"                "Open: Graphene's SIMD types, opaque structs"]
-   ["property: ParamSpec"            "Next: ParamSpec values"]
-   ["inout"                          "After that: inout parameters"]
-   ["array"                          "After that: arrays"]
-   ["string array"                   "After that: arrays"]
-   ["fixed-size array"               "After that: arrays"]
-   ["out parameter holding array"    "After that: arrays"]
-   ["signal argument: array"         "After that: arrays"]
-   ["property: array"                "After that: arrays"]])
+  [["callback"                       "Backlog: callbacks"]
+   ["several callbacks"              "Backlog: callbacks"]
+   ["GLib container"                 "Backlog: GLib containers, the rest"]
+   ["out parameter holding GLib container" "Backlog: GLib containers, the rest"]
+   ["signal argument: GLib container" "Backlog: GLib containers, the rest"]
+   ["caller-allocated"               "Known limitations: Graphene's SIMD types, opaque structs"]
+   ["struct by value"                "Known limitations: Graphene's SIMD types, opaque structs"]
+   ["property: ParamSpec"            "Backlog: ParamSpec values"]
+   ["inout"                          "Backlog: inout parameters"]
+   ["array"                          "Backlog: arrays, the rest"]
+   ["string array"                   "Backlog: arrays, the rest"]
+   ["fixed-size array"               "Backlog: arrays, the rest"]
+   ["out parameter holding array"    "Backlog: arrays, the rest"]
+   ["signal argument: array"         "Backlog: arrays, the rest"]
+   ["property: array"                "Backlog: arrays, the rest"]])
 
 (defn- roadmap-of [label]
   (or (some (fn [[prefix where]] (when (str/starts-with? label prefix) where))
@@ -283,12 +280,12 @@
      "- **unsupported**: a type in it can't be expressed yet."
      "- **withheld**: it marshals fine but is deliberately not bound."
      ""
-     "Only introspectable, non-deprecated items count. *Expressible* is"
+     "Only introspectable items count, deprecated ones included. *Expressible* is"
      "everything but unsupported: it includes understood items, which do not"
      "work yet, so it is not coverage. Properties are judged by their GIR type"
      "(`tapi.property` decides at run time by GType), so their column is a close"
      "estimate. *Types generated* counts the types Tapi ships a namespace"
-     "for, of those not deprecated nor left out on purpose (`tapi.scope`); the rest"
+     "for, of those not left out on purpose (`tapi.scope`); the rest"
      "have nothing that can be bound yet."
      ""
      "## By namespace"

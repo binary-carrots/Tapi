@@ -37,6 +37,8 @@
 (ffi/defcfn ^:private c-g-file-delete-async "g_file_delete_async" [:pointer :int :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-file-delete-finish "g_file_delete_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-file-dup "g_file_dup" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-file-eject-mountable "g_file_eject_mountable" [:pointer :uint :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-file-eject-mountable-finish "g_file_eject_mountable_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-file-eject-mountable-with-operation "g_file_eject_mountable_with_operation" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-file-eject-mountable-with-operation-finish "g_file_eject_mountable_with_operation_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-file-enumerate-children "g_file_enumerate_children" [:pointer :string :uint :pointer :pointer] :pointer)
@@ -140,6 +142,8 @@
 (ffi/defcfn ^:private c-g-file-trash "g_file_trash" [:pointer :pointer :pointer] :int :blocking)
 (ffi/defcfn ^:private c-g-file-trash-async "g_file_trash_async" [:pointer :int :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-file-trash-finish "g_file_trash_finish" [:pointer :pointer :pointer] :int)
+(ffi/defcfn ^:private c-g-file-unmount-mountable "g_file_unmount_mountable" [:pointer :uint :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-file-unmount-mountable-finish "g_file_unmount_mountable_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-file-unmount-mountable-with-operation "g_file_unmount_mountable_with_operation" [:pointer :uint :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-file-unmount-mountable-with-operation-finish "g_file_unmount_mountable_with_operation_finish" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-file-new-build-filenamev "g_file_new_build_filenamev" [:pointer] :pointer)
@@ -644,6 +648,59 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.file/dup" "self" :type "GFile" self))
     (own/adopt (obj/keep-alive (c-g-file-dup self-ptr) self))))
+
+(defn eject-mountable!
+  "g_file_eject_mountable
+
+  (self, flags: MountUnmountFlags, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.22. Use gio.file/eject-mountable-with-operation!
+  instead.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.22"}
+  ([self flags callback]
+   (eject-mountable! self flags callback nil))
+  ([self flags callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.file/eject-mountable!" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.file/eject-mountable! (g_file_eject_mountable) is deprecated since Gio 2.22. Use gio.file/eject-mountable-with-operation! instead.")
+     (let [self-ptr (obj/checked-ptr self tc-g-file)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.file/eject-mountable!" "self" :type "GFile" self))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.file/eject-mountable!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.file/eject-mountable!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-file-eject-mountable self-ptr (tapi/->flags gio.enums/mount-unmount-flags flags) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn eject-mountable-finish
+  "g_file_eject_mountable_finish
+
+  (self, result: AsyncResult) -> gboolean
+
+  Deprecated since Gio 2.22. Use
+  gio.file/eject-mountable-with-operation-finish instead."
+  {:deprecated "2.22"}
+  [self result]
+  (tapi/deprecated! "gio.file/eject-mountable-finish (g_file_eject_mountable_finish) is deprecated since Gio 2.22. Use gio.file/eject-mountable-with-operation-finish instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-file)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.file/eject-mountable-finish" "self" :type "GFile" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.file/eject-mountable-finish" "result" :type "GAsyncResult" result))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-file-eject-mountable-finish self-ptr result-ptr err) self result)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
 
 (defn eject-mountable-with-operation!
   "g_file_eject_mountable_with_operation
@@ -3048,6 +3105,59 @@
         (finally
           (ffi/free err))))))
 
+(defn unmount-mountable!
+  "g_file_unmount_mountable
+
+  (self, flags: MountUnmountFlags, cancellable: Cancellable, callback: AsyncReadyCallback, user_data: gpointer) -> none
+
+  Deprecated since Gio 2.22. Use
+  gio.file/unmount-mountable-with-operation! instead.
+
+  opts, a map, optional:
+    :cancellable  default nil"
+  {:deprecated "2.22"}
+  ([self flags callback]
+   (unmount-mountable! self flags callback nil))
+  ([self flags callback opts]
+   (when-not (or (nil? opts) (and (map? opts) (every? #{:cancellable} (keys opts))))
+     (tapi/bad-argument! "gio.file/unmount-mountable!" "opts" :options ":cancellable" opts))
+   (let [cancellable (get opts :cancellable nil)]
+     (tapi/deprecated! "gio.file/unmount-mountable! (g_file_unmount_mountable) is deprecated since Gio 2.22. Use gio.file/unmount-mountable-with-operation! instead.")
+     (let [self-ptr (obj/checked-ptr self tc-g-file)
+           cancellable-ptr (obj/checked-ptr cancellable tc-g-cancellable)]
+       (when (nil? self-ptr)
+         (tapi/bad-argument! "gio.file/unmount-mountable!" "self" :type "GFile" self))
+       (when (and (some? cancellable) (nil? cancellable-ptr))
+         (tapi/bad-argument! "gio.file/unmount-mountable!" "cancellable" :type "GCancellable" cancellable))
+       (when-not (or (nil? callback) (fn? callback))
+         (tapi/bad-argument! "gio.file/unmount-mountable!" "callback" :function-or-nil "AsyncReadyCallback" callback))
+       (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-file-unmount-mountable self-ptr (tapi/->flags gio.enums/mount-unmount-flags flags) (tapi/->ptr cancellable-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id))) cancellable)
+       self))))
+
+(defn unmount-mountable-finish
+  "g_file_unmount_mountable_finish
+
+  (self, result: AsyncResult) -> gboolean
+
+  Deprecated since Gio 2.22. Use
+  gio.file/unmount-mountable-with-operation-finish instead."
+  {:deprecated "2.22"}
+  [self result]
+  (tapi/deprecated! "gio.file/unmount-mountable-finish (g_file_unmount_mountable_finish) is deprecated since Gio 2.22. Use gio.file/unmount-mountable-with-operation-finish instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-file)
+        result-ptr (obj/checked-ptr result tc-g-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.file/unmount-mountable-finish" "self" :type "GFile" self))
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.file/unmount-mountable-finish" "result" :type "GAsyncResult" result))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-file-unmount-mountable-finish self-ptr result-ptr err) self result)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
+
 (defn unmount-mountable-with-operation!
   "g_file_unmount_mountable_with_operation
 
@@ -3466,6 +3576,8 @@
 ;;   GFileIface.delete_file -- virtual function not implemented: it reports a GError
 ;;   GFileIface.delete_file_async -- virtual function not implemented: an argument described by another
 ;;   GFileIface.delete_file_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.eject_mountable -- virtual function not implemented: an argument described by another
+;;   GFileIface.eject_mountable_finish -- virtual function not implemented: it reports a GError
 ;;   GFileIface.eject_mountable_with_operation -- virtual function not implemented: an argument described by another
 ;;   GFileIface.eject_mountable_with_operation_finish -- virtual function not implemented: it reports a GError
 ;;   GFileIface.enumerate_children -- virtual function not implemented: it reports a GError
@@ -3528,5 +3640,7 @@
 ;;   GFileIface.trash -- virtual function not implemented: it reports a GError
 ;;   GFileIface.trash_async -- virtual function not implemented: an argument described by another
 ;;   GFileIface.trash_finish -- virtual function not implemented: it reports a GError
+;;   GFileIface.unmount_mountable -- virtual function not implemented: an argument described by another
+;;   GFileIface.unmount_mountable_finish -- virtual function not implemented: it reports a GError
 ;;   GFileIface.unmount_mountable_with_operation -- virtual function not implemented: an argument described by another
 ;;   GFileIface.unmount_mountable_with_operation_finish -- virtual function not implemented: it reports a GError

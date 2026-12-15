@@ -28,8 +28,11 @@
 (ffi/defcfn ^:private c-g-type-class-get "g_type_class_get" [:size_t] :pointer)
 (ffi/defcfn ^:private c-g-type-class-peek "g_type_class_peek" [:size_t] :pointer)
 (ffi/defcfn ^:private c-g-type-class-peek-static "g_type_class_peek_static" [:size_t] :pointer)
+(ffi/defcfn ^:private c-g-type-class-ref "g_type_class_ref" [:size_t] :pointer)
 (ffi/defcfn ^:private c-g-type-default-interface-get "g_type_default_interface_get" [:size_t] :pointer)
 (ffi/defcfn ^:private c-g-type-default-interface-peek "g_type_default_interface_peek" [:size_t] :pointer)
+(ffi/defcfn ^:private c-g-type-default-interface-ref "g_type_default_interface_ref" [:size_t] :pointer)
+(ffi/defcfn ^:private c-g-type-default-interface-unref "g_type_default_interface_unref" [:pointer] :void)
 (ffi/defcfn ^:private c-g-type-depth "g_type_depth" [:size_t] :uint)
 (ffi/defcfn ^:private c-g-type-ensure "g_type_ensure" [:size_t] :void)
 (ffi/defcfn ^:private c-g-type-free-instance "g_type_free_instance" [:pointer] :void)
@@ -40,6 +43,8 @@
 (ffi/defcfn ^:private c-g-type-get-plugin "g_type_get_plugin" [:size_t] :pointer)
 (ffi/defcfn ^:private c-g-type-get-qdata "g_type_get_qdata" [:size_t :uint32] :pointer)
 (ffi/defcfn ^:private c-g-type-get-type-registration-serial "g_type_get_type_registration_serial" [] :uint)
+(ffi/defcfn ^:private c-g-type-init "g_type_init" [] :void)
+(ffi/defcfn ^:private c-g-type-init-with-debug-flags "g_type_init_with_debug_flags" [:uint] :void)
 (ffi/defcfn ^:private c-g-type-interface-add-prerequisite "g_type_interface_add_prerequisite" [:size_t :size_t] :void)
 (ffi/defcfn ^:private c-g-type-interface-get-plugin "g_type_interface_get_plugin" [:size_t :size_t] :pointer)
 (ffi/defcfn ^:private c-g-type-interface-instantiatable-prerequisite "g_type_interface_instantiatable_prerequisite" [:size_t] :size_t)
@@ -256,6 +261,20 @@
     (tapi/bad-argument! "gobject.functions.type/type-class-peek-static" "type" :integer "GType" type 0 18446744073709551615))
   (tapi/ptr->obj (c-g-type-class-peek-static type)))
 
+(defn type-class-ref
+  "g_type_class_ref
+
+  (type: GType) -> TypeClass
+
+  Deprecated since GObject 2.84. Use
+  gobject.functions.type/type-class-get instead."
+  {:deprecated "2.84"}
+  [type]
+  (tapi/deprecated! "gobject.functions.type/type-class-ref (g_type_class_ref) is deprecated since GObject 2.84. Use gobject.functions.type/type-class-get instead.")
+  (when-not (and (integer? type) (<= 0 type 18446744073709551615))
+    (tapi/bad-argument! "gobject.functions.type/type-class-ref" "type" :integer "GType" type 0 18446744073709551615))
+  (c-g-type-class-ref type))
+
 (defn type-default-interface-get
   "g_type_default_interface_get
 
@@ -273,6 +292,36 @@
   (when-not (and (integer? g-type) (<= 0 g-type 18446744073709551615))
     (tapi/bad-argument! "gobject.functions.type/type-default-interface-peek" "g-type" :integer "GType" g-type 0 18446744073709551615))
   (c-g-type-default-interface-peek g-type))
+
+(defn type-default-interface-ref
+  "g_type_default_interface_ref
+
+  (g_type: GType) -> TypeInterface
+
+  Deprecated since GObject 2.84. Use
+  gobject.functions.type/type-default-interface-get instead."
+  {:deprecated "2.84"}
+  [g-type]
+  (tapi/deprecated! "gobject.functions.type/type-default-interface-ref (g_type_default_interface_ref) is deprecated since GObject 2.84. Use gobject.functions.type/type-default-interface-get instead.")
+  (when-not (and (integer? g-type) (<= 0 g-type 18446744073709551615))
+    (tapi/bad-argument! "gobject.functions.type/type-default-interface-ref" "g-type" :integer "GType" g-type 0 18446744073709551615))
+  (c-g-type-default-interface-ref g-type))
+
+(defn type-default-interface-unref!
+  "g_type_default_interface_unref
+
+  (g_iface: TypeInterface) -> none
+
+  Deprecated since GObject 2.84. Interface reference counting has been
+  removed and interface types now cannot be finalized. This function no
+  longer does anything."
+  {:deprecated "2.84"}
+  [g-iface]
+  (tapi/deprecated! "gobject.functions.type/type-default-interface-unref! (g_type_default_interface_unref) is deprecated since GObject 2.84. Interface reference counting has been removed and interface types now cannot be finalized. This function no longer does anything.")
+  (when (nil? g-iface)
+    (tapi/bad-argument! "gobject.functions.type/type-default-interface-unref!" "g-iface" :not-nil "GObject.TypeInterface" g-iface))
+  (obj/keep-alive (c-g-type-default-interface-unref (boxed/ptr g-iface)) g-iface)
+  nil)
 
 (defn type-depth
   "g_type_depth
@@ -363,6 +412,32 @@
   () -> guint"
   []
   (c-g-type-get-type-registration-serial))
+
+(defn type-init!
+  "g_type_init
+
+  () -> none
+
+  Deprecated since GObject 2.36. the type system is now initialised
+  automatically."
+  {:deprecated "2.36"}
+  []
+  (tapi/deprecated! "gobject.functions.type/type-init! (g_type_init) is deprecated since GObject 2.36. the type system is now initialised automatically.")
+  (c-g-type-init)
+  nil)
+
+(defn type-init-with-debug-flags!
+  "g_type_init_with_debug_flags
+
+  (debug_flags: TypeDebugFlags) -> none
+
+  Deprecated since GObject 2.36. the type system is now initialised
+  automatically."
+  {:deprecated "2.36"}
+  [debug-flags]
+  (tapi/deprecated! "gobject.functions.type/type-init-with-debug-flags! (g_type_init_with_debug_flags) is deprecated since GObject 2.36. the type system is now initialised automatically.")
+  (c-g-type-init-with-debug-flags (tapi/->flags gobject.enums/type-debug-flags debug-flags))
+  nil)
 
 (defn type-interface-add-prerequisite!
   "g_type_interface_add_prerequisite

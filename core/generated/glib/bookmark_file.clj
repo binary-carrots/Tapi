@@ -17,7 +17,9 @@
 (ffi/defcfn ^:private c-g-bookmark-file-add-application "g_bookmark_file_add_application" [:pointer :string :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-add-group "g_bookmark_file_add_group" [:pointer :string :string] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-copy "g_bookmark_file_copy" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-bookmark-file-get-added "g_bookmark_file_get_added" [:pointer :string :pointer] :long)
 (ffi/defcfn ^:private c-g-bookmark-file-get-added-date-time "g_bookmark_file_get_added_date_time" [:pointer :string :pointer] :pointer)
+(ffi/defcfn ^:private c-g-bookmark-file-get-app-info "g_bookmark_file_get_app_info" [:pointer :string :string :pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-get-application-info "g_bookmark_file_get_application_info" [:pointer :string :string :pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-get-applications "g_bookmark_file_get_applications" [:pointer :string :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-bookmark-file-get-description "g_bookmark_file_get_description" [:pointer :string :pointer] :pointer)
@@ -25,10 +27,12 @@
 (ffi/defcfn ^:private c-g-bookmark-file-get-icon "g_bookmark_file_get_icon" [:pointer :string :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-get-is-private "g_bookmark_file_get_is_private" [:pointer :string :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-get-mime-type "g_bookmark_file_get_mime_type" [:pointer :string :pointer] :pointer)
+(ffi/defcfn ^:private c-g-bookmark-file-get-modified "g_bookmark_file_get_modified" [:pointer :string :pointer] :long)
 (ffi/defcfn ^:private c-g-bookmark-file-get-modified-date-time "g_bookmark_file_get_modified_date_time" [:pointer :string :pointer] :pointer)
 (ffi/defcfn ^:private c-g-bookmark-file-get-size "g_bookmark_file_get_size" [:pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-get-title "g_bookmark_file_get_title" [:pointer :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-bookmark-file-get-uris "g_bookmark_file_get_uris" [:pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-g-bookmark-file-get-visited "g_bookmark_file_get_visited" [:pointer :string :pointer] :long)
 (ffi/defcfn ^:private c-g-bookmark-file-get-visited-date-time "g_bookmark_file_get_visited_date_time" [:pointer :string :pointer] :pointer)
 (ffi/defcfn ^:private c-g-bookmark-file-has-application "g_bookmark_file_has_application" [:pointer :string :string :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-has-group "g_bookmark_file_has_group" [:pointer :string :string :pointer] :int)
@@ -40,15 +44,19 @@
 (ffi/defcfn ^:private c-g-bookmark-file-remove-application "g_bookmark_file_remove_application" [:pointer :string :string :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-remove-group "g_bookmark_file_remove_group" [:pointer :string :string :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-remove-item "g_bookmark_file_remove_item" [:pointer :string :pointer] :int)
+(ffi/defcfn ^:private c-g-bookmark-file-set-added "g_bookmark_file_set_added" [:pointer :string :long] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-added-date-time "g_bookmark_file_set_added_date_time" [:pointer :string :pointer] :void)
+(ffi/defcfn ^:private c-g-bookmark-file-set-app-info "g_bookmark_file_set_app_info" [:pointer :string :string :string :int :long :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-set-application-info "g_bookmark_file_set_application_info" [:pointer :string :string :string :int :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-bookmark-file-set-description "g_bookmark_file_set_description" [:pointer :pointer :string] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-groups "g_bookmark_file_set_groups" [:pointer :string :pointer :size_t] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-icon "g_bookmark_file_set_icon" [:pointer :string :pointer :string] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-is-private "g_bookmark_file_set_is_private" [:pointer :string :int] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-mime-type "g_bookmark_file_set_mime_type" [:pointer :string :string] :void)
+(ffi/defcfn ^:private c-g-bookmark-file-set-modified "g_bookmark_file_set_modified" [:pointer :string :long] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-modified-date-time "g_bookmark_file_set_modified_date_time" [:pointer :string :pointer] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-title "g_bookmark_file_set_title" [:pointer :pointer :string] :void)
+(ffi/defcfn ^:private c-g-bookmark-file-set-visited "g_bookmark_file_set_visited" [:pointer :string :long] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-set-visited-date-time "g_bookmark_file_set_visited_date_time" [:pointer :string :pointer] :void)
 (ffi/defcfn ^:private c-g-bookmark-file-to-data "g_bookmark_file_to_data" [:pointer :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-bookmark-file-to-file "g_bookmark_file_to_file" [:pointer :string :pointer] :int)
@@ -106,6 +114,28 @@
     (tapi/bad-argument! "glib.bookmark-file/copy" "self" :not-nil "GLib.BookmarkFile" self))
   (boxed/adopt (c-g-bookmark-file-get-type) (obj/keep-alive (c-g-bookmark-file-copy (boxed/ptr self)) self)))
 
+(defn get-added
+  "g_bookmark_file_get_added
+
+  (self, uri: utf8) -> time_t
+
+  Deprecated since GLib 2.66. Use glib.bookmark-file/get-added-date-time
+  instead, as `time_t` is deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri]
+  (tapi/deprecated! "glib.bookmark-file/get-added (g_bookmark_file_get_added) is deprecated since GLib 2.66. Use glib.bookmark-file/get-added-date-time instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/get-added" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/get-added" "uri" :string "utf8" uri))
+  (let [err (ffi/alloc :pointer)]
+    (try
+      (let [ret (obj/keep-alive (c-g-bookmark-file-get-added (boxed/ptr self) uri err) self)]
+        (tapi/check-error! err)
+        ret)
+      (finally
+        (ffi/free err)))))
+
 (defn get-added-date-time
   "g_bookmark_file_get_added_date_time
 
@@ -121,6 +151,36 @@
         (tapi/check-error! err)
         (boxed/copy (c-g-date-time-get-type) ret))
       (finally
+        (ffi/free err)))))
+
+(defn get-app-info
+  "g_bookmark_file_get_app_info
+
+  (self, uri: utf8, name: utf8, exec: utf8, count: guint, stamp: time_t) -> gboolean
+
+  Deprecated since GLib 2.66. Use glib.bookmark-file/get-application-info
+  instead, as `time_t` is deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri name]
+  (tapi/deprecated! "glib.bookmark-file/get-app-info (g_bookmark_file_get_app_info) is deprecated since GLib 2.66. Use glib.bookmark-file/get-application-info instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/get-app-info" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/get-app-info" "uri" :string "utf8" uri))
+  (when-not (string? name)
+    (tapi/bad-argument! "glib.bookmark-file/get-app-info" "name" :string "utf8" name))
+  (let [exec-out (ffi/alloc :pointer)
+        count-out (ffi/alloc :uint)
+        stamp-out (ffi/alloc :long)
+        err (ffi/alloc :pointer)]
+    (try
+      (let [ret (obj/keep-alive (c-g-bookmark-file-get-app-info (boxed/ptr self) uri name exec-out count-out stamp-out err) self)]
+        (tapi/check-error! err)
+        [(tapi/gboolean->bool ret) (tapi/take-string (ffi/read exec-out :pointer)) (ffi/read count-out :uint) (ffi/read stamp-out :long)])
+      (finally
+        (ffi/free exec-out)
+        (ffi/free count-out)
+        (ffi/free stamp-out)
         (ffi/free err)))))
 
 (defn get-application-info
@@ -258,6 +318,29 @@
       (finally
         (ffi/free err)))))
 
+(defn get-modified
+  "g_bookmark_file_get_modified
+
+  (self, uri: utf8) -> time_t
+
+  Deprecated since GLib 2.66. Use
+  glib.bookmark-file/get-modified-date-time instead, as `time_t` is
+  deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri]
+  (tapi/deprecated! "glib.bookmark-file/get-modified (g_bookmark_file_get_modified) is deprecated since GLib 2.66. Use glib.bookmark-file/get-modified-date-time instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/get-modified" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/get-modified" "uri" :string "utf8" uri))
+  (let [err (ffi/alloc :pointer)]
+    (try
+      (let [ret (obj/keep-alive (c-g-bookmark-file-get-modified (boxed/ptr self) uri err) self)]
+        (tapi/check-error! err)
+        ret)
+      (finally
+        (ffi/free err)))))
+
 (defn get-modified-date-time
   "g_bookmark_file_get_modified_date_time
 
@@ -314,6 +397,29 @@
         (tapi/take-string-array ret (ffi/read length-out :size_t) :full))
       (finally
         (ffi/free length-out)))))
+
+(defn get-visited
+  "g_bookmark_file_get_visited
+
+  (self, uri: utf8) -> time_t
+
+  Deprecated since GLib 2.66. Use
+  glib.bookmark-file/get-visited-date-time instead, as `time_t` is
+  deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri]
+  (tapi/deprecated! "glib.bookmark-file/get-visited (g_bookmark_file_get_visited) is deprecated since GLib 2.66. Use glib.bookmark-file/get-visited-date-time instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/get-visited" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/get-visited" "uri" :string "utf8" uri))
+  (let [err (ffi/alloc :pointer)]
+    (try
+      (let [ret (obj/keep-alive (c-g-bookmark-file-get-visited (boxed/ptr self) uri err) self)]
+        (tapi/check-error! err)
+        ret)
+      (finally
+        (ffi/free err)))))
 
 (defn get-visited-date-time
   "g_bookmark_file_get_visited_date_time
@@ -508,6 +614,25 @@
       (finally
         (ffi/free err)))))
 
+(defn set-added!
+  "g_bookmark_file_set_added
+
+  (self, uri: utf8, added: time_t) -> none
+
+  Deprecated since GLib 2.66. Use glib.bookmark-file/set-added-date-time!
+  instead, as `time_t` is deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri added]
+  (tapi/deprecated! "glib.bookmark-file/set-added! (g_bookmark_file_set_added) is deprecated since GLib 2.66. Use glib.bookmark-file/set-added-date-time! instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/set-added!" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/set-added!" "uri" :string "utf8" uri))
+  (when-not (and (integer? added) (<= -9223372036854775808 added 9223372036854775807))
+    (tapi/bad-argument! "glib.bookmark-file/set-added!" "added" :integer "time_t" added -9223372036854775808 9223372036854775807))
+  (c-g-bookmark-file-set-added (boxed/ptr self) uri added)
+  self)
+
 (defn set-added-date-time!
   "g_bookmark_file_set_added_date_time
 
@@ -521,6 +646,36 @@
     (tapi/bad-argument! "glib.bookmark-file/set-added-date-time!" "added" :not-nil "GLib.DateTime" added))
   (obj/keep-alive (c-g-bookmark-file-set-added-date-time (boxed/ptr self) uri (boxed/ptr added)) added)
   self)
+
+(defn set-app-info
+  "g_bookmark_file_set_app_info
+
+  (self, uri: utf8, name: utf8, exec: utf8, count: gint, stamp: time_t) -> gboolean
+
+  Deprecated since GLib 2.66. Use glib.bookmark-file/set-application-info
+  instead, as `time_t` is deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri name exec count stamp]
+  (tapi/deprecated! "glib.bookmark-file/set-app-info (g_bookmark_file_set_app_info) is deprecated since GLib 2.66. Use glib.bookmark-file/set-application-info instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/set-app-info" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/set-app-info" "uri" :string "utf8" uri))
+  (when-not (string? name)
+    (tapi/bad-argument! "glib.bookmark-file/set-app-info" "name" :string "utf8" name))
+  (when-not (string? exec)
+    (tapi/bad-argument! "glib.bookmark-file/set-app-info" "exec" :string "utf8" exec))
+  (when-not (and (integer? count) (<= -2147483648 count 2147483647))
+    (tapi/bad-argument! "glib.bookmark-file/set-app-info" "count" :integer "gint" count -2147483648 2147483647))
+  (when-not (and (integer? stamp) (<= -9223372036854775808 stamp 9223372036854775807))
+    (tapi/bad-argument! "glib.bookmark-file/set-app-info" "stamp" :integer "time_t" stamp -9223372036854775808 9223372036854775807))
+  (let [err (ffi/alloc :pointer)]
+    (try
+      (let [ret (obj/keep-alive (c-g-bookmark-file-set-app-info (boxed/ptr self) uri name exec count stamp err) self)]
+        (tapi/check-error! err)
+        (tapi/gboolean->bool ret))
+      (finally
+        (ffi/free err)))))
 
 (defn set-application-info
   "g_bookmark_file_set_application_info
@@ -615,6 +770,26 @@
   (c-g-bookmark-file-set-mime-type (boxed/ptr self) uri mime-type)
   self)
 
+(defn set-modified!
+  "g_bookmark_file_set_modified
+
+  (self, uri: utf8, modified: time_t) -> none
+
+  Deprecated since GLib 2.66. Use
+  glib.bookmark-file/set-modified-date-time! instead, as `time_t` is
+  deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri modified]
+  (tapi/deprecated! "glib.bookmark-file/set-modified! (g_bookmark_file_set_modified) is deprecated since GLib 2.66. Use glib.bookmark-file/set-modified-date-time! instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/set-modified!" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/set-modified!" "uri" :string "utf8" uri))
+  (when-not (and (integer? modified) (<= -9223372036854775808 modified 9223372036854775807))
+    (tapi/bad-argument! "glib.bookmark-file/set-modified!" "modified" :integer "time_t" modified -9223372036854775808 9223372036854775807))
+  (c-g-bookmark-file-set-modified (boxed/ptr self) uri modified)
+  self)
+
 (defn set-modified-date-time!
   "g_bookmark_file_set_modified_date_time
 
@@ -641,6 +816,26 @@
   (when-not (string? title)
     (tapi/bad-argument! "glib.bookmark-file/set-title!" "title" :string "utf8" title))
   (tapi/call-with-cstring uri (fn [uri-p] (c-g-bookmark-file-set-title (boxed/ptr self) uri-p title)))
+  self)
+
+(defn set-visited!
+  "g_bookmark_file_set_visited
+
+  (self, uri: utf8, visited: time_t) -> none
+
+  Deprecated since GLib 2.66. Use
+  glib.bookmark-file/set-visited-date-time! instead, as `time_t` is
+  deprecated due to the year 2038 problem."
+  {:deprecated "2.66"}
+  [self uri visited]
+  (tapi/deprecated! "glib.bookmark-file/set-visited! (g_bookmark_file_set_visited) is deprecated since GLib 2.66. Use glib.bookmark-file/set-visited-date-time! instead, as `time_t` is deprecated due to the year 2038 problem.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.bookmark-file/set-visited!" "self" :not-nil "GLib.BookmarkFile" self))
+  (when-not (string? uri)
+    (tapi/bad-argument! "glib.bookmark-file/set-visited!" "uri" :string "utf8" uri))
+  (when-not (and (integer? visited) (<= -9223372036854775808 visited 9223372036854775807))
+    (tapi/bad-argument! "glib.bookmark-file/set-visited!" "visited" :integer "time_t" visited -9223372036854775808 9223372036854775807))
+  (c-g-bookmark-file-set-visited (boxed/ptr self) uri visited)
   self)
 
 (defn set-visited-date-time!

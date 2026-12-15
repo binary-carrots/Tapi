@@ -42,6 +42,7 @@
 (ffi/defcfn ^:private c-g-unichar-type "g_unichar_type" [:uint32] :int)
 (ffi/defcfn ^:private c-g-unichar-validate "g_unichar_validate" [:uint32] :int)
 (ffi/defcfn ^:private c-g-unichar-xdigit-value "g_unichar_xdigit_value" [:uint32] :int)
+(ffi/defcfn ^:private c-g-unicode-canonical-decomposition "g_unicode_canonical_decomposition" [:uint32 :size_t] :uint32)
 (ffi/defcfn ^:private c-g-unicode-script-from-iso15924 "g_unicode_script_from_iso15924" [:uint32] :int)
 (ffi/defcfn ^:private c-g-unicode-script-to-iso15924 "g_unicode_script_to_iso15924" [:int] :uint32)
 (ffi/defcfn ^:private c-g-utf16-to-ucs4 "g_utf16_to_ucs4" [:pointer :long :pointer :pointer :pointer] :uint32)
@@ -398,6 +399,22 @@
   (when-not (and (integer? c) (<= 0 c 4294967295))
     (tapi/bad-argument! "glib.functions.unicode/unichar-xdigit-value" "c" :integer "gunichar" c 0 4294967295))
   (c-g-unichar-xdigit-value c))
+
+(defn unicode-canonical-decomposition
+  "g_unicode_canonical_decomposition
+
+  (ch: gunichar, result_len: gsize) -> gunichar
+
+  Deprecated since GLib 2.30. Use the more flexible
+  g_unichar_fully_decompose() instead."
+  {:deprecated "2.30"}
+  [ch result-len]
+  (tapi/deprecated! "glib.functions.unicode/unicode-canonical-decomposition (g_unicode_canonical_decomposition) is deprecated since GLib 2.30. Use the more flexible g_unichar_fully_decompose() instead.")
+  (when-not (and (integer? ch) (<= 0 ch 4294967295))
+    (tapi/bad-argument! "glib.functions.unicode/unicode-canonical-decomposition" "ch" :integer "gunichar" ch 0 4294967295))
+  (when-not (and (integer? result-len) (<= 0 result-len 18446744073709551615))
+    (tapi/bad-argument! "glib.functions.unicode/unicode-canonical-decomposition" "result-len" :integer "gsize" result-len 0 18446744073709551615))
+  (c-g-unicode-canonical-decomposition ch result-len))
 
 (defn unicode-script-from-iso15924
   "g_unicode_script_from_iso15924

@@ -13,12 +13,17 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.vfunc :as vfunc]
+            [gio.enums]
             [gio.errors]))
 
 (ffi/defcfn ^:private c-g-tls-client-connection-get-type "g_tls_client_connection_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-tls-client-connection-copy-session-state "g_tls_client_connection_copy_session_state" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-tls-client-connection-get-server-identity "g_tls_client_connection_get_server_identity" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-tls-client-connection-get-use-ssl3 "g_tls_client_connection_get_use_ssl3" [:pointer] :int)
+(ffi/defcfn ^:private c-g-tls-client-connection-get-validation-flags "g_tls_client_connection_get_validation_flags" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-tls-client-connection-set-server-identity "g_tls_client_connection_set_server_identity" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-tls-client-connection-set-use-ssl3 "g_tls_client_connection_set_use_ssl3" [:pointer :int] :void)
+(ffi/defcfn ^:private c-g-tls-client-connection-set-validation-flags "g_tls_client_connection_set_validation_flags" [:pointer :uint] :void)
 (ffi/defcfn ^:private c-g-tls-client-connection-new "g_tls_client_connection_new" [:pointer :pointer :pointer] :pointer)
 
 (def ^:private tc-g-socket-connectable (obj/type-check :GSocketConnectable "Gio.SocketConnectable"))
@@ -55,6 +60,34 @@
       (tapi/bad-argument! "gio.tls-client-connection/server-identity" "self" :type "GTlsClientConnection" self))
     (own/acquire (c-g-tls-client-connection-get-server-identity self-ptr))))
 
+(defn use-ssl3?
+  "g_tls_client_connection_get_use_ssl3
+
+  (self) -> gboolean
+
+  Deprecated since Gio 2.56. SSL 3.0 is insecure."
+  {:deprecated "2.56"}
+  [self]
+  (tapi/deprecated! "gio.tls-client-connection/use-ssl3? (g_tls_client_connection_get_use_ssl3) is deprecated since Gio 2.56. SSL 3.0 is insecure.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-client-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-client-connection/use-ssl3?" "self" :type "GTlsClientConnection" self))
+    (tapi/gboolean->bool (c-g-tls-client-connection-get-use-ssl3 self-ptr))))
+
+(defn validation-flags
+  "g_tls_client_connection_get_validation_flags
+
+  (self) -> TlsCertificateFlags
+
+  Deprecated since Gio 2.72. Do not attempt to ignore validation errors."
+  {:deprecated "2.72"}
+  [self]
+  (tapi/deprecated! "gio.tls-client-connection/validation-flags (g_tls_client_connection_get_validation_flags) is deprecated since Gio 2.72. Do not attempt to ignore validation errors.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-client-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-client-connection/validation-flags" "self" :type "GTlsClientConnection" self))
+    (tapi/flags-> gio.enums/tls-certificate-flags (c-g-tls-client-connection-get-validation-flags self-ptr))))
+
 (defn set-server-identity!
   "g_tls_client_connection_set_server_identity
 
@@ -67,6 +100,36 @@
     (when (nil? identity-ptr)
       (tapi/bad-argument! "gio.tls-client-connection/set-server-identity!" "identity" :type "GSocketConnectable" identity))
     (obj/keep-alive (c-g-tls-client-connection-set-server-identity self-ptr identity-ptr) identity)
+    self))
+
+(defn set-use-ssl3!
+  "g_tls_client_connection_set_use_ssl3
+
+  (self, use_ssl3: gboolean) -> none
+
+  Deprecated since Gio 2.56. SSL 3.0 is insecure."
+  {:deprecated "2.56"}
+  [self use-ssl3]
+  (tapi/deprecated! "gio.tls-client-connection/set-use-ssl3! (g_tls_client_connection_set_use_ssl3) is deprecated since Gio 2.56. SSL 3.0 is insecure.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-client-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-client-connection/set-use-ssl3!" "self" :type "GTlsClientConnection" self))
+    (c-g-tls-client-connection-set-use-ssl3 self-ptr (tapi/->gboolean use-ssl3))
+    self))
+
+(defn set-validation-flags!
+  "g_tls_client_connection_set_validation_flags
+
+  (self, flags: TlsCertificateFlags) -> none
+
+  Deprecated since Gio 2.72. Do not attempt to ignore validation errors."
+  {:deprecated "2.72"}
+  [self flags]
+  (tapi/deprecated! "gio.tls-client-connection/set-validation-flags! (g_tls_client_connection_set_validation_flags) is deprecated since Gio 2.72. Do not attempt to ignore validation errors.")
+  (let [self-ptr (obj/checked-ptr self tc-g-tls-client-connection)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.tls-client-connection/set-validation-flags!" "self" :type "GTlsClientConnection" self))
+    (c-g-tls-client-connection-set-validation-flags self-ptr (tapi/->flags gio.enums/tls-certificate-flags flags))
     self))
 
 (defn new

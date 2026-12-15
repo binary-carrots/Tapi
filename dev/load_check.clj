@@ -18,7 +18,7 @@
     (slurp f)))
 
 (defn- load-ns! [src]
-  (let [n (symbol (second (re-find #"(?m)^\(ns ([^\s)]+)" src)))]
+  (let [n (symbol (second (re-find #"(?m)^\(ns (?:\^\{[^}]*\} )?([^\s)]+)" src)))]
     (try (require n) nil
          (catch Throwable e [(str n ": " (ex-message e))]))))
 

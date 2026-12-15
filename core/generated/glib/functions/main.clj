@@ -15,6 +15,7 @@
 (ffi/defcfn ^:private c-g-source-get-type "g_source_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-child-watch-add-full "g_child_watch_add_full" [:int :int :pointer :pointer :pointer] :uint)
 (ffi/defcfn ^:private c-g-child-watch-source-new "g_child_watch_source_new" [:int] :pointer)
+(ffi/defcfn ^:private c-g-get-current-time "g_get_current_time" [:pointer] :void)
 (ffi/defcfn ^:private c-g-get-monotonic-time "g_get_monotonic_time" [] :int64)
 (ffi/defcfn ^:private c-g-get-monotonic-time-ns "g_get_monotonic_time_ns" [] :uint64)
 (ffi/defcfn ^:private c-g-get-real-time "g_get_real_time" [] :int64)
@@ -35,6 +36,12 @@
 (ffi/defcfn ^:private c-g-timeout-source-new "g_timeout_source_new" [:uint] :pointer)
 (ffi/defcfn ^:private c-g-timeout-source-new-ns "g_timeout_source_new_ns" [:uint64] :pointer)
 (ffi/defcfn ^:private c-g-timeout-source-new-seconds "g_timeout_source_new_seconds" [:uint] :pointer)
+
+(def ^:private rec-g-lib-time-val
+  (boxed/record-type "GTimeVal" 0
+                     (ffi/layout [:struct [[:tv-sec :long] [:tv-usec :long]]])
+                     {:tv-sec {:kind :number :ffi :long :path :tv-sec :writable? true}
+                      :tv-usec {:kind :number :ffi :long :path :tv-usec :writable? true}}))
 
 (def ^:private cb-g-lib-child-watch-func
   (callback/cb {:type "GLib.ChildWatchFunc"
@@ -77,6 +84,21 @@
   (when-not (and (integer? pid) (<= -2147483648 pid 2147483647))
     (tapi/bad-argument! "glib.functions.main/child-watch-source-new" "pid" :integer "Pid" pid -2147483648 2147483647))
   (boxed/adopt (c-g-source-get-type) (c-g-child-watch-source-new pid)))
+
+(defn get-current-time!
+  "g_get_current_time
+
+  (result: TimeVal) -> none
+
+  Deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use
+  glib.functions.main/real-time instead."
+  {:deprecated "2.62"}
+  [result]
+  (tapi/deprecated! "glib.functions.main/get-current-time! (g_get_current_time) is deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use glib.functions.main/real-time instead.")
+  (when (nil? result)
+    (tapi/bad-argument! "glib.functions.main/get-current-time!" "result" :not-nil "GLib.TimeVal" result))
+  (obj/keep-alive (boxed/call-with rec-g-lib-time-val result (fn [result-p] (c-g-get-current-time result-p))) result)
+  nil)
 
 (defn monotonic-time
   "g_get_monotonic_time

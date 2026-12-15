@@ -27,7 +27,7 @@
 
 (defn- no-arg-make [src]
   (when (re-find #"(?s)\n\(defn new\n  \"[^\"]*\"\n  \[\]" src)
-    (let [n (symbol (second (re-find #"(?m)^\(ns ([^\s)]+)" src)))]
+    (let [n (symbol (second (re-find #"(?m)^\(ns (?:\^\{[^}]*\} )?([^\s)]+)" src)))]
       (require n)
       [n (some-> (ns-resolve n 'gtype) deref) (ns-resolve n 'new)])))
 

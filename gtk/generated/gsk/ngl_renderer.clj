@@ -9,9 +9,12 @@
   gsk.renderer, gobject.object"
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
-            [tapi.object :as obj]))
+            [tapi.core :as tapi]
+            [tapi.object :as obj]
+            [tapi.ownership :as own]))
 
 (ffi/defcfn ^:private c-gsk-ngl-renderer-get-type "gsk_ngl_renderer_get_type" [] :size_t)
+(ffi/defcfn ^:private c-gsk-ngl-renderer-new "gsk_ngl_renderer_new" [] :pointer)
 
 (defn gtype
   "The GType of  (gsk_ngl_renderer_get_type),
@@ -20,4 +23,15 @@
   (c-gsk-ngl-renderer-get-type))
 
 (obj/final-type! :GskNglRenderer)
+
+(defn new
+  "gsk_ngl_renderer_new
+
+  () -> Renderer
+
+  Deprecated since Gsk 4.18. Use gsk.gl-renderer/new."
+  {:deprecated "4.18"}
+  []
+  (tapi/deprecated! "gsk.ngl-renderer/new (gsk_ngl_renderer_new) is deprecated since Gsk 4.18. Use gsk.gl-renderer/new.")
+  (own/adopt (c-gsk-ngl-renderer-new)))
 

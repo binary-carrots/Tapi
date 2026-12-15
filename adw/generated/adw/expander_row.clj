@@ -20,11 +20,13 @@
 
 (ffi/defcfn ^:private c-adw-expander-row-get-type "adw_expander_row_get_type" [] :size_t)
 (ffi/defcfn ^:private c-adw-expander-row-new "adw_expander_row_new" [] :pointer)
+(ffi/defcfn ^:private c-adw-expander-row-add-action "adw_expander_row_add_action" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-expander-row-add-prefix "adw_expander_row_add_prefix" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-expander-row-add-row "adw_expander_row_add_row" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-expander-row-add-suffix "adw_expander_row_add_suffix" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-expander-row-get-enable-expansion "adw_expander_row_get_enable_expansion" [:pointer] :int)
 (ffi/defcfn ^:private c-adw-expander-row-get-expanded "adw_expander_row_get_expanded" [:pointer] :int)
+(ffi/defcfn ^:private c-adw-expander-row-get-icon-name "adw_expander_row_get_icon_name" [:pointer] :string)
 (ffi/defcfn ^:private c-adw-expander-row-get-show-enable-switch "adw_expander_row_get_show_enable_switch" [:pointer] :int)
 (ffi/defcfn ^:private c-adw-expander-row-get-subtitle "adw_expander_row_get_subtitle" [:pointer] :string)
 (ffi/defcfn ^:private c-adw-expander-row-get-subtitle-lines "adw_expander_row_get_subtitle_lines" [:pointer] :int)
@@ -32,6 +34,7 @@
 (ffi/defcfn ^:private c-adw-expander-row-remove "adw_expander_row_remove" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-expander-row-set-enable-expansion "adw_expander_row_set_enable_expansion" [:pointer :int] :void)
 (ffi/defcfn ^:private c-adw-expander-row-set-expanded "adw_expander_row_set_expanded" [:pointer :int] :void)
+(ffi/defcfn ^:private c-adw-expander-row-set-icon-name "adw_expander_row_set_icon_name" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-adw-expander-row-set-show-enable-switch "adw_expander_row_set_show_enable_switch" [:pointer :int] :void)
 (ffi/defcfn ^:private c-adw-expander-row-set-subtitle "adw_expander_row_set_subtitle" [:pointer :string] :void)
 (ffi/defcfn ^:private c-adw-expander-row-set-subtitle-lines "adw_expander_row_set_subtitle_lines" [:pointer :int] :void)
@@ -52,6 +55,25 @@
   () -> Gtk.Widget"
   []
   (own/sink (c-adw-expander-row-new)))
+
+(defn add-action!
+  "adw_expander_row_add_action
+
+  (self, widget: Gtk.Widget) -> none
+
+  Deprecated since Adw 1.4. Use adw.expander-row/add-suffix! to add a
+  suffix."
+  {:deprecated "1.4"}
+  [self widget]
+  (tapi/deprecated! "adw.expander-row/add-action! (adw_expander_row_add_action) is deprecated since Adw 1.4. Use adw.expander-row/add-suffix! to add a suffix.")
+  (let [self-ptr (obj/checked-ptr self tc-adw-expander-row)
+        widget-ptr (obj/checked-ptr widget tc-gtk-widget)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "adw.expander-row/add-action!" "self" :type "AdwExpanderRow" self))
+    (when (nil? widget-ptr)
+      (tapi/bad-argument! "adw.expander-row/add-action!" "widget" :type "GtkWidget" widget))
+    (obj/keep-alive (c-adw-expander-row-add-action self-ptr widget-ptr) widget)
+    self))
 
 (defn add-prefix!
   "adw_expander_row_add_prefix
@@ -114,6 +136,21 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "adw.expander-row/expanded?" "self" :type "AdwExpanderRow" self))
     (tapi/gboolean->bool (c-adw-expander-row-get-expanded self-ptr))))
+
+(defn icon-name
+  "adw_expander_row_get_icon_name
+
+  (self) -> utf8
+
+  Deprecated since Adw 1.3. Use adw.expander-row/add-prefix! to add an
+  icon."
+  {:deprecated "1.3"}
+  [self]
+  (tapi/deprecated! "adw.expander-row/icon-name (adw_expander_row_get_icon_name) is deprecated since Adw 1.3. Use adw.expander-row/add-prefix! to add an icon.")
+  (let [self-ptr (obj/checked-ptr self tc-adw-expander-row)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "adw.expander-row/icon-name" "self" :type "AdwExpanderRow" self))
+    (c-adw-expander-row-get-icon-name self-ptr)))
 
 (defn show-enable-switch?
   "adw_expander_row_get_show_enable_switch
@@ -189,6 +226,24 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "adw.expander-row/set-expanded!" "self" :type "AdwExpanderRow" self))
     (c-adw-expander-row-set-expanded self-ptr (tapi/->gboolean expanded))
+    self))
+
+(defn set-icon-name!
+  "adw_expander_row_set_icon_name
+
+  (self, icon_name: utf8) -> none
+
+  Deprecated since Adw 1.3. Use adw.expander-row/add-prefix! to add an
+  icon."
+  {:deprecated "1.3"}
+  [self icon-name]
+  (tapi/deprecated! "adw.expander-row/set-icon-name! (adw_expander_row_set_icon_name) is deprecated since Adw 1.3. Use adw.expander-row/add-prefix! to add an icon.")
+  (let [self-ptr (obj/checked-ptr self tc-adw-expander-row)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "adw.expander-row/set-icon-name!" "self" :type "AdwExpanderRow" self))
+    (when-not (or (nil? icon-name) (string? icon-name))
+      (tapi/bad-argument! "adw.expander-row/set-icon-name!" "icon-name" :string-or-nil "utf8" icon-name))
+    (tapi/call-with-cstring icon-name (fn [icon-name-p] (c-adw-expander-row-set-icon-name self-ptr icon-name-p)))
     self))
 
 (defn set-show-enable-switch!

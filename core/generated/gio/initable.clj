@@ -50,4 +50,5 @@
              (ffi/free err))))))))
 
 ;; Skipped (not generated yet):
+;;   g_initable_newv -- marshalling not implemented: array
 ;;   GInitableIface.init -- virtual function not implemented: it reports a GError

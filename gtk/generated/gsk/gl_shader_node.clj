@@ -8,9 +8,20 @@
   Inherits from (their functions also take this type's handles):
   gsk.render-node"
   (:refer-clojure :exclude [])
-  (:require [jolt.ffi :as ffi]))
+  (:require [jolt.ffi :as ffi]
+            [tapi.core :as tapi]
+            [tapi.boxed :as boxed]
+            [tapi.object :as obj]
+            [tapi.ownership :as own]))
 
+(ffi/defcfn ^:private c-g-bytes-get-type "g_bytes_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gsk-gl-shader-node-get-type "gsk_gl_shader_node_get_type" [] :size_t)
+(ffi/defcfn ^:private c-gsk-gl-shader-node-get-args "gsk_gl_shader_node_get_args" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gsk-gl-shader-node-get-child "gsk_gl_shader_node_get_child" [:pointer :uint] :pointer)
+(ffi/defcfn ^:private c-gsk-gl-shader-node-get-n-children "gsk_gl_shader_node_get_n_children" [:pointer] :uint)
+(ffi/defcfn ^:private c-gsk-gl-shader-node-get-shader "gsk_gl_shader_node_get_shader" [:pointer] :pointer)
+
+(def ^:private tc-gsk-gl-shader-node (obj/type-check :GskGLShaderNode "Gsk.GLShaderNode"))
 
 (defn gtype
   "The GType of GskGLShaderNode (gsk_gl_shader_node_get_type),
@@ -18,3 +29,69 @@
   []
   (c-gsk-gl-shader-node-get-type))
 
+(defn args
+  "gsk_gl_shader_node_get_args
+
+  (self) -> GLib.Bytes
+
+  Deprecated since Gsk 4.16. GTK's new Vulkan-focused rendering does not
+  support this feature. Use gtk.gl-area
+  (https://docs.gtk.org/gtk4/class.GLArea.html) for OpenGL rendering."
+  {:deprecated "4.16"}
+  [self]
+  (tapi/deprecated! "gsk.gl-shader-node/args (gsk_gl_shader_node_get_args) is deprecated since Gsk 4.16. GTK's new Vulkan-focused rendering does not support this feature. Use gtk.gl-area (https://docs.gtk.org/gtk4/class.GLArea.html) for OpenGL rendering.")
+  (let [self-ptr (obj/checked-ptr self tc-gsk-gl-shader-node)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gsk.gl-shader-node/args" "self" :type "GskGLShaderNode" self))
+    (boxed/copy (c-g-bytes-get-type) (obj/keep-alive (c-gsk-gl-shader-node-get-args self-ptr) self))))
+
+(defn get-child
+  "gsk_gl_shader_node_get_child
+
+  (self, idx: guint) -> RenderNode
+
+  Deprecated since Gsk 4.16. GTK's new Vulkan-focused rendering does not
+  support this feature. Use gtk.gl-area
+  (https://docs.gtk.org/gtk4/class.GLArea.html) for OpenGL rendering."
+  {:deprecated "4.16"}
+  [self idx]
+  (tapi/deprecated! "gsk.gl-shader-node/get-child (gsk_gl_shader_node_get_child) is deprecated since Gsk 4.16. GTK's new Vulkan-focused rendering does not support this feature. Use gtk.gl-area (https://docs.gtk.org/gtk4/class.GLArea.html) for OpenGL rendering.")
+  (let [self-ptr (obj/checked-ptr self tc-gsk-gl-shader-node)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gsk.gl-shader-node/get-child" "self" :type "GskGLShaderNode" self))
+    (when-not (and (integer? idx) (<= 0 idx 4294967295))
+      (tapi/bad-argument! "gsk.gl-shader-node/get-child" "idx" :integer "guint" idx 0 4294967295))
+    (obj/keep-alive (c-gsk-gl-shader-node-get-child self-ptr idx) self)))
+
+(defn n-children
+  "gsk_gl_shader_node_get_n_children
+
+  (self) -> guint
+
+  Deprecated since Gsk 4.16. GTK's new Vulkan-focused rendering does not
+  support this feature. Use gtk.gl-area
+  (https://docs.gtk.org/gtk4/class.GLArea.html) for OpenGL rendering."
+  {:deprecated "4.16"}
+  [self]
+  (tapi/deprecated! "gsk.gl-shader-node/n-children (gsk_gl_shader_node_get_n_children) is deprecated since Gsk 4.16. GTK's new Vulkan-focused rendering does not support this feature. Use gtk.gl-area (https://docs.gtk.org/gtk4/class.GLArea.html) for OpenGL rendering.")
+  (let [self-ptr (obj/checked-ptr self tc-gsk-gl-shader-node)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gsk.gl-shader-node/n-children" "self" :type "GskGLShaderNode" self))
+    (obj/keep-alive (c-gsk-gl-shader-node-get-n-children self-ptr) self)))
+
+(defn shader
+  "gsk_gl_shader_node_get_shader
+
+  (self) -> GLShader
+
+  Deprecated since Gsk 4.16."
+  {:deprecated "4.16"}
+  [self]
+  (tapi/deprecated! "gsk.gl-shader-node/shader (gsk_gl_shader_node_get_shader) is deprecated since Gsk 4.16.")
+  (let [self-ptr (obj/checked-ptr self tc-gsk-gl-shader-node)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gsk.gl-shader-node/shader" "self" :type "GskGLShaderNode" self))
+    (own/acquire (obj/keep-alive (c-gsk-gl-shader-node-get-shader self-ptr) self))))
+
+;; Skipped (not generated yet):
+;;   gsk_gl_shader_node_new -- marshalling not implemented: array

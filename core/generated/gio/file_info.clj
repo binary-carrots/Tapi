@@ -48,6 +48,7 @@
 (ffi/defcfn ^:private c-g-file-info-get-is-hidden "g_file_info_get_is_hidden" [:pointer] :int)
 (ffi/defcfn ^:private c-g-file-info-get-is-symlink "g_file_info_get_is_symlink" [:pointer] :int)
 (ffi/defcfn ^:private c-g-file-info-get-modification-date-time "g_file_info_get_modification_date_time" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-file-info-get-modification-time "g_file_info_get_modification_time" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-file-info-get-name "g_file_info_get_name" [:pointer] :string)
 (ffi/defcfn ^:private c-g-file-info-get-size "g_file_info_get_size" [:pointer] :int64)
 (ffi/defcfn ^:private c-g-file-info-get-sort-order "g_file_info_get_sort_order" [:pointer] :int32)
@@ -80,6 +81,7 @@
 (ffi/defcfn ^:private c-g-file-info-set-is-hidden "g_file_info_set_is_hidden" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-file-info-set-is-symlink "g_file_info_set_is_symlink" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-file-info-set-modification-date-time "g_file_info_set_modification_date_time" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-file-info-set-modification-time "g_file_info_set_modification_time" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-file-info-set-name "g_file_info_set_name" [:pointer :string] :void)
 (ffi/defcfn ^:private c-g-file-info-set-size "g_file_info_set_size" [:pointer :int64] :void)
 (ffi/defcfn ^:private c-g-file-info-set-sort-order "g_file_info_set_sort_order" [:pointer :int32] :void)
@@ -90,6 +92,12 @@
 (def ^:private tc-g-file-info (obj/type-check :GFileInfo "Gio.FileInfo"))
 (def ^:private tc-g-icon (obj/type-check :GIcon "Gio.Icon"))
 (def ^:private tc-g-object (obj/type-check :GObject "GObject.Object"))
+
+(def ^:private rec-g-lib-time-val
+  (boxed/record-type "GTimeVal" 0
+                     (ffi/layout [:struct [[:tv-sec :long] [:tv-usec :long]]])
+                     {:tv-sec {:kind :number :ffi :long :path :tv-sec :writable? true}
+                      :tv-usec {:kind :number :ffi :long :path :tv-usec :writable? true}}))
 
 (defn gtype
   "The GType of GFileInfo (g_file_info_get_type),
@@ -445,6 +453,23 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gio.file-info/modification-date-time" "self" :type "GFileInfo" self))
     (boxed/adopt (c-g-date-time-get-type) (obj/keep-alive (c-g-file-info-get-modification-date-time self-ptr) self))))
+
+(defn get-modification-time
+  "g_file_info_get_modification_time
+
+  (self, result: GLib.TimeVal) -> none
+
+  Deprecated since Gio 2.62. Use gio.file-info/modification-date-time
+  instead, as glib.time-val is deprecated due to the year 2038 problem."
+  {:deprecated "2.62"}
+  [self]
+  (tapi/deprecated! "gio.file-info/get-modification-time (g_file_info_get_modification_time) is deprecated since Gio 2.62. Use gio.file-info/modification-date-time instead, as glib.time-val is deprecated due to the year 2038 problem.")
+  (let [self-ptr (obj/checked-ptr self tc-g-file-info)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.file-info/get-modification-time" "self" :type "GFileInfo" self))
+    (let [result-out (boxed/alloc rec-g-lib-time-val)]
+      (obj/keep-alive (c-g-file-info-get-modification-time self-ptr (boxed/ptr result-out)) self)
+      result-out)))
 
 (defn name
   "g_file_info_get_name
@@ -855,6 +880,25 @@
     (when (nil? mtime)
       (tapi/bad-argument! "gio.file-info/set-modification-date-time!" "mtime" :not-nil "GLib.DateTime" mtime))
     (obj/keep-alive (c-g-file-info-set-modification-date-time self-ptr (boxed/ptr mtime)) mtime)
+    self))
+
+(defn set-modification-time!
+  "g_file_info_set_modification_time
+
+  (self, mtime: GLib.TimeVal) -> none
+
+  Deprecated since Gio 2.62. Use
+  gio.file-info/set-modification-date-time! instead, as glib.time-val is
+  deprecated due to the year 2038 problem."
+  {:deprecated "2.62"}
+  [self mtime]
+  (tapi/deprecated! "gio.file-info/set-modification-time! (g_file_info_set_modification_time) is deprecated since Gio 2.62. Use gio.file-info/set-modification-date-time! instead, as glib.time-val is deprecated due to the year 2038 problem.")
+  (let [self-ptr (obj/checked-ptr self tc-g-file-info)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.file-info/set-modification-time!" "self" :type "GFileInfo" self))
+    (when (nil? mtime)
+      (tapi/bad-argument! "gio.file-info/set-modification-time!" "mtime" :not-nil "GLib.TimeVal" mtime))
+    (obj/keep-alive (boxed/call-with rec-g-lib-time-val mtime (fn [mtime-p] (c-g-file-info-set-modification-time self-ptr mtime-p))) mtime)
     self))
 
 (defn set-name!

@@ -22,6 +22,7 @@
 (ffi/defcfn ^:private c-gdk-gl-context-get-display "gdk_gl_context_get_display" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-gl-context-get-forward-compatible "gdk_gl_context_get_forward_compatible" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-gl-context-get-required-version "gdk_gl_context_get_required_version" [:pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-gdk-gl-context-get-shared-context "gdk_gl_context_get_shared_context" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-gl-context-get-surface "gdk_gl_context_get_surface" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-gl-context-get-use-es "gdk_gl_context_get_use_es" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-gl-context-get-version "gdk_gl_context_get_version" [:pointer :pointer :pointer] :void)
@@ -33,6 +34,7 @@
 (ffi/defcfn ^:private c-gdk-gl-context-set-debug-enabled "gdk_gl_context_set_debug_enabled" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gdk-gl-context-set-forward-compatible "gdk_gl_context_set_forward_compatible" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gdk-gl-context-set-required-version "gdk_gl_context_set_required_version" [:pointer :int :int] :void)
+(ffi/defcfn ^:private c-gdk-gl-context-set-use-es "gdk_gl_context_set_use_es" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gdk-gl-context-clear-current "gdk_gl_context_clear_current" [] :void)
 (ffi/defcfn ^:private c-gdk-gl-context-get-current "gdk_gl_context_get_current" [] :pointer)
 
@@ -110,6 +112,21 @@
         (finally
           (ffi/free major-out)
           (ffi/free minor-out))))))
+
+(defn shared-context
+  "gdk_gl_context_get_shared_context
+
+  (self) -> GLContext
+
+  Deprecated since Gdk 4.4. Use gdk.gl-context/is-shared? to check if
+  contexts can be shared."
+  {:deprecated "4.4"}
+  [self]
+  (tapi/deprecated! "gdk.gl-context/shared-context (gdk_gl_context_get_shared_context) is deprecated since Gdk 4.4. Use gdk.gl-context/is-shared? to check if contexts can be shared.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-gl-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.gl-context/shared-context" "self" :type "GdkGLContext" self))
+    (own/acquire (c-gdk-gl-context-get-shared-context self-ptr))))
 
 (defn surface
   "gdk_gl_context_get_surface
@@ -244,6 +261,23 @@
     (when-not (and (integer? minor) (<= -2147483648 minor 2147483647))
       (tapi/bad-argument! "gdk.gl-context/set-required-version!" "minor" :integer "gint" minor -2147483648 2147483647))
     (c-gdk-gl-context-set-required-version self-ptr major minor)
+    self))
+
+(defn set-use-es!
+  "gdk_gl_context_set_use_es
+
+  (self, use_es: gint) -> none
+
+  Deprecated since Gdk 4.6."
+  {:deprecated "4.6"}
+  [self use-es]
+  (tapi/deprecated! "gdk.gl-context/set-use-es! (gdk_gl_context_set_use_es) is deprecated since Gdk 4.6.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-gl-context)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.gl-context/set-use-es!" "self" :type "GdkGLContext" self))
+    (when-not (and (integer? use-es) (<= -2147483648 use-es 2147483647))
+      (tapi/bad-argument! "gdk.gl-context/set-use-es!" "use-es" :integer "gint" use-es -2147483648 2147483647))
+    (c-gdk-gl-context-set-use-es self-ptr use-es)
     self))
 
 (defn clear-current!

@@ -33,11 +33,14 @@
 (ffi/defcfn ^:private c-gdk-display-get-name "gdk_display_get_name" [:pointer] :string)
 (ffi/defcfn ^:private c-gdk-display-get-primary-clipboard "gdk_display_get_primary_clipboard" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-display-get-setting "gdk_display_get_setting" [:pointer :string :pointer] :int)
+(ffi/defcfn ^:private c-gdk-display-get-startup-notification-id "gdk_display_get_startup_notification_id" [:pointer] :string)
 (ffi/defcfn ^:private c-gdk-display-is-closed "gdk_display_is_closed" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-display-is-composited "gdk_display_is_composited" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-display-is-rgba "gdk_display_is_rgba" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-display-list-seats "gdk_display_list_seats" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gdk-display-notify-startup-complete "gdk_display_notify_startup_complete" [:pointer :string] :void)
 (ffi/defcfn ^:private c-gdk-display-prepare-gl "gdk_display_prepare_gl" [:pointer :pointer] :int)
+(ffi/defcfn ^:private c-gdk-display-put-event "gdk_display_put_event" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gdk-display-supports-input-shapes "gdk_display_supports_input_shapes" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-display-supports-shadow-width "gdk_display_supports_shadow_width" [:pointer] :int)
 (ffi/defcfn ^:private c-gdk-display-sync "gdk_display_sync" [:pointer] :void)
@@ -214,6 +217,20 @@
       (tapi/bad-argument! "gdk.display/get-setting" "value" :not-nil "GObject.Value" value))
     (tapi/gboolean->bool (obj/keep-alive (c-gdk-display-get-setting self-ptr name (boxed/ptr value)) self value))))
 
+(defn startup-notification-id
+  "gdk_display_get_startup_notification_id
+
+  (self) -> utf8
+
+  Deprecated since Gdk 4.10."
+  {:deprecated "4.10"}
+  [self]
+  (tapi/deprecated! "gdk.display/startup-notification-id (gdk_display_get_startup_notification_id) is deprecated since Gdk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-display)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.display/startup-notification-id" "self" :type "GdkDisplay" self))
+    (obj/keep-alive (c-gdk-display-get-startup-notification-id self-ptr) self)))
+
 (defn is-closed?
   "gdk_display_is_closed
 
@@ -254,6 +271,24 @@
       (tapi/bad-argument! "gdk.display/list-seats" "self" :type "GdkDisplay" self))
     (tapi/take-list (obj/keep-alive (c-gdk-display-list-seats self-ptr) self) :list :container (fn [e] (own/acquire e)))))
 
+(defn notify-startup-complete!
+  "gdk_display_notify_startup_complete
+
+  (self, startup_id: utf8) -> none
+
+  Deprecated since Gdk 4.10. Using gdk.toplevel/set-startup-id! is
+  sufficient."
+  {:deprecated "4.10"}
+  [self startup-id]
+  (tapi/deprecated! "gdk.display/notify-startup-complete! (gdk_display_notify_startup_complete) is deprecated since Gdk 4.10. Using gdk.toplevel/set-startup-id! is sufficient.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-display)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.display/notify-startup-complete!" "self" :type "GdkDisplay" self))
+    (when-not (string? startup-id)
+      (tapi/bad-argument! "gdk.display/notify-startup-complete!" "startup-id" :string "utf8" startup-id))
+    (c-gdk-display-notify-startup-complete self-ptr startup-id)
+    self))
+
 (defn prepare-gl
   "gdk_display_prepare_gl
 
@@ -269,6 +304,24 @@
           (tapi/gboolean->bool ret))
         (finally
           (ffi/free err))))))
+
+(defn put-event!
+  "gdk_display_put_event
+
+  (self, event: Event) -> none
+
+  Deprecated since Gdk 4.10. This function is only useful in very special
+  situations and should not be used by applications."
+  {:deprecated "4.10"}
+  [self event]
+  (tapi/deprecated! "gdk.display/put-event! (gdk_display_put_event) is deprecated since Gdk 4.10. This function is only useful in very special situations and should not be used by applications.")
+  (let [self-ptr (obj/checked-ptr self tc-gdk-display)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gdk.display/put-event!" "self" :type "GdkDisplay" self))
+    (when (nil? event)
+      (tapi/bad-argument! "gdk.display/put-event!" "event" :not-nil "Gdk.Event" event))
+    (c-gdk-display-put-event self-ptr event)
+    self))
 
 (defn supports-input-shapes
   "gdk_display_supports_input_shapes

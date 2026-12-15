@@ -24,6 +24,7 @@
 (ffi/defcfn ^:private c-gtk-file-filter-add-mime-type "gtk_file_filter_add_mime_type" [:pointer :string] :void)
 (ffi/defcfn ^:private c-gtk-file-filter-add-mime-types "gtk_file_filter_add_mime_types" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-file-filter-add-pattern "gtk_file_filter_add_pattern" [:pointer :string] :void)
+(ffi/defcfn ^:private c-gtk-file-filter-add-pixbuf-formats "gtk_file_filter_add_pixbuf_formats" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-file-filter-add-suffix "gtk_file_filter_add_suffix" [:pointer :string] :void)
 (ffi/defcfn ^:private c-gtk-file-filter-get-attributes "gtk_file_filter_get_attributes" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-file-filter-get-name "gtk_file_filter_get_name" [:pointer] :string)
@@ -93,6 +94,22 @@
     (when-not (string? pattern)
       (tapi/bad-argument! "gtk.file-filter/add-pattern!" "pattern" :string "utf8" pattern))
     (c-gtk-file-filter-add-pattern self-ptr pattern)
+    self))
+
+(defn add-pixbuf-formats!
+  "gtk_file_filter_add_pixbuf_formats
+
+  (self) -> none
+
+  Deprecated since Gtk 4.20. Use the api of your image loading framework
+  (e.g. glycin) to enumerate supported formats."
+  {:deprecated "4.20"}
+  [self]
+  (tapi/deprecated! "gtk.file-filter/add-pixbuf-formats! (gtk_file_filter_add_pixbuf_formats) is deprecated since Gtk 4.20. Use the api of your image loading framework (e.g. glycin) to enumerate supported formats.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-file-filter)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.file-filter/add-pixbuf-formats!" "self" :type "GtkFileFilter" self))
+    (c-gtk-file-filter-add-pixbuf-formats self-ptr)
     self))
 
 (defn add-suffix!

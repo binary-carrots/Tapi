@@ -23,12 +23,14 @@
 (ffi/defcfn ^:private c-gtk-picture-new-for-file "gtk_picture_new_for_file" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-picture-new-for-filename "gtk_picture_new_for_filename" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-picture-new-for-paintable "gtk_picture_new_for_paintable" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gtk-picture-new-for-pixbuf "gtk_picture_new_for_pixbuf" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-picture-new-for-resource "gtk_picture_new_for_resource" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-picture-get-alternative-text "gtk_picture_get_alternative_text" [:pointer] :string)
 (ffi/defcfn ^:private c-gtk-picture-get-can-shrink "gtk_picture_get_can_shrink" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-picture-get-content-fit "gtk_picture_get_content_fit" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-picture-get-file "gtk_picture_get_file" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-picture-get-isolate-contents "gtk_picture_get_isolate_contents" [:pointer] :int)
+(ffi/defcfn ^:private c-gtk-picture-get-keep-aspect-ratio "gtk_picture_get_keep_aspect_ratio" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-picture-get-paintable "gtk_picture_get_paintable" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-picture-set-alternative-text "gtk_picture_set_alternative_text" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-picture-set-can-shrink "gtk_picture_set_can_shrink" [:pointer :int] :void)
@@ -36,11 +38,14 @@
 (ffi/defcfn ^:private c-gtk-picture-set-file "gtk_picture_set_file" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-picture-set-filename "gtk_picture_set_filename" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-picture-set-isolate-contents "gtk_picture_set_isolate_contents" [:pointer :int] :void)
+(ffi/defcfn ^:private c-gtk-picture-set-keep-aspect-ratio "gtk_picture_set_keep_aspect_ratio" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-picture-set-paintable "gtk_picture_set_paintable" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-picture-set-pixbuf "gtk_picture_set_pixbuf" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-picture-set-resource "gtk_picture_set_resource" [:pointer :pointer] :void)
 
 (def ^:private tc-g-file (obj/type-check :GFile "Gio.File"))
 (def ^:private tc-gdk-paintable (obj/type-check :GdkPaintable "Gdk.Paintable"))
+(def ^:private tc-gdk-pixbuf (obj/type-check :GdkPixbuf "GdkPixbuf.Pixbuf"))
 (def ^:private tc-gtk-picture (obj/type-check :GtkPicture "Gtk.Picture"))
 
 (defn gtype
@@ -84,6 +89,21 @@
     (when (and (some? paintable) (nil? paintable-ptr))
       (tapi/bad-argument! "gtk.picture/new-for-paintable" "paintable" :type "GdkPaintable" paintable))
     (own/sink (obj/keep-alive (c-gtk-picture-new-for-paintable (tapi/->ptr paintable-ptr)) paintable))))
+
+(defn new-for-pixbuf
+  "gtk_picture_new_for_pixbuf
+
+  (pixbuf: GdkPixbuf.Pixbuf) -> Widget
+
+  Deprecated since Gtk 4.12. Use gtk.picture/new-for-paintable and
+  gdk.texture/new-for-pixbuf instead."
+  {:deprecated "4.12"}
+  [pixbuf]
+  (tapi/deprecated! "gtk.picture/new-for-pixbuf (gtk_picture_new_for_pixbuf) is deprecated since Gtk 4.12. Use gtk.picture/new-for-paintable and gdk.texture/new-for-pixbuf instead.")
+  (let [pixbuf-ptr (obj/checked-ptr pixbuf tc-gdk-pixbuf)]
+    (when (and (some? pixbuf) (nil? pixbuf-ptr))
+      (tapi/bad-argument! "gtk.picture/new-for-pixbuf" "pixbuf" :type "GdkPixbuf" pixbuf))
+    (own/sink (obj/keep-alive (c-gtk-picture-new-for-pixbuf (tapi/->ptr pixbuf-ptr)) pixbuf))))
 
 (defn new-for-resource
   "gtk_picture_new_for_resource
@@ -143,6 +163,22 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gtk.picture/isolate-contents?" "self" :type "GtkPicture" self))
     (tapi/gboolean->bool (c-gtk-picture-get-isolate-contents self-ptr))))
+
+(defn keep-aspect-ratio?
+  "gtk_picture_get_keep_aspect_ratio
+
+  (self) -> gboolean
+
+  Deprecated since Gtk 4.8. Use gtk.picture/content-fit instead. This
+  will now return `FALSE` only if the :content-fit property of
+  gtk.picture is `GTK_CONTENT_FIT_FILL`. Returns `TRUE` otherwise."
+  {:deprecated "4.8"}
+  [self]
+  (tapi/deprecated! "gtk.picture/keep-aspect-ratio? (gtk_picture_get_keep_aspect_ratio) is deprecated since Gtk 4.8. Use gtk.picture/content-fit instead. This will now return `FALSE` only if the :content-fit property of gtk.picture is `GTK_CONTENT_FIT_FILL`. Returns `TRUE` otherwise.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-picture)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.picture/keep-aspect-ratio?" "self" :type "GtkPicture" self))
+    (tapi/gboolean->bool (c-gtk-picture-get-keep-aspect-ratio self-ptr))))
 
 (defn paintable
   "gtk_picture_get_paintable
@@ -227,6 +263,25 @@
     (c-gtk-picture-set-isolate-contents self-ptr (tapi/->gboolean isolate-contents))
     self))
 
+(defn set-keep-aspect-ratio!
+  "gtk_picture_set_keep_aspect_ratio
+
+  (self, keep_aspect_ratio: gboolean) -> none
+
+  Deprecated since Gtk 4.8. Use gtk.picture/set-content-fit! instead. If
+  still used, this method will always set the the :content-fit property
+  of gtk.picture property to `GTK_CONTENT_FIT_CONTAIN` if
+  @keep_aspect_ratio is true, otherwise it will set it to
+  `GTK_CONTENT_FIT_FILL`."
+  {:deprecated "4.8"}
+  [self keep-aspect-ratio]
+  (tapi/deprecated! "gtk.picture/set-keep-aspect-ratio! (gtk_picture_set_keep_aspect_ratio) is deprecated since Gtk 4.8. Use gtk.picture/set-content-fit! instead. If still used, this method will always set the the :content-fit property of gtk.picture property to `GTK_CONTENT_FIT_CONTAIN` if @keep_aspect_ratio is true, otherwise it will set it to `GTK_CONTENT_FIT_FILL`.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-picture)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.picture/set-keep-aspect-ratio!" "self" :type "GtkPicture" self))
+    (c-gtk-picture-set-keep-aspect-ratio self-ptr (tapi/->gboolean keep-aspect-ratio))
+    self))
+
 (defn set-paintable!
   "gtk_picture_set_paintable
 
@@ -239,6 +294,24 @@
     (when (and (some? paintable) (nil? paintable-ptr))
       (tapi/bad-argument! "gtk.picture/set-paintable!" "paintable" :type "GdkPaintable" paintable))
     (obj/keep-alive (c-gtk-picture-set-paintable self-ptr (tapi/->ptr paintable-ptr)) paintable)
+    self))
+
+(defn set-pixbuf!
+  "gtk_picture_set_pixbuf
+
+  (self, pixbuf: GdkPixbuf.Pixbuf) -> none
+
+  Deprecated since Gtk 4.12. Use gtk.picture/set-paintable! instead."
+  {:deprecated "4.12"}
+  [self pixbuf]
+  (tapi/deprecated! "gtk.picture/set-pixbuf! (gtk_picture_set_pixbuf) is deprecated since Gtk 4.12. Use gtk.picture/set-paintable! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-picture)
+        pixbuf-ptr (obj/checked-ptr pixbuf tc-gdk-pixbuf)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.picture/set-pixbuf!" "self" :type "GtkPicture" self))
+    (when (and (some? pixbuf) (nil? pixbuf-ptr))
+      (tapi/bad-argument! "gtk.picture/set-pixbuf!" "pixbuf" :type "GdkPixbuf" pixbuf))
+    (obj/keep-alive (c-gtk-picture-set-pixbuf self-ptr (tapi/->ptr pixbuf-ptr)) pixbuf)
     self))
 
 (defn set-resource!

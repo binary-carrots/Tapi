@@ -16,6 +16,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.signal :as signal]
+            [tapi.vfunc :as vfunc]
             [tapi.gtk]))
 
 (ffi/defcfn ^:private c-gtk-toggle-button-get-type "gtk_toggle_button_get_type" [] :size_t)
@@ -25,6 +26,8 @@
 (ffi/defcfn ^:private c-gtk-toggle-button-get-active "gtk_toggle_button_get_active" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-toggle-button-set-active "gtk_toggle_button_set_active" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-toggle-button-set-group "gtk_toggle_button_set_group" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-toggle-button-toggled "gtk_toggle_button_toggled" [:pointer] :void)
+(def ^:private c-parent-gtk-toggle-button-toggled (vfunc/parent-fn "Gtk.ToggleButton.toggled" 488 [:pointer] :void))
 
 (def ^:private tc-gtk-toggle-button (obj/type-check :GtkToggleButton "Gtk.ToggleButton"))
 
@@ -94,6 +97,22 @@
     (obj/keep-alive (c-gtk-toggle-button-set-group self-ptr (tapi/->ptr group-ptr)) group)
     self))
 
+(defn toggled!
+  "gtk_toggle_button_toggled
+
+  (self) -> none
+
+  Deprecated since Gtk 4.10. There is no good reason for an application
+  ever to call this function."
+  {:deprecated "4.10"}
+  [self]
+  (tapi/deprecated! "gtk.toggle-button/toggled! (gtk_toggle_button_toggled) is deprecated since Gtk 4.10. There is no good reason for an application ever to call this function.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-toggle-button)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.toggle-button/toggled!" "self" :type "GtkToggleButton" self))
+    (c-gtk-toggle-button-toggled self-ptr)
+    self))
+
 (defn connect-toggled!
   "Connects f to the `toggled` signal. f is called with the
   instance. Returns the handler id."
@@ -102,4 +121,37 @@
                    (signal/sig {:args []
                                 :ret {:ffi :void :marshal :none}})
                    f))
+
+(defn override-toggled!
+  "GtkToggleButtonClass.toggled, for :class-init (see tapi.vfunc).
+
+  f: (self)
+
+  Deprecated since Gtk 4.10. There is no good reason for an application
+  ever to call this function."
+  {:deprecated "4.10"}
+  [klass f]
+  (tapi/deprecated! "gtk.toggle-button/override-toggled! (GtkToggleButtonClass.toggled) is deprecated since Gtk 4.10. There is no good reason for an application ever to call this function.")
+  (vfunc/override! klass (c-gtk-toggle-button-get-type)
+                   (vfunc/descr {:name "Gtk.ToggleButton.toggled" :offset 488
+                                 :args []
+                                 :ret {:ffi :void :marshal :none}})
+                   f))
+
+(defn parent-toggled!
+  "GtkToggleButtonClass.toggled of the parent of class cls, the one
+  whose function calls this.
+
+  (cls, self) -> none
+
+  Deprecated since Gtk 4.10. There is no good reason for an application
+  ever to call this function."
+  {:deprecated "4.10"}
+  [cls self]
+  (tapi/deprecated! "gtk.toggle-button/parent-toggled! (GtkToggleButtonClass.toggled) is deprecated since Gtk 4.10. There is no good reason for an application ever to call this function.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-toggle-button)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.toggle-button/parent-toggled!" "self" :type "GtkToggleButton" self))
+    (c-parent-gtk-toggle-button-toggled cls self-ptr)
+    self))
 

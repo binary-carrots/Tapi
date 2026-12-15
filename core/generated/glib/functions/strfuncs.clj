@@ -24,6 +24,7 @@
 (ffi/defcfn ^:private c-g-ascii-tolower "g_ascii_tolower" [:char] :char)
 (ffi/defcfn ^:private c-g-ascii-toupper "g_ascii_toupper" [:char] :char)
 (ffi/defcfn ^:private c-g-ascii-xdigit-value "g_ascii_xdigit_value" [:char] :int)
+(ffi/defcfn ^:private c-g-memdup "g_memdup" [:pointer :uint] :pointer)
 (ffi/defcfn ^:private c-g-memdup2 "g_memdup2" [:pointer :size_t] :pointer)
 (ffi/defcfn ^:private c-g-stpcpy "g_stpcpy" [:string :string] :pointer)
 (ffi/defcfn ^:private c-g-str-has-prefix "g_str_has_prefix" [:string :string] :int)
@@ -33,10 +34,12 @@
 (ffi/defcfn ^:private c-g-str-to-ascii "g_str_to_ascii" [:string :pointer] :pointer)
 (ffi/defcfn ^:private c-g-str-tokenize-and-fold "g_str_tokenize_and_fold" [:string :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-strcanon "g_strcanon" [:string :string :char] :pointer)
+(ffi/defcfn ^:private c-g-strcasecmp "g_strcasecmp" [:string :string] :int)
 (ffi/defcfn ^:private c-g-strchomp "g_strchomp" [:string] :pointer)
 (ffi/defcfn ^:private c-g-strchug "g_strchug" [:string] :pointer)
 (ffi/defcfn ^:private c-g-strcompress "g_strcompress" [:string] :pointer)
 (ffi/defcfn ^:private c-g-strdelimit "g_strdelimit" [:string :pointer :char] :pointer)
+(ffi/defcfn ^:private c-g-strdown "g_strdown" [:string] :pointer)
 (ffi/defcfn ^:private c-g-strdup "g_strdup" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-strdupv "g_strdupv" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-strerror "g_strerror" [:int] :string)
@@ -44,6 +47,7 @@
 (ffi/defcfn ^:private c-g-strjoinv "g_strjoinv" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-strlcat "g_strlcat" [:string :string :size_t] :size_t)
 (ffi/defcfn ^:private c-g-strlcpy "g_strlcpy" [:string :string :size_t] :size_t)
+(ffi/defcfn ^:private c-g-strncasecmp "g_strncasecmp" [:string :string :uint] :int)
 (ffi/defcfn ^:private c-g-strndup "g_strndup" [:pointer :size_t] :pointer)
 (ffi/defcfn ^:private c-g-strnfill "g_strnfill" [:size_t :char] :pointer)
 (ffi/defcfn ^:private c-g-strreverse "g_strreverse" [:string] :pointer)
@@ -54,6 +58,7 @@
 (ffi/defcfn ^:private c-g-strsplit-set "g_strsplit_set" [:string :pointer :int] :pointer)
 (ffi/defcfn ^:private c-g-strstr-len "g_strstr_len" [:string :ssize_t :string] :string)
 (ffi/defcfn ^:private c-g-strtod "g_strtod" [:string :pointer] :double)
+(ffi/defcfn ^:private c-g-strup "g_strup" [:string] :pointer)
 (ffi/defcfn ^:private c-g-strv-contains "g_strv_contains" [:pointer :string] :int)
 (ffi/defcfn ^:private c-g-strv-equal "g_strv_equal" [:pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-strv-length "g_strv_length" [:pointer] :uint)
@@ -260,6 +265,21 @@
     (tapi/bad-argument! "glib.functions.strfuncs/ascii-xdigit-value" "c" :char "gchar" c))
   (c-g-ascii-xdigit-value c))
 
+(defn memdup
+  "g_memdup
+
+  (mem: gpointer, byte_size: guint) -> gpointer
+
+  Deprecated since GLib 2.68. Use glib.functions.strfuncs/memdup2
+  instead, as it accepts a gsize argument for @byte_size, avoiding the
+  possibility of overflow in a `gsize` → `guint` conversion."
+  {:deprecated "2.68"}
+  [mem byte-size]
+  (tapi/deprecated! "glib.functions.strfuncs/memdup (g_memdup) is deprecated since GLib 2.68. Use glib.functions.strfuncs/memdup2 instead, as it accepts a gsize argument for @byte_size, avoiding the possibility of overflow in a `gsize` → `guint` conversion.")
+  (when-not (and (integer? byte-size) (<= 0 byte-size 4294967295))
+    (tapi/bad-argument! "glib.functions.strfuncs/memdup" "byte-size" :integer "guint" byte-size 0 4294967295))
+  (c-g-memdup mem byte-size))
+
 (defn memdup2
   "g_memdup2
 
@@ -362,6 +382,22 @@
     (tapi/bad-argument! "glib.functions.strfuncs/strcanon" "substitutor" :char "gchar" substitutor))
   (tapi/take-string (c-g-strcanon string valid-chars substitutor)))
 
+(defn strcasecmp
+  "g_strcasecmp
+
+  (s1: utf8, s2: utf8) -> gint
+
+  Deprecated since GLib 2.2. See glib.functions.strfuncs/strncasecmp for
+  a discussion of why this function is deprecated and how to replace it."
+  {:deprecated "2.2"}
+  [s1 s2]
+  (tapi/deprecated! "glib.functions.strfuncs/strcasecmp (g_strcasecmp) is deprecated since GLib 2.2. See glib.functions.strfuncs/strncasecmp for a discussion of why this function is deprecated and how to replace it.")
+  (when-not (string? s1)
+    (tapi/bad-argument! "glib.functions.strfuncs/strcasecmp" "s1" :string "utf8" s1))
+  (when-not (string? s2)
+    (tapi/bad-argument! "glib.functions.strfuncs/strcasecmp" "s2" :string "utf8" s2))
+  (c-g-strcasecmp s1 s2))
+
 (defn strchomp
   "g_strchomp
 
@@ -401,6 +437,22 @@
   (when-not (char? new-delimiter)
     (tapi/bad-argument! "glib.functions.strfuncs/strdelimit" "new-delimiter" :char "gchar" new-delimiter))
   (tapi/take-string (tapi/call-with-cstring delimiters (fn [delimiters-p] (c-g-strdelimit string delimiters-p new-delimiter)))))
+
+(defn strdown
+  "g_strdown
+
+  (string: utf8) -> utf8
+
+  Deprecated since GLib 2.2. This function is totally broken for the
+  reasons discussed in the glib.functions.strfuncs/strncasecmp docs — use
+  glib.functions.strfuncs/ascii-strdown or
+  glib.functions.unicode/utf8-strdown instead."
+  {:deprecated "2.2"}
+  [string]
+  (tapi/deprecated! "glib.functions.strfuncs/strdown (g_strdown) is deprecated since GLib 2.2. This function is totally broken for the reasons discussed in the glib.functions.strfuncs/strncasecmp docs — use glib.functions.strfuncs/ascii-strdown or glib.functions.unicode/utf8-strdown instead.")
+  (when-not (string? string)
+    (tapi/bad-argument! "glib.functions.strfuncs/strdown" "string" :string "utf8" string))
+  (tapi/take-string (c-g-strdown string)))
 
 (defn strdup
   "g_strdup
@@ -476,6 +528,36 @@
   (when-not (and (integer? dest-size) (<= 0 dest-size 18446744073709551615))
     (tapi/bad-argument! "glib.functions.strfuncs/strlcpy" "dest-size" :integer "gsize" dest-size 0 18446744073709551615))
   (c-g-strlcpy dest src dest-size))
+
+(defn strncasecmp
+  "g_strncasecmp
+
+  (s1: utf8, s2: utf8, n: guint) -> gint
+
+  Deprecated since GLib 2.2. The problem with
+  `glib.functions.strfuncs/strncasecmp` is that it does the comparison by
+  calling `toupper()`/`tolower()`. These functions are locale-specific
+  and operate on single bytes. However, it is impossible to handle things
+  correctly from an internationalization standpoint by operating on
+  bytes, since characters may be multibyte. Thus
+  `glib.functions.strfuncs/strncasecmp` is broken if your string is
+  guaranteed to be ASCII, since it is locale-sensitive, and it's broken
+  if your string is localized, since it doesn't work on many encodings at
+  all, including UTF-8, EUC-JP, etc. There are therefore two replacement
+  techniques: glib.functions.strfuncs/ascii-strncasecmp, which only works
+  on ASCII and is not locale-sensitive, and
+  glib.functions.unicode/utf8-casefold followed by `strcmp()` on the
+  resulting strings, which is good for case-insensitive sorting of UTF-8."
+  {:deprecated "2.2"}
+  [s1 s2 n]
+  (tapi/deprecated! "glib.functions.strfuncs/strncasecmp (g_strncasecmp) is deprecated since GLib 2.2. The problem with `glib.functions.strfuncs/strncasecmp` is that it does the comparison by calling `toupper()`/`tolower()`. These functions are locale-specific and operate on single bytes. However, it is impossible to handle things correctly from an internationalization standpoint by operating on bytes, since characters may be multibyte. Thus `glib.functions.strfuncs/strncasecmp` is broken if your string is guaranteed to be ASCII, since it is locale-sensitive, and it's broken if your string is localized, since it doesn't work on many encodings at all, including UTF-8, EUC-JP, etc. There are therefore two replacement techniques: glib.functions.strfuncs/ascii-strncasecmp, which only works on ASCII and is not locale-sensitive, and glib.functions.unicode/utf8-casefold followed by `strcmp()` on the resulting strings, which is good for case-insensitive sorting of UTF-8.")
+  (when-not (string? s1)
+    (tapi/bad-argument! "glib.functions.strfuncs/strncasecmp" "s1" :string "utf8" s1))
+  (when-not (string? s2)
+    (tapi/bad-argument! "glib.functions.strfuncs/strncasecmp" "s2" :string "utf8" s2))
+  (when-not (and (integer? n) (<= 0 n 4294967295))
+    (tapi/bad-argument! "glib.functions.strfuncs/strncasecmp" "n" :integer "guint" n 0 4294967295))
+  (c-g-strncasecmp s1 s2 n))
 
 (defn strndup
   "g_strndup
@@ -593,6 +675,22 @@
         [ret (tapi/peek-string (ffi/read endptr-out :pointer))])
       (finally
         (ffi/free endptr-out)))))
+
+(defn strup
+  "g_strup
+
+  (string: utf8) -> utf8
+
+  Deprecated since GLib 2.2. This function is totally broken for the
+  reasons discussed in the glib.functions.strfuncs/strncasecmp docs — use
+  glib.functions.strfuncs/ascii-strup or
+  glib.functions.unicode/utf8-strup instead."
+  {:deprecated "2.2"}
+  [string]
+  (tapi/deprecated! "glib.functions.strfuncs/strup (g_strup) is deprecated since GLib 2.2. This function is totally broken for the reasons discussed in the glib.functions.strfuncs/strncasecmp docs — use glib.functions.strfuncs/ascii-strup or glib.functions.unicode/utf8-strup instead.")
+  (when-not (string? string)
+    (tapi/bad-argument! "glib.functions.strfuncs/strup" "string" :string "utf8" string))
+  (tapi/take-string (c-g-strup string)))
 
 (defn strv-contains
   "g_strv_contains

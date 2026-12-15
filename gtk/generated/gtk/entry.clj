@@ -33,6 +33,7 @@
 (ffi/defcfn ^:private c-gtk-entry-get-alignment "gtk_entry_get_alignment" [:pointer] :float)
 (ffi/defcfn ^:private c-gtk-entry-get-attributes "gtk_entry_get_attributes" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-entry-get-buffer "gtk_entry_get_buffer" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gtk-entry-get-completion "gtk_entry_get_completion" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-entry-get-current-icon-drag-source "gtk_entry_get_current_icon_drag_source" [:pointer] :int)
 (ffi/defcfn ^:private c-gtk-entry-get-extra-menu "gtk_entry_get_extra_menu" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-entry-get-has-frame "gtk_entry_get_has_frame" [:pointer] :int)
@@ -65,6 +66,7 @@
 (ffi/defcfn ^:private c-gtk-entry-set-alignment "gtk_entry_set_alignment" [:pointer :float] :void)
 (ffi/defcfn ^:private c-gtk-entry-set-attributes "gtk_entry_set_attributes" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-entry-set-buffer "gtk_entry_set_buffer" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-entry-set-completion "gtk_entry_set_completion" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-entry-set-extra-menu "gtk_entry_set_extra_menu" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-entry-set-has-frame "gtk_entry_set_has_frame" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-entry-set-icon-activatable "gtk_entry_set_icon_activatable" [:pointer :int :int] :void)
@@ -95,6 +97,7 @@
 (def ^:private tc-gdk-paintable (obj/type-check :GdkPaintable "Gdk.Paintable"))
 (def ^:private tc-gtk-entry (obj/type-check :GtkEntry "Gtk.Entry"))
 (def ^:private tc-gtk-entry-buffer (obj/type-check :GtkEntryBuffer "Gtk.EntryBuffer"))
+(def ^:private tc-gtk-entry-completion (obj/type-check :GtkEntryCompletion "Gtk.EntryCompletion"))
 
 (def ^:private rec-gdk-rectangle
   (boxed/record-type "GdkRectangle" (c-gdk-rectangle-get-type)
@@ -166,6 +169,21 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gtk.entry/buffer" "self" :type "GtkEntry" self))
     (own/acquire (c-gtk-entry-get-buffer self-ptr))))
+
+(defn completion
+  "gtk_entry_get_completion
+
+  (self) -> EntryCompletion
+
+  Deprecated since Gtk 4.10. gtk.entry-completion will be removed in GTK
+  5."
+  {:deprecated "4.10"}
+  [self]
+  (tapi/deprecated! "gtk.entry/completion (gtk_entry_get_completion) is deprecated since Gtk 4.10. gtk.entry-completion will be removed in GTK 5.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-entry)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.entry/completion" "self" :type "GtkEntry" self))
+    (own/acquire (c-gtk-entry-get-completion self-ptr))))
 
 (defn current-icon-drag-source
   "gtk_entry_get_current_icon_drag_source
@@ -504,6 +522,25 @@
     (when (nil? buffer-ptr)
       (tapi/bad-argument! "gtk.entry/set-buffer!" "buffer" :type "GtkEntryBuffer" buffer))
     (obj/keep-alive (c-gtk-entry-set-buffer self-ptr buffer-ptr) buffer)
+    self))
+
+(defn set-completion!
+  "gtk_entry_set_completion
+
+  (self, completion: EntryCompletion) -> none
+
+  Deprecated since Gtk 4.10. gtk.entry-completion will be removed in GTK
+  5."
+  {:deprecated "4.10"}
+  [self completion]
+  (tapi/deprecated! "gtk.entry/set-completion! (gtk_entry_set_completion) is deprecated since Gtk 4.10. gtk.entry-completion will be removed in GTK 5.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-entry)
+        completion-ptr (obj/checked-ptr completion tc-gtk-entry-completion)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.entry/set-completion!" "self" :type "GtkEntry" self))
+    (when (and (some? completion) (nil? completion-ptr))
+      (tapi/bad-argument! "gtk.entry/set-completion!" "completion" :type "GtkEntryCompletion" completion))
+    (obj/keep-alive (c-gtk-entry-set-completion self-ptr (tapi/->ptr completion-ptr)) completion)
     self))
 
 (defn set-extra-menu!

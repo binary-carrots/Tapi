@@ -12,10 +12,18 @@
   gio.action-group, gio.action-map"
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
+            [tapi.core :as tapi]
+            [tapi.object :as obj]
             [tapi.ownership :as own]))
 
 (ffi/defcfn ^:private c-g-simple-action-group-get-type "g_simple_action_group_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-simple-action-group-new "g_simple_action_group_new" [] :pointer)
+(ffi/defcfn ^:private c-g-simple-action-group-insert "g_simple_action_group_insert" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-simple-action-group-lookup "g_simple_action_group_lookup" [:pointer :string] :pointer)
+(ffi/defcfn ^:private c-g-simple-action-group-remove "g_simple_action_group_remove" [:pointer :string] :void)
+
+(def ^:private tc-g-action (obj/type-check :GAction "Gio.Action"))
+(def ^:private tc-g-simple-action-group (obj/type-check :GSimpleActionGroup "Gio.SimpleActionGroup"))
 
 (defn gtype
   "The GType of GSimpleActionGroup (g_simple_action_group_get_type),
@@ -30,3 +38,56 @@
   []
   (own/adopt (c-g-simple-action-group-new)))
 
+(defn insert!
+  "g_simple_action_group_insert
+
+  (self, action: Action) -> none
+
+  Deprecated since Gio 2.38. Use gio.action-map/add-action!"
+  {:deprecated "2.38"}
+  [self action]
+  (tapi/deprecated! "gio.simple-action-group/insert! (g_simple_action_group_insert) is deprecated since Gio 2.38. Use gio.action-map/add-action!")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-action-group)
+        action-ptr (obj/checked-ptr action tc-g-action)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-action-group/insert!" "self" :type "GSimpleActionGroup" self))
+    (when (nil? action-ptr)
+      (tapi/bad-argument! "gio.simple-action-group/insert!" "action" :type "GAction" action))
+    (obj/keep-alive (c-g-simple-action-group-insert self-ptr action-ptr) action)
+    self))
+
+(defn lookup
+  "g_simple_action_group_lookup
+
+  (self, action_name: utf8) -> Action
+
+  Deprecated since Gio 2.38. Use gio.action-map/lookup-action."
+  {:deprecated "2.38"}
+  [self action-name]
+  (tapi/deprecated! "gio.simple-action-group/lookup (g_simple_action_group_lookup) is deprecated since Gio 2.38. Use gio.action-map/lookup-action.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-action-group)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-action-group/lookup" "self" :type "GSimpleActionGroup" self))
+    (when-not (string? action-name)
+      (tapi/bad-argument! "gio.simple-action-group/lookup" "action-name" :string "utf8" action-name))
+    (own/acquire (obj/keep-alive (c-g-simple-action-group-lookup self-ptr action-name) self))))
+
+(defn remove!
+  "g_simple_action_group_remove
+
+  (self, action_name: utf8) -> none
+
+  Deprecated since Gio 2.38. Use gio.action-map/remove-action!"
+  {:deprecated "2.38"}
+  [self action-name]
+  (tapi/deprecated! "gio.simple-action-group/remove! (g_simple_action_group_remove) is deprecated since Gio 2.38. Use gio.action-map/remove-action!")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-action-group)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-action-group/remove!" "self" :type "GSimpleActionGroup" self))
+    (when-not (string? action-name)
+      (tapi/bad-argument! "gio.simple-action-group/remove!" "action-name" :string "utf8" action-name))
+    (c-g-simple-action-group-remove self-ptr action-name)
+    self))
+
+;; Skipped (not generated yet):
+;;   g_simple_action_group_add_entries -- marshalling not implemented: array

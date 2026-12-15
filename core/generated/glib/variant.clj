@@ -90,6 +90,7 @@
 (ffi/defcfn ^:private c-g-variant-parse "g_variant_parse" [:pointer :string :pointer :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-g-variant-parse-error-print-context "g_variant_parse_error_print_context" [:pointer :string] :pointer)
 (ffi/defcfn ^:private c-g-variant-parse-error-quark "g_variant_parse_error_quark" [] :uint32)
+(ffi/defcfn ^:private c-g-variant-parser-get-error-quark "g_variant_parser_get_error_quark" [] :uint32)
 
 (def ^:private rec-g-lib-error
   (boxed/record-type "GError" (c-g-error-get-type)
@@ -836,6 +837,18 @@
   () -> Quark"
   []
   (c-g-variant-parse-error-quark))
+
+(defn parser-get-error-quark
+  "g_variant_parser_get_error_quark
+
+  () -> Quark
+
+  Deprecated in GLib. Use glib.functions.other/variant-parse-error-quark
+  instead."
+  {:deprecated true}
+  []
+  (tapi/deprecated! "glib.variant/parser-get-error-quark (g_variant_parser_get_error_quark) is deprecated in GLib. Use glib.functions.other/variant-parse-error-quark instead.")
+  (c-g-variant-parser-get-error-quark))
 
 ;; Skipped (not generated yet):
 ;;   g_variant_new_array -- marshalling not implemented: array

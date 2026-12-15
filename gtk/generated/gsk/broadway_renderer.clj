@@ -8,13 +8,27 @@
   Inherits from (their functions also take this type's handles):
   gsk.renderer, gobject.object"
   (:refer-clojure :exclude [])
-  (:require [jolt.ffi :as ffi]))
+  (:require [jolt.ffi :as ffi]
+            [tapi.core :as tapi]
+            [tapi.ownership :as own]))
 
 (ffi/defcfn ^:private c-gsk-broadway-renderer-get-type "gsk_broadway_renderer_get_type" [] :size_t)
+(ffi/defcfn ^:private c-gsk-broadway-renderer-new "gsk_broadway_renderer_new" [] :pointer)
 
 (defn gtype
   "The GType of GskBroadwayRenderer (gsk_broadway_renderer_get_type),
   for functions that take one, e.g. gio.list-store/new."
   []
   (c-gsk-broadway-renderer-get-type))
+
+(defn new
+  "gsk_broadway_renderer_new
+
+  () -> Renderer
+
+  Deprecated since Gsk 4.20. Broadway will be retired in GTK 5."
+  {:deprecated "4.20"}
+  []
+  (tapi/deprecated! "gsk.broadway-renderer/new (gsk_broadway_renderer_new) is deprecated since Gsk 4.20. Broadway will be retired in GTK 5.")
+  (own/adopt (c-gsk-broadway-renderer-new)))
 

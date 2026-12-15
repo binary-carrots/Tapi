@@ -12,6 +12,7 @@
             [glib.enums]))
 
 (ffi/defcfn ^:private c-g-time-zone-get-type "g_time_zone_get_type" [] :size_t)
+(ffi/defcfn ^:private c-g-time-zone-new "g_time_zone_new" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-time-zone-new-identifier "g_time_zone_new_identifier" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-time-zone-new-local "g_time_zone_new_local" [] :pointer)
 (ffi/defcfn ^:private c-g-time-zone-new-offset "g_time_zone_new_offset" [:int32] :pointer)
@@ -28,6 +29,21 @@
   for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-time-zone-get-type))
+
+(defn new
+  "g_time_zone_new
+
+  (identifier: utf8) -> TimeZone
+
+  Deprecated since GLib 2.68. Use glib.time-zone/new-identifier instead,
+  as it provides error reporting. Change your code to handle a
+  potentially NULL return value."
+  {:deprecated "2.68"}
+  [identifier]
+  (tapi/deprecated! "glib.time-zone/new (g_time_zone_new) is deprecated since GLib 2.68. Use glib.time-zone/new-identifier instead, as it provides error reporting. Change your code to handle a potentially NULL return value.")
+  (when-not (or (nil? identifier) (string? identifier))
+    (tapi/bad-argument! "glib.time-zone/new" "identifier" :string-or-nil "utf8" identifier))
+  (boxed/adopt (c-g-time-zone-get-type) (tapi/call-with-cstring identifier (fn [identifier-p] (c-g-time-zone-new identifier-p)))))
 
 (defn new-identifier
   "g_time_zone_new_identifier

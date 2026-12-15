@@ -44,5 +44,6 @@
 ;; Skipped (not generated yet):
 ;;   g_option_group_new -- takes raw C memory and its GDestroyNotify
 ;;   g_option_group_add_entries -- marshalling not implemented: array
+;;   g_option_group_free -- the tapi.boxed handle frees its value when collected
 ;;   g_option_group_set_translate_func -- callback marshalling not implemented: GLib.TranslateFunc result kind string
 ;;   g_option_group_unref -- the tapi.boxed handle frees its value when collected

@@ -1,9 +1,9 @@
 # Tapi roadmap
 
-Status as of 2026-12-15: the one-hour stress run passed; next are
-deprecated bindings, then a real application, which orders the Backlog. What is left comes first; what is
-done is summed up at the end, with the details (how, what was measured,
-what was rejected) in [DONE.md](DONE.md). Coverage numbers are in
+Status as of 2026-12-15: deprecated bindings are generated and warn; next
+is a real application, which orders the Backlog. What is left comes first;
+what is done is summed up at the end, with the details (how, what was
+measured, what was rejected) in [DONE.md](DONE.md). Coverage numbers are in
 [SUPPORT.md](SUPPORT.md).
 
 ## Tests
@@ -13,7 +13,7 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 129 tests, 6924 assertions | no |
+| `jolt -A:dev run -m runner` | 129 tests, 6953 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 40 | yes |
@@ -33,21 +33,12 @@ need a display when there is none.
 | `jolt -A:dev run -m load-check` | every generated namespace and C function | no |
 | `jolt -A:dev run -m stress [seconds] [section]` | stress application | yes |
 
-## Next
+## Next: a real application
 
-1. **Deprecated types and callables.** Skipped today, so `widget/show!`
-   and `hide!` (GTK 4.10) do not exist. Generate them all, marked:
-   - var metadata `{:deprecated "4.10"}` (the GIR's `deprecated-version`)
-     and the GIR's `doc-deprecated` text in the docstring, so clojure-lsp
-     and clj-kondo show them struck through and warn on use
-   - a warning when the app is built or run that names each deprecated
-     class and function it uses, and what replaces it; how (at compile
-     time, or once per var on first call) is to be decided
-   - SUPPORT.md and the README's "not deprecated" wording change with it
-2. **A real application.** Build a real libadwaita application (a notes
-   app or a feed reader: list views, templates, async I/O, settings) and
-   let what it runs into order the Backlog. Nothing in the Backlog is
-   known to block an application; an item moves up when one needs it.
+Build a real libadwaita application (a notes app or a feed reader: list
+views, templates, async I/O, settings) and let what it runs into order the
+Backlog. Nothing in the Backlog is known to
+block an application; an item moves up when one needs it.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
@@ -326,6 +317,8 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
   table `tapi.optional`.
 - Out parameters holding strings.
 - An array returned with its length in an out parameter.
+- Deprecated types and functions, marked for clj-kondo and clojure-lsp,
+  warning once when first called.
 
 ### Signals and callbacks
 

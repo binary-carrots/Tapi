@@ -49,6 +49,7 @@
 (ffi/defcfn ^:private c-g-application-release "g_application_release" [:pointer] :void)
 (ffi/defcfn ^:private c-g-application-run "g_application_run" [:pointer :int :pointer] :int :blocking)
 (ffi/defcfn ^:private c-g-application-send-notification "g_application_send_notification" [:pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-application-set-action-group "g_application_set_action_group" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-application-set-application-id "g_application_set_application_id" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-application-set-default "g_application_set_default" [:pointer] :void)
 (ffi/defcfn ^:private c-g-application-set-flags "g_application_set_flags" [:pointer :uint] :void)
@@ -76,6 +77,7 @@
 (def ^:private c-parent-g-application-shutdown (vfunc/parent-fn "Gio.Application.shutdown" 216 [:pointer] :void))
 (def ^:private c-parent-g-application-startup (vfunc/parent-fn "Gio.Application.startup" 136 [:pointer] :void))
 
+(def ^:private tc-g-action-group (obj/type-check :GActionGroup "Gio.ActionGroup"))
 (def ^:private tc-g-application (obj/type-check :GApplication "Gio.Application"))
 (def ^:private tc-g-application-command-line (obj/type-check :GApplicationCommandLine "Gio.ApplicationCommandLine"))
 (def ^:private tc-g-cancellable (obj/type-check :GCancellable "Gio.Cancellable"))
@@ -352,6 +354,28 @@
     (when (nil? notification-ptr)
       (tapi/bad-argument! "gio.application/send-notification!" "notification" :type "GNotification" notification))
     (obj/keep-alive (tapi/call-with-cstring id (fn [id-p] (c-g-application-send-notification self-ptr id-p notification-ptr))) notification)
+    self))
+
+(defn set-action-group!
+  "g_application_set_action_group
+
+  (self, action_group: ActionGroup) -> none
+
+  Deprecated since Gio 2.32. Use the gio.action-map interface instead.
+  Never ever mix use of this API with use of gio.action-map on the same
+  @application or things will go very badly wrong. This function is known
+  to introduce buggy behaviour (ie: signals not emitted on changes to the
+  action group), so you should really use gio.action-map instead."
+  {:deprecated "2.32"}
+  [self action-group]
+  (tapi/deprecated! "gio.application/set-action-group! (g_application_set_action_group) is deprecated since Gio 2.32. Use the gio.action-map interface instead. Never ever mix use of this API with use of gio.action-map on the same @application or things will go very badly wrong. This function is known to introduce buggy behaviour (ie: signals not emitted on changes to the action group), so you should really use gio.action-map instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-application)
+        action-group-ptr (obj/checked-ptr action-group tc-g-action-group)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.application/set-action-group!" "self" :type "GApplication" self))
+    (when (and (some? action-group) (nil? action-group-ptr))
+      (tapi/bad-argument! "gio.application/set-action-group!" "action-group" :type "GActionGroup" action-group))
+    (obj/keep-alive (c-g-application-set-action-group self-ptr (tapi/->ptr action-group-ptr)) action-group)
     self))
 
 (defn set-application-id!

@@ -6,9 +6,33 @@
   "Functions of GLib that belong to no type, from gtimer.h."
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
-            [tapi.core :as tapi]))
+            [tapi.core :as tapi]
+            [tapi.boxed :as boxed]))
 
+(ffi/defcfn ^:private c-g-time-val-from-iso8601 "g_time_val_from_iso8601" [:string :pointer] :int)
 (ffi/defcfn ^:private c-g-usleep "g_usleep" [:ulong] :void :blocking)
+
+(def ^:private rec-g-lib-time-val
+  (boxed/record-type "GTimeVal" 0
+                     (ffi/layout [:struct [[:tv-sec :long] [:tv-usec :long]]])
+                     {:tv-sec {:kind :number :ffi :long :path :tv-sec :writable? true}
+                      :tv-usec {:kind :number :ffi :long :path :tv-usec :writable? true}}))
+
+(defn time-val-from-iso8601
+  "g_time_val_from_iso8601
+
+  (iso_date: utf8, time_: TimeVal) -> gboolean
+
+  Deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use
+  glib.date-time/new-from-iso8601 instead."
+  {:deprecated "2.62"}
+  [iso-date]
+  (tapi/deprecated! "glib.functions.timer/time-val-from-iso8601 (g_time_val_from_iso8601) is deprecated since GLib 2.62. glib.time-val is not year-2038-safe. Use glib.date-time/new-from-iso8601 instead.")
+  (when-not (string? iso-date)
+    (tapi/bad-argument! "glib.functions.timer/time-val-from-iso8601" "iso-date" :string "utf8" iso-date))
+  (let [time--out (boxed/alloc rec-g-lib-time-val)]
+    (let [ret (c-g-time-val-from-iso8601 iso-date (boxed/ptr time--out))]
+      [(tapi/gboolean->bool ret) time--out])))
 
 (defn usleep!
   "g_usleep

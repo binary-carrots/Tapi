@@ -304,6 +304,27 @@
         (finally (when-not (= :none transfer) (g-free p)))))))
 
 ;; ---------------------------------------------------------------------------
+;; Deprecated functions
+
+(defonce ^:private warned (atom #{}))
+
+(defonce on-deprecated
+  (atom (fn [message]
+          (binding [*out* *err*]
+            (println (str "tapi: warning: " message))))))
+
+(defn deprecated!
+  "Reports `message` (\"gtk.widget/show! (gtk_widget_show) is deprecated
+  since Gtk 4.10. ...\") through `on-deprecated`, once per process. Every
+  generated function GIR marks deprecated calls it first. Reset
+  `on-deprecated` to collect the messages, or to silence them."
+  [message]
+  (when-not (contains? @warned message)
+    (when-not (contains? (first (swap-vals! warned conj message)) message)
+      (@on-deprecated message)))
+  nil)
+
+;; ---------------------------------------------------------------------------
 ;; Argument errors
 
 (defn- describe-value

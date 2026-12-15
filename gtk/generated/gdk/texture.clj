@@ -22,6 +22,7 @@
 (ffi/defcfn ^:private c-g-bytes-get-type "g_bytes_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-color-state-get-type "gdk_color_state_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-texture-get-type "gdk_texture_get_type" [] :size_t)
+(ffi/defcfn ^:private c-gdk-texture-new-for-pixbuf "gdk_texture_new_for_pixbuf" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-texture-new-from-bytes "gdk_texture_new_from_bytes" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-texture-new-from-file "gdk_texture_new_from_file" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-texture-new-from-filename "gdk_texture_new_from_filename" [:string :pointer] :pointer)
@@ -36,6 +37,7 @@
 (ffi/defcfn ^:private c-gdk-texture-save-to-tiff-bytes "gdk_texture_save_to_tiff_bytes" [:pointer] :pointer)
 
 (def ^:private tc-g-file (obj/type-check :GFile "Gio.File"))
+(def ^:private tc-gdk-pixbuf (obj/type-check :GdkPixbuf "GdkPixbuf.Pixbuf"))
 (def ^:private tc-gdk-texture (obj/type-check :GdkTexture "Gdk.Texture"))
 
 (defn gtype
@@ -43,6 +45,21 @@
   for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-texture-get-type))
+
+(defn new-for-pixbuf
+  "gdk_texture_new_for_pixbuf
+
+  (pixbuf: GdkPixbuf.Pixbuf) -> Texture
+
+  Deprecated since Gdk 4.20. Use e.g. libglycin, which can load many
+  image formats into a `gdk.texture`."
+  {:deprecated "4.20"}
+  [pixbuf]
+  (tapi/deprecated! "gdk.texture/new-for-pixbuf (gdk_texture_new_for_pixbuf) is deprecated since Gdk 4.20. Use e.g. libglycin, which can load many image formats into a `gdk.texture`.")
+  (let [pixbuf-ptr (obj/checked-ptr pixbuf tc-gdk-pixbuf)]
+    (when (nil? pixbuf-ptr)
+      (tapi/bad-argument! "gdk.texture/new-for-pixbuf" "pixbuf" :type "GdkPixbuf" pixbuf))
+    (own/adopt (obj/keep-alive (c-gdk-texture-new-for-pixbuf pixbuf-ptr) pixbuf))))
 
 (defn new-from-bytes
   "gdk_texture_new_from_bytes

@@ -11,13 +11,269 @@
   Interfaces (their functions also take this type's handles):
   gio.async-result"
   (:refer-clojure :exclude [])
-  (:require [jolt.ffi :as ffi]))
+  (:require [jolt.ffi :as ffi]
+            [tapi.core :as tapi]
+            [tapi.boxed :as boxed]
+            [tapi.callback :as callback]
+            [tapi.object :as obj]
+            [tapi.ownership :as own]
+            [gio.errors]))
 
+(ffi/defcfn ^:private c-g-error-get-type "g_error_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-simple-async-result-get-type "g_simple_async_result_get_type" [] :size_t)
+(ffi/defcfn ^:private c-g-simple-async-result-new "g_simple_async_result_new" [:pointer :pointer :pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-g-simple-async-result-new-from-error "g_simple_async_result_new_from_error" [:pointer :pointer :pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-g-simple-async-result-complete "g_simple_async_result_complete" [:pointer] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-complete-in-idle "g_simple_async_result_complete_in_idle" [:pointer] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-get-op-res-gboolean "g_simple_async_result_get_op_res_gboolean" [:pointer] :int)
+(ffi/defcfn ^:private c-g-simple-async-result-get-op-res-gssize "g_simple_async_result_get_op_res_gssize" [:pointer] :ssize_t)
+(ffi/defcfn ^:private c-g-simple-async-result-propagate-error "g_simple_async_result_propagate_error" [:pointer :pointer] :int)
+(ffi/defcfn ^:private c-g-simple-async-result-set-check-cancellable "g_simple_async_result_set_check_cancellable" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-set-from-error "g_simple_async_result_set_from_error" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-set-handle-cancellation "g_simple_async_result_set_handle_cancellation" [:pointer :int] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-set-op-res-gboolean "g_simple_async_result_set_op_res_gboolean" [:pointer :int] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-set-op-res-gssize "g_simple_async_result_set_op_res_gssize" [:pointer :ssize_t] :void)
+(ffi/defcfn ^:private c-g-simple-async-result-is-valid "g_simple_async_result_is_valid" [:pointer :pointer :pointer] :int)
+
+(def ^:private tc-g-async-result (obj/type-check :GAsyncResult "Gio.AsyncResult"))
+(def ^:private tc-g-cancellable (obj/type-check :GCancellable "Gio.Cancellable"))
+(def ^:private tc-g-object (obj/type-check :GObject "GObject.Object"))
+(def ^:private tc-g-simple-async-result (obj/type-check :GSimpleAsyncResult "Gio.SimpleAsyncResult"))
+
+(def ^:private rec-g-lib-error
+  (boxed/record-type "GError" (c-g-error-get-type)
+                     (ffi/layout [:struct [[:domain :uint32] [:code :int] [:message :pointer]]])
+                     {:domain {:kind :number :ffi :uint32 :path :domain :writable? true}
+                      :code {:kind :number :ffi :int :path :code :writable? true}
+                      :message {:kind :string :ffi :pointer :path :message :writable? false}}))
+
+(def ^:private cb-gio-async-ready-callback
+  (callback/cb {:type "Gio.AsyncReadyCallback"
+                :args [{:ffi :pointer :marshal :object}
+                       {:ffi :pointer :marshal :object}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :void :marshal :none}}))
 
 (defn gtype
   "The GType of GSimpleAsyncResult (g_simple_async_result_get_type),
   for functions that take one, e.g. gio.list-store/new."
   []
   (c-g-simple-async-result-get-type))
+
+(defn new
+  "g_simple_async_result_new
+
+  (source_object: GObject.Object, callback: AsyncReadyCallback, user_data: gpointer, source_tag: gpointer) -> SimpleAsyncResult
+
+  Deprecated since Gio 2.46. Use gio.task/new instead."
+  {:deprecated "2.46"}
+  [source-object callback source-tag]
+  (tapi/deprecated! "gio.simple-async-result/new (g_simple_async_result_new) is deprecated since Gio 2.46. Use gio.task/new instead.")
+  (let [source-object-ptr (obj/checked-ptr source-object tc-g-object)]
+    (when (and (some? source-object) (nil? source-object-ptr))
+      (tapi/bad-argument! "gio.simple-async-result/new" "source-object" :type "GObject" source-object))
+    (when-not (or (nil? callback) (fn? callback))
+      (tapi/bad-argument! "gio.simple-async-result/new" "callback" :function-or-nil "AsyncReadyCallback" callback))
+    (own/adopt (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (c-g-simple-async-result-new (tapi/->ptr source-object-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id source-tag))) source-object))))
+
+(defn new-from-error
+  "g_simple_async_result_new_from_error
+
+  (source_object: GObject.Object, callback: AsyncReadyCallback, user_data: gpointer, error: GLib.Error) -> SimpleAsyncResult
+
+  Deprecated since Gio 2.46. Use gio.task/new and gio.task/return-error!
+  instead."
+  {:deprecated "2.46"}
+  [source-object callback error]
+  (tapi/deprecated! "gio.simple-async-result/new-from-error (g_simple_async_result_new_from_error) is deprecated since Gio 2.46. Use gio.task/new and gio.task/return-error! instead.")
+  (let [source-object-ptr (obj/checked-ptr source-object tc-g-object)]
+    (when (and (some? source-object) (nil? source-object-ptr))
+      (tapi/bad-argument! "gio.simple-async-result/new-from-error" "source-object" :type "GObject" source-object))
+    (when-not (or (nil? callback) (fn? callback))
+      (tapi/bad-argument! "gio.simple-async-result/new-from-error" "callback" :function-or-nil "AsyncReadyCallback" callback))
+    (when (nil? error)
+      (tapi/bad-argument! "gio.simple-async-result/new-from-error" "error" :not-nil "GLib.Error" error))
+    (own/adopt (obj/keep-alive (callback/with-callback cb-gio-async-ready-callback :async callback nil (fn [callback-id] (boxed/call-with rec-g-lib-error error (fn [error-p] (c-g-simple-async-result-new-from-error (tapi/->ptr source-object-ptr) (callback/pointer cb-gio-async-ready-callback callback) callback-id error-p))))) source-object error))))
+
+(defn complete!
+  "g_simple_async_result_complete
+
+  (self) -> none
+
+  Deprecated since Gio 2.46. Use gio.task instead."
+  {:deprecated "2.46"}
+  [self]
+  (tapi/deprecated! "gio.simple-async-result/complete! (g_simple_async_result_complete) is deprecated since Gio 2.46. Use gio.task instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/complete!" "self" :type "GSimpleAsyncResult" self))
+    (c-g-simple-async-result-complete self-ptr)
+    self))
+
+(defn complete-in-idle!
+  "g_simple_async_result_complete_in_idle
+
+  (self) -> none
+
+  Deprecated since Gio 2.46. Use gio.task instead."
+  {:deprecated "2.46"}
+  [self]
+  (tapi/deprecated! "gio.simple-async-result/complete-in-idle! (g_simple_async_result_complete_in_idle) is deprecated since Gio 2.46. Use gio.task instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/complete-in-idle!" "self" :type "GSimpleAsyncResult" self))
+    (c-g-simple-async-result-complete-in-idle self-ptr)
+    self))
+
+(defn op-res-gboolean?
+  "g_simple_async_result_get_op_res_gboolean
+
+  (self) -> gboolean
+
+  Deprecated since Gio 2.46. Use gio.task and gio.task/propagate-boolean
+  instead."
+  {:deprecated "2.46"}
+  [self]
+  (tapi/deprecated! "gio.simple-async-result/op-res-gboolean? (g_simple_async_result_get_op_res_gboolean) is deprecated since Gio 2.46. Use gio.task and gio.task/propagate-boolean instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/op-res-gboolean?" "self" :type "GSimpleAsyncResult" self))
+    (tapi/gboolean->bool (obj/keep-alive (c-g-simple-async-result-get-op-res-gboolean self-ptr) self))))
+
+(defn op-res-gssize
+  "g_simple_async_result_get_op_res_gssize
+
+  (self) -> gssize
+
+  Deprecated since Gio 2.46. Use gio.task and gio.task/propagate-int
+  instead."
+  {:deprecated "2.46"}
+  [self]
+  (tapi/deprecated! "gio.simple-async-result/op-res-gssize (g_simple_async_result_get_op_res_gssize) is deprecated since Gio 2.46. Use gio.task and gio.task/propagate-int instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/op-res-gssize" "self" :type "GSimpleAsyncResult" self))
+    (obj/keep-alive (c-g-simple-async-result-get-op-res-gssize self-ptr) self)))
+
+(defn propagate-error
+  "g_simple_async_result_propagate_error
+
+  (self) -> gboolean
+
+  Deprecated since Gio 2.46. Use gio.task instead."
+  {:deprecated "2.46"}
+  [self]
+  (tapi/deprecated! "gio.simple-async-result/propagate-error (g_simple_async_result_propagate_error) is deprecated since Gio 2.46. Use gio.task instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/propagate-error" "self" :type "GSimpleAsyncResult" self))
+    (let [err (ffi/alloc :pointer)]
+      (try
+        (let [ret (obj/keep-alive (c-g-simple-async-result-propagate-error self-ptr err) self)]
+          (tapi/check-error! err)
+          (tapi/gboolean->bool ret))
+        (finally
+          (ffi/free err))))))
+
+(defn set-check-cancellable!
+  "g_simple_async_result_set_check_cancellable
+
+  (self, check_cancellable: Cancellable) -> none
+
+  Deprecated since Gio 2.46. Use gio.task instead."
+  {:deprecated "2.46"}
+  [self check-cancellable]
+  (tapi/deprecated! "gio.simple-async-result/set-check-cancellable! (g_simple_async_result_set_check_cancellable) is deprecated since Gio 2.46. Use gio.task instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)
+        check-cancellable-ptr (obj/checked-ptr check-cancellable tc-g-cancellable)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/set-check-cancellable!" "self" :type "GSimpleAsyncResult" self))
+    (when (and (some? check-cancellable) (nil? check-cancellable-ptr))
+      (tapi/bad-argument! "gio.simple-async-result/set-check-cancellable!" "check-cancellable" :type "GCancellable" check-cancellable))
+    (obj/keep-alive (c-g-simple-async-result-set-check-cancellable self-ptr (tapi/->ptr check-cancellable-ptr)) check-cancellable)
+    self))
+
+(defn set-from-error!
+  "g_simple_async_result_set_from_error
+
+  (self, error: GLib.Error) -> none
+
+  Deprecated since Gio 2.46. Use gio.task and gio.task/return-error!
+  instead."
+  {:deprecated "2.46"}
+  [self error]
+  (tapi/deprecated! "gio.simple-async-result/set-from-error! (g_simple_async_result_set_from_error) is deprecated since Gio 2.46. Use gio.task and gio.task/return-error! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/set-from-error!" "self" :type "GSimpleAsyncResult" self))
+    (when (nil? error)
+      (tapi/bad-argument! "gio.simple-async-result/set-from-error!" "error" :not-nil "GLib.Error" error))
+    (obj/keep-alive (boxed/call-with rec-g-lib-error error (fn [error-p] (c-g-simple-async-result-set-from-error self-ptr error-p))) error)
+    self))
+
+(defn set-handle-cancellation!
+  "g_simple_async_result_set_handle_cancellation
+
+  (self, handle_cancellation: gboolean) -> none
+
+  Deprecated since Gio 2.46."
+  {:deprecated "2.46"}
+  [self handle-cancellation]
+  (tapi/deprecated! "gio.simple-async-result/set-handle-cancellation! (g_simple_async_result_set_handle_cancellation) is deprecated since Gio 2.46.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/set-handle-cancellation!" "self" :type "GSimpleAsyncResult" self))
+    (c-g-simple-async-result-set-handle-cancellation self-ptr (tapi/->gboolean handle-cancellation))
+    self))
+
+(defn set-op-res-gboolean!
+  "g_simple_async_result_set_op_res_gboolean
+
+  (self, op_res: gboolean) -> none
+
+  Deprecated since Gio 2.46. Use gio.task and gio.task/return-boolean!
+  instead."
+  {:deprecated "2.46"}
+  [self op-res]
+  (tapi/deprecated! "gio.simple-async-result/set-op-res-gboolean! (g_simple_async_result_set_op_res_gboolean) is deprecated since Gio 2.46. Use gio.task and gio.task/return-boolean! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/set-op-res-gboolean!" "self" :type "GSimpleAsyncResult" self))
+    (c-g-simple-async-result-set-op-res-gboolean self-ptr (tapi/->gboolean op-res))
+    self))
+
+(defn set-op-res-gssize!
+  "g_simple_async_result_set_op_res_gssize
+
+  (self, op_res: gssize) -> none
+
+  Deprecated since Gio 2.46. Use gio.task and gio.task/return-int!
+  instead."
+  {:deprecated "2.46"}
+  [self op-res]
+  (tapi/deprecated! "gio.simple-async-result/set-op-res-gssize! (g_simple_async_result_set_op_res_gssize) is deprecated since Gio 2.46. Use gio.task and gio.task/return-int! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-g-simple-async-result)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/set-op-res-gssize!" "self" :type "GSimpleAsyncResult" self))
+    (when-not (and (integer? op-res) (<= -9223372036854775808 op-res 9223372036854775807))
+      (tapi/bad-argument! "gio.simple-async-result/set-op-res-gssize!" "op-res" :integer "gssize" op-res -9223372036854775808 9223372036854775807))
+    (c-g-simple-async-result-set-op-res-gssize self-ptr op-res)
+    self))
+
+(defn is-valid?
+  "g_simple_async_result_is_valid
+
+  (result: AsyncResult, source: GObject.Object, source_tag: gpointer) -> gboolean
+
+  Deprecated since Gio 2.46. Use gio.task and gio.task/is-valid? instead."
+  {:deprecated "2.46"}
+  [result source source-tag]
+  (tapi/deprecated! "gio.simple-async-result/is-valid? (g_simple_async_result_is_valid) is deprecated since Gio 2.46. Use gio.task and gio.task/is-valid? instead.")
+  (let [result-ptr (obj/checked-ptr result tc-g-async-result)
+        source-ptr (obj/checked-ptr source tc-g-object)]
+    (when (nil? result-ptr)
+      (tapi/bad-argument! "gio.simple-async-result/is-valid?" "result" :type "GAsyncResult" result))
+    (when (and (some? source) (nil? source-ptr))
+      (tapi/bad-argument! "gio.simple-async-result/is-valid?" "source" :type "GObject" source))
+    (tapi/gboolean->bool (obj/keep-alive (c-g-simple-async-result-is-valid result-ptr (tapi/->ptr source-ptr) source-tag) result source))))
 

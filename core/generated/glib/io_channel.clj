@@ -4,7 +4,7 @@
 
 (ns glib.io-channel
   "GLib.IOChannel (GIOChannel)."
-  (:refer-clojure :exclude [flush read-line ref])
+  (:refer-clojure :exclude [flush read read-line ref])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
@@ -16,6 +16,7 @@
 (ffi/defcfn ^:private c-g-io-channel-get-type "g_io_channel_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-io-channel-new-file "g_io_channel_new_file" [:string :string :pointer] :pointer)
 (ffi/defcfn ^:private c-g-io-channel-unix-new "g_io_channel_unix_new" [:int] :pointer)
+(ffi/defcfn ^:private c-g-io-channel-close "g_io_channel_close" [:pointer] :void)
 (ffi/defcfn ^:private c-g-io-channel-flush "g_io_channel_flush" [:pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-get-buffer-condition "g_io_channel_get_buffer_condition" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-io-channel-get-buffer-size "g_io_channel_get_buffer_size" [:pointer] :size_t)
@@ -25,11 +26,13 @@
 (ffi/defcfn ^:private c-g-io-channel-get-flags "g_io_channel_get_flags" [:pointer] :uint)
 (ffi/defcfn ^:private c-g-io-channel-get-line-term "g_io_channel_get_line_term" [:pointer :pointer] :string)
 (ffi/defcfn ^:private c-g-io-channel-init "g_io_channel_init" [:pointer] :void)
+(ffi/defcfn ^:private c-g-io-channel-read "g_io_channel_read" [:pointer :string :size_t :size_t] :int)
 (ffi/defcfn ^:private c-g-io-channel-read-line "g_io_channel_read_line" [:pointer :pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-read-line-string "g_io_channel_read_line_string" [:pointer :pointer :size_t :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-read-to-end "g_io_channel_read_to_end" [:pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-read-unichar "g_io_channel_read_unichar" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-ref "g_io_channel_ref" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-io-channel-seek "g_io_channel_seek" [:pointer :int64 :int] :int)
 (ffi/defcfn ^:private c-g-io-channel-seek-position "g_io_channel_seek_position" [:pointer :int64 :int :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-set-buffer-size "g_io_channel_set_buffer_size" [:pointer :size_t] :void)
 (ffi/defcfn ^:private c-g-io-channel-set-buffered "g_io_channel_set_buffered" [:pointer :int] :void)
@@ -39,6 +42,7 @@
 (ffi/defcfn ^:private c-g-io-channel-set-line-term "g_io_channel_set_line_term" [:pointer :pointer :int] :void)
 (ffi/defcfn ^:private c-g-io-channel-shutdown "g_io_channel_shutdown" [:pointer :int :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-unix-get-fd "g_io_channel_unix_get_fd" [:pointer] :int)
+(ffi/defcfn ^:private c-g-io-channel-write "g_io_channel_write" [:pointer :string :size_t :size_t] :int)
 (ffi/defcfn ^:private c-g-io-channel-write-unichar "g_io_channel_write_unichar" [:pointer :uint32 :pointer] :int)
 (ffi/defcfn ^:private c-g-io-channel-error-from-errno "g_io_channel_error_from_errno" [:int] :int)
 (ffi/defcfn ^:private c-g-io-channel-error-quark "g_io_channel_error_quark" [] :uint32)
@@ -81,6 +85,20 @@
   (when-not (and (integer? fd) (<= -2147483648 fd 2147483647))
     (tapi/bad-argument! "glib.io-channel/unix-new" "fd" :integer "gint" fd -2147483648 2147483647))
   (boxed/adopt (c-g-io-channel-get-type) (c-g-io-channel-unix-new fd)))
+
+(defn close!
+  "g_io_channel_close
+
+  (self) -> none
+
+  Deprecated since GLib 2.2. Use glib.io-channel/shutdown instead."
+  {:deprecated "2.2"}
+  [self]
+  (tapi/deprecated! "glib.io-channel/close! (g_io_channel_close) is deprecated since GLib 2.2. Use glib.io-channel/shutdown instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.io-channel/close!" "self" :not-nil "GLib.IOChannel" self))
+  (c-g-io-channel-close (boxed/ptr self))
+  self)
 
 (defn flush
   "g_io_channel_flush
@@ -175,6 +193,25 @@
   (c-g-io-channel-init (boxed/ptr self))
   self)
 
+(defn read
+  "g_io_channel_read
+
+  (self, buf: utf8, count: gsize, bytes_read: gsize) -> IOError
+
+  Deprecated since GLib 2.2. Use g_io_channel_read_chars() instead."
+  {:deprecated "2.2"}
+  [self buf count bytes-read]
+  (tapi/deprecated! "glib.io-channel/read (g_io_channel_read) is deprecated since GLib 2.2. Use g_io_channel_read_chars() instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.io-channel/read" "self" :not-nil "GLib.IOChannel" self))
+  (when-not (string? buf)
+    (tapi/bad-argument! "glib.io-channel/read" "buf" :string "utf8" buf))
+  (when-not (and (integer? count) (<= 0 count 18446744073709551615))
+    (tapi/bad-argument! "glib.io-channel/read" "count" :integer "gsize" count 0 18446744073709551615))
+  (when-not (and (integer? bytes-read) (<= 0 bytes-read 18446744073709551615))
+    (tapi/bad-argument! "glib.io-channel/read" "bytes-read" :integer "gsize" bytes-read 0 18446744073709551615))
+  (tapi/enum-> glib.enums/io-error (obj/keep-alive (c-g-io-channel-read (boxed/ptr self) buf count bytes-read) self)))
+
 (defn read-line
   "g_io_channel_read_line
 
@@ -259,6 +296,21 @@
   (when (nil? self)
     (tapi/bad-argument! "glib.io-channel/ref" "self" :not-nil "GLib.IOChannel" self))
   (boxed/adopt (c-g-io-channel-get-type) (obj/keep-alive (c-g-io-channel-ref (boxed/ptr self)) self)))
+
+(defn seek
+  "g_io_channel_seek
+
+  (self, offset: gint64, type: SeekType) -> IOError
+
+  Deprecated since GLib 2.2. Use glib.io-channel/seek-position instead."
+  {:deprecated "2.2"}
+  [self offset type]
+  (tapi/deprecated! "glib.io-channel/seek (g_io_channel_seek) is deprecated since GLib 2.2. Use glib.io-channel/seek-position instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.io-channel/seek" "self" :not-nil "GLib.IOChannel" self))
+  (when-not (and (integer? offset) (<= -9223372036854775808 offset 9223372036854775807))
+    (tapi/bad-argument! "glib.io-channel/seek" "offset" :integer "gint64" offset -9223372036854775808 9223372036854775807))
+  (tapi/enum-> glib.enums/io-error (obj/keep-alive (c-g-io-channel-seek (boxed/ptr self) offset (tapi/->enum glib.enums/seek-type type)) self)))
 
 (defn seek-position
   "g_io_channel_seek_position
@@ -378,6 +430,25 @@
   (when (nil? self)
     (tapi/bad-argument! "glib.io-channel/unix-get-fd" "self" :not-nil "GLib.IOChannel" self))
   (obj/keep-alive (c-g-io-channel-unix-get-fd (boxed/ptr self)) self))
+
+(defn write
+  "g_io_channel_write
+
+  (self, buf: utf8, count: gsize, bytes_written: gsize) -> IOError
+
+  Deprecated since GLib 2.2. Use g_io_channel_write_chars() instead."
+  {:deprecated "2.2"}
+  [self buf count bytes-written]
+  (tapi/deprecated! "glib.io-channel/write (g_io_channel_write) is deprecated since GLib 2.2. Use g_io_channel_write_chars() instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.io-channel/write" "self" :not-nil "GLib.IOChannel" self))
+  (when-not (string? buf)
+    (tapi/bad-argument! "glib.io-channel/write" "buf" :string "utf8" buf))
+  (when-not (and (integer? count) (<= 0 count 18446744073709551615))
+    (tapi/bad-argument! "glib.io-channel/write" "count" :integer "gsize" count 0 18446744073709551615))
+  (when-not (and (integer? bytes-written) (<= 0 bytes-written 18446744073709551615))
+    (tapi/bad-argument! "glib.io-channel/write" "bytes-written" :integer "gsize" bytes-written 0 18446744073709551615))
+  (tapi/enum-> glib.enums/io-error (obj/keep-alive (c-g-io-channel-write (boxed/ptr self) buf count bytes-written) self)))
 
 (defn write-unichar
   "g_io_channel_write_unichar

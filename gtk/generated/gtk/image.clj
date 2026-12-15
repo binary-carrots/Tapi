@@ -24,6 +24,7 @@
 (ffi/defcfn ^:private c-gtk-image-new-from-gicon "gtk_image_new_from_gicon" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-image-new-from-icon-name "gtk_image_new_from_icon_name" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-image-new-from-paintable "gtk_image_new_from_paintable" [:pointer] :pointer)
+(ffi/defcfn ^:private c-gtk-image-new-from-pixbuf "gtk_image_new_from_pixbuf" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-image-new-from-resource "gtk_image_new_from_resource" [:string] :pointer)
 (ffi/defcfn ^:private c-gtk-image-clear "gtk_image_clear" [:pointer] :void)
 (ffi/defcfn ^:private c-gtk-image-get-gicon "gtk_image_get_gicon" [:pointer] :pointer)
@@ -36,12 +37,14 @@
 (ffi/defcfn ^:private c-gtk-image-set-from-gicon "gtk_image_set_from_gicon" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-image-set-from-icon-name "gtk_image_set_from_icon_name" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-image-set-from-paintable "gtk_image_set_from_paintable" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-image-set-from-pixbuf "gtk_image_set_from_pixbuf" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-image-set-from-resource "gtk_image_set_from_resource" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-image-set-icon-size "gtk_image_set_icon_size" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-image-set-pixel-size "gtk_image_set_pixel_size" [:pointer :int] :void)
 
 (def ^:private tc-g-icon (obj/type-check :GIcon "Gio.Icon"))
 (def ^:private tc-gdk-paintable (obj/type-check :GdkPaintable "Gdk.Paintable"))
+(def ^:private tc-gdk-pixbuf (obj/type-check :GdkPixbuf "GdkPixbuf.Pixbuf"))
 (def ^:private tc-gtk-image (obj/type-check :GtkImage "Gtk.Image"))
 
 (defn gtype
@@ -96,6 +99,21 @@
     (when (and (some? paintable) (nil? paintable-ptr))
       (tapi/bad-argument! "gtk.image/new-from-paintable" "paintable" :type "GdkPaintable" paintable))
     (own/sink (obj/keep-alive (c-gtk-image-new-from-paintable (tapi/->ptr paintable-ptr)) paintable))))
+
+(defn new-from-pixbuf
+  "gtk_image_new_from_pixbuf
+
+  (pixbuf: GdkPixbuf.Pixbuf) -> Widget
+
+  Deprecated since Gtk 4.12. Use gtk.image/new-from-paintable and
+  gdk.texture/new-for-pixbuf instead."
+  {:deprecated "4.12"}
+  [pixbuf]
+  (tapi/deprecated! "gtk.image/new-from-pixbuf (gtk_image_new_from_pixbuf) is deprecated since Gtk 4.12. Use gtk.image/new-from-paintable and gdk.texture/new-for-pixbuf instead.")
+  (let [pixbuf-ptr (obj/checked-ptr pixbuf tc-gdk-pixbuf)]
+    (when (and (some? pixbuf) (nil? pixbuf-ptr))
+      (tapi/bad-argument! "gtk.image/new-from-pixbuf" "pixbuf" :type "GdkPixbuf" pixbuf))
+    (own/sink (obj/keep-alive (c-gtk-image-new-from-pixbuf (tapi/->ptr pixbuf-ptr)) pixbuf))))
 
 (defn new-from-resource
   "gtk_image_new_from_resource
@@ -229,6 +247,24 @@
     (when (and (some? paintable) (nil? paintable-ptr))
       (tapi/bad-argument! "gtk.image/set-from-paintable!" "paintable" :type "GdkPaintable" paintable))
     (obj/keep-alive (c-gtk-image-set-from-paintable self-ptr (tapi/->ptr paintable-ptr)) paintable)
+    self))
+
+(defn set-from-pixbuf!
+  "gtk_image_set_from_pixbuf
+
+  (self, pixbuf: GdkPixbuf.Pixbuf) -> none
+
+  Deprecated since Gtk 4.12. Use gtk.image/set-from-paintable! instead."
+  {:deprecated "4.12"}
+  [self pixbuf]
+  (tapi/deprecated! "gtk.image/set-from-pixbuf! (gtk_image_set_from_pixbuf) is deprecated since Gtk 4.12. Use gtk.image/set-from-paintable! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-image)
+        pixbuf-ptr (obj/checked-ptr pixbuf tc-gdk-pixbuf)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.image/set-from-pixbuf!" "self" :type "GtkImage" self))
+    (when (and (some? pixbuf) (nil? pixbuf-ptr))
+      (tapi/bad-argument! "gtk.image/set-from-pixbuf!" "pixbuf" :type "GdkPixbuf" pixbuf))
+    (obj/keep-alive (c-gtk-image-set-from-pixbuf self-ptr (tapi/->ptr pixbuf-ptr)) pixbuf)
     self))
 
 (defn set-from-resource!

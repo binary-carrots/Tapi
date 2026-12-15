@@ -18,7 +18,9 @@
 (ffi/defcfn ^:private c-g-binding-dup-source "g_binding_dup_source" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-binding-dup-target "g_binding_dup_target" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-binding-get-flags "g_binding_get_flags" [:pointer] :uint)
+(ffi/defcfn ^:private c-g-binding-get-source "g_binding_get_source" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-binding-get-source-property "g_binding_get_source_property" [:pointer] :string)
+(ffi/defcfn ^:private c-g-binding-get-target "g_binding_get_target" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-binding-get-target-property "g_binding_get_target_property" [:pointer] :string)
 (ffi/defcfn ^:private c-g-binding-unbind "g_binding_unbind" [:pointer] :void)
 
@@ -62,6 +64,21 @@
       (tapi/bad-argument! "gobject.binding/flags" "self" :type "GBinding" self))
     (tapi/flags-> gobject.enums/binding-flags (c-g-binding-get-flags self-ptr))))
 
+(defn source
+  "g_binding_get_source
+
+  (self) -> Object
+
+  Deprecated since GObject 2.68. Use gobject.binding/dup-source for a
+  safer version of this function."
+  {:deprecated "2.68"}
+  [self]
+  (tapi/deprecated! "gobject.binding/source (g_binding_get_source) is deprecated since GObject 2.68. Use gobject.binding/dup-source for a safer version of this function.")
+  (let [self-ptr (obj/checked-ptr self tc-g-binding)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gobject.binding/source" "self" :type "GBinding" self))
+    (own/acquire (c-g-binding-get-source self-ptr))))
+
 (defn source-property
   "g_binding_get_source_property
 
@@ -71,6 +88,21 @@
     (when (nil? self-ptr)
       (tapi/bad-argument! "gobject.binding/source-property" "self" :type "GBinding" self))
     (keyword (c-g-binding-get-source-property self-ptr))))
+
+(defn target
+  "g_binding_get_target
+
+  (self) -> Object
+
+  Deprecated since GObject 2.68. Use gobject.binding/dup-target for a
+  safer version of this function."
+  {:deprecated "2.68"}
+  [self]
+  (tapi/deprecated! "gobject.binding/target (g_binding_get_target) is deprecated since GObject 2.68. Use gobject.binding/dup-target for a safer version of this function.")
+  (let [self-ptr (obj/checked-ptr self tc-g-binding)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gobject.binding/target" "self" :type "GBinding" self))
+    (own/acquire (c-g-binding-get-target self-ptr))))
 
 (defn target-property
   "g_binding_get_target_property

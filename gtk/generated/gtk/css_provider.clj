@@ -24,10 +24,12 @@
 (ffi/defcfn ^:private c-gtk-css-section-get-type "gtk_css_section_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gtk-css-provider-new "gtk_css_provider_new" [] :pointer)
 (ffi/defcfn ^:private c-gtk-css-provider-load-from-bytes "gtk_css_provider_load_from_bytes" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-gtk-css-provider-load-from-data "gtk_css_provider_load_from_data" [:pointer :string :ssize_t] :void)
 (ffi/defcfn ^:private c-gtk-css-provider-load-from-file "gtk_css_provider_load_from_file" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-css-provider-load-from-path "gtk_css_provider_load_from_path" [:pointer :string] :void)
 (ffi/defcfn ^:private c-gtk-css-provider-load-from-resource "gtk_css_provider_load_from_resource" [:pointer :string] :void)
 (ffi/defcfn ^:private c-gtk-css-provider-load-from-string "gtk_css_provider_load_from_string" [:pointer :string] :void)
+(ffi/defcfn ^:private c-gtk-css-provider-load-named "gtk_css_provider_load_named" [:pointer :string :pointer] :void)
 (ffi/defcfn ^:private c-gtk-css-provider-to-string "gtk_css_provider_to_string" [:pointer] :pointer)
 
 (def ^:private tc-g-file (obj/type-check :GFile "Gio.File"))
@@ -57,6 +59,26 @@
     (when (nil? data)
       (tapi/bad-argument! "gtk.css-provider/load-from-bytes!" "data" :not-nil "GLib.Bytes" data))
     (obj/keep-alive (c-gtk-css-provider-load-from-bytes self-ptr (boxed/ptr data)) data)
+    self))
+
+(defn load-from-data!
+  "gtk_css_provider_load_from_data
+
+  (self, data: utf8, length: gssize) -> none
+
+  Deprecated since Gtk 4.12. Use gtk.css-provider/load-from-string! or
+  gtk.css-provider/load-from-bytes! instead."
+  {:deprecated "4.12"}
+  [self data length]
+  (tapi/deprecated! "gtk.css-provider/load-from-data! (gtk_css_provider_load_from_data) is deprecated since Gtk 4.12. Use gtk.css-provider/load-from-string! or gtk.css-provider/load-from-bytes! instead.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-css-provider)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.css-provider/load-from-data!" "self" :type "GtkCssProvider" self))
+    (when-not (string? data)
+      (tapi/bad-argument! "gtk.css-provider/load-from-data!" "data" :string "utf8" data))
+    (when-not (and (integer? length) (<= -9223372036854775808 length 9223372036854775807))
+      (tapi/bad-argument! "gtk.css-provider/load-from-data!" "length" :integer "gssize" length -9223372036854775808 9223372036854775807))
+    (c-gtk-css-provider-load-from-data self-ptr data length)
     self))
 
 (defn load-from-file!
@@ -110,6 +132,26 @@
     (when-not (string? string)
       (tapi/bad-argument! "gtk.css-provider/load-from-string!" "string" :string "utf8" string))
     (c-gtk-css-provider-load-from-string self-ptr string)
+    self))
+
+(defn load-named!
+  "gtk_css_provider_load_named
+
+  (self, name: utf8, variant: utf8) -> none
+
+  Deprecated since Gtk 4.20. Using any of the other theme loaders,
+  combine with media queries."
+  {:deprecated "4.20"}
+  [self name variant]
+  (tapi/deprecated! "gtk.css-provider/load-named! (gtk_css_provider_load_named) is deprecated since Gtk 4.20. Using any of the other theme loaders, combine with media queries.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-css-provider)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.css-provider/load-named!" "self" :type "GtkCssProvider" self))
+    (when-not (string? name)
+      (tapi/bad-argument! "gtk.css-provider/load-named!" "name" :string "utf8" name))
+    (when-not (or (nil? variant) (string? variant))
+      (tapi/bad-argument! "gtk.css-provider/load-named!" "variant" :string-or-nil "utf8" variant))
+    (tapi/call-with-cstring variant (fn [variant-p] (c-gtk-css-provider-load-named self-ptr name variant-p)))
     self))
 
 (defn to-string

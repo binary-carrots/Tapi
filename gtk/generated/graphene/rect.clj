@@ -36,7 +36,9 @@
 (ffi/defcfn ^:private c-graphene-rect-normalize-r "graphene_rect_normalize_r" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-graphene-rect-offset "graphene_rect_offset" [:pointer :float :float] :pointer)
 (ffi/defcfn ^:private c-graphene-rect-offset-r "graphene_rect_offset_r" [:pointer :float :float :pointer] :void)
+(ffi/defcfn ^:private c-graphene-rect-round "graphene_rect_round" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-graphene-rect-round-extents "graphene_rect_round_extents" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-graphene-rect-round-to-pixel "graphene_rect_round_to_pixel" [:pointer] :pointer)
 (ffi/defcfn ^:private c-graphene-rect-scale "graphene_rect_scale" [:pointer :float :float :pointer] :void)
 (ffi/defcfn ^:private c-graphene-rect-union "graphene_rect_union" [:pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-graphene-rect-alloc "graphene_rect_alloc" [] :pointer)
@@ -347,6 +349,22 @@
     (obj/keep-alive (boxed/call-with rec-graphene-rect self (fn [self-p] (c-graphene-rect-offset-r self-p (double d-x) (double d-y) (boxed/ptr res-out)))) self)
     res-out))
 
+(defn round
+  "graphene_rect_round
+
+  (self, res: Rect) -> none
+
+  Deprecated since Graphene 1.10. Use graphene.rect/round-extents
+  instead."
+  {:deprecated "1.10"}
+  [self]
+  (tapi/deprecated! "graphene.rect/round (graphene_rect_round) is deprecated since Graphene 1.10. Use graphene.rect/round-extents instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "graphene.rect/round" "self" :not-nil "Graphene.Rect" self))
+  (let [res-out (boxed/alloc rec-graphene-rect)]
+    (obj/keep-alive (boxed/call-with rec-graphene-rect self (fn [self-p] (c-graphene-rect-round self-p (boxed/ptr res-out)))) self)
+    res-out))
+
 (defn round-extents
   "graphene_rect_round_extents
 
@@ -357,6 +375,19 @@
   (let [res-out (boxed/alloc rec-graphene-rect)]
     (obj/keep-alive (boxed/call-with rec-graphene-rect self (fn [self-p] (c-graphene-rect-round-extents self-p (boxed/ptr res-out)))) self)
     res-out))
+
+(defn round-to-pixel
+  "graphene_rect_round_to_pixel
+
+  (self) -> Rect
+
+  Deprecated since Graphene 1.4. Use graphene.rect/round instead."
+  {:deprecated "1.4"}
+  [self]
+  (tapi/deprecated! "graphene.rect/round-to-pixel (graphene_rect_round_to_pixel) is deprecated since Graphene 1.4. Use graphene.rect/round instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "graphene.rect/round-to-pixel" "self" :not-nil "Graphene.Rect" self))
+  (boxed/copy rec-graphene-rect (obj/keep-alive (boxed/call-with rec-graphene-rect self (fn [self-p] (c-graphene-rect-round-to-pixel self-p))) self)))
 
 (defn scale
   "graphene_rect_scale

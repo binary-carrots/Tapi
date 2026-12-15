@@ -33,6 +33,7 @@
 (ffi/defcfn ^:private c-g-main-context-ref "g_main_context_ref" [:pointer] :pointer)
 (ffi/defcfn ^:private c-g-main-context-release "g_main_context_release" [:pointer] :void)
 (ffi/defcfn ^:private c-g-main-context-remove-poll "g_main_context_remove_poll" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-main-context-wait "g_main_context_wait" [:pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-main-context-wakeup "g_main_context_wakeup" [:pointer] :void)
 (ffi/defcfn ^:private c-g-main-context-default "g_main_context_default" [] :pointer)
 (ffi/defcfn ^:private c-g-main-context-get-thread-default "g_main_context_get_thread_default" [] :pointer)
@@ -247,6 +248,24 @@
     (tapi/bad-argument! "glib.main-context/remove-poll!" "fd" :not-nil "GLib.PollFD" fd))
   (obj/keep-alive (boxed/call-with rec-g-lib-poll-fd fd (fn [fd-p] (c-g-main-context-remove-poll (boxed/ptr self) fd-p))) fd)
   self)
+
+(defn wait
+  "g_main_context_wait
+
+  (self, cond: Cond, mutex: Mutex) -> gboolean
+
+  Deprecated since GLib 2.58. Use glib.main-context/is-owner? and
+  separate locking instead."
+  {:deprecated "2.58"}
+  [self cond mutex]
+  (tapi/deprecated! "glib.main-context/wait (g_main_context_wait) is deprecated since GLib 2.58. Use glib.main-context/is-owner? and separate locking instead.")
+  (when (nil? self)
+    (tapi/bad-argument! "glib.main-context/wait" "self" :not-nil "GLib.MainContext" self))
+  (when (nil? cond)
+    (tapi/bad-argument! "glib.main-context/wait" "cond" :not-nil "GLib.Cond" cond))
+  (when (nil? mutex)
+    (tapi/bad-argument! "glib.main-context/wait" "mutex" :not-nil "GLib.Mutex" mutex))
+  (tapi/gboolean->bool (obj/keep-alive (c-g-main-context-wait (boxed/ptr self) (boxed/ptr cond) (boxed/ptr mutex)) self cond mutex)))
 
 (defn wakeup!
   "g_main_context_wakeup
