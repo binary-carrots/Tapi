@@ -1,9 +1,10 @@
 # Tapi roadmap
 
-Status as of 2026-12-14: interfaces done, the one-hour stress run
-passed. What is left comes first; what is done is summed up at the end,
-with the details (how, what was measured, what was rejected) in
-[DONE.md](DONE.md). Coverage numbers are in [SUPPORT.md](SUPPORT.md).
+Status as of 2026-12-15: the one-hour stress run passed; next are
+deprecated bindings, then a real application, which orders the Backlog. What is left comes first; what is
+done is summed up at the end, with the details (how, what was measured,
+what was rejected) in [DONE.md](DONE.md). Coverage numbers are in
+[SUPPORT.md](SUPPORT.md).
 
 ## Tests
 
@@ -34,87 +35,33 @@ need a display when there is none.
 
 ## Next
 
-Stabilize before expanding: correctness of what exists comes before more
-generated namespaces. In order:
-
-1. **Callbacks, the rest.** Callback types whose arguments or result Tapi
-   cannot convert yet:
-   - an out argument (`gdk_cursor_new_from_callback`'s size and hotspot)
-   - a string result (`g_option_*_set_translate_func`, which C does not free)
-   - an array argument (`g_log_set_writer_func`'s fields,
-     `gsk_path_foreach`'s points, `g_signal_add_emission_hook`'s values)
-   - a fundamental-type result (`gsk_render_replay_set_node_filter`)
-
-   The 10 callbacks without user_data still listed wait on other work:
-   - classes defined in Clojure, the rest: `g_signal_override_class_handler`
-     (default handlers, under After that), `gtk_custom_layout_new`,
-     `gtk_builder_cscope_add_callback_symbol` (not needed for templates,
-     which have :callbacks)
-   - a thread question: `g_task_run_in_thread`
-   - user data handed over another way: `gdk_content_register_serializer`
-     and deserializer (through `get_user_data`), the `g_test_add_*`
-     functions
-
-   `g_signal_group_connect_data` and `_swapped` are covered by
-   `connect_closure`.
-2. **ParamSpec values.** One property still throws
-   `:tapi/unsupported-property-type`.
-3. **GLib containers, the rest.** None common in applications:
-   - a returned GHashTable of strings (`g_uri_parse_params`)
-   - lists of raw pointers or ParamSpecs
-   - a list of Pango items as an argument
-   - out parameters and properties holding a list
+1. **Deprecated types and callables.** Skipped today, so `widget/show!`
+   and `hide!` (GTK 4.10) do not exist. Generate them all, marked:
+   - var metadata `{:deprecated "4.10"}` (the GIR's `deprecated-version`)
+     and the GIR's `doc-deprecated` text in the docstring, so clojure-lsp
+     and clj-kondo show them struck through and warn on use
+   - a warning when the app is built or run that names each deprecated
+     class and function it uses, and what replaces it; how (at compile
+     time, or once per var on first call) is to be decided
+   - SUPPORT.md and the README's "not deprecated" wording change with it
+2. **A real application.** Build a real libadwaita application (a notes
+   app or a feed reader: list views, templates, async I/O, settings) and
+   let what it runs into order the Backlog. Nothing in the Backlog is
+   known to block an application; an item moves up when one needs it.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
 calls, handles or signals, and the one-hour stress run after any change
-to handles or lifetimes (`GDK_DEBUG=no-portals`, see GTK and GLib
-behaviour; judge memory by malloc in use).
+to handles or lifetimes (with `GDK_DEBUG=no-portals`, see DONE.md; judge
+memory by malloc in use).
 
-## After that
+## Backlog
 
-- **Arrays, the rest.** Arrays of structs and of objects, fixed-size ones,
-  buffers C fills for the caller (`g_input_stream_read`; use `read-bytes`),
-  arrays in callbacks, a signal's arrays of numbers, and GLib.ByteArray
-  and PtrArray.
-- **`inout` parameters.** Rejected for now.
-- **Classes defined in Clojure, the rest:**
-  - virtual functions, the rest: those that report a GError (70, nearly
-    all Gio's), take arrays or lists, or answer a string, record, variant
-    or list; each generated file lists its own. SUPPORT.md does not count
-    virtual functions yet
-  - default handlers for their signals (Vala's `virtual signal`), and
-    detailed ones of their own
-  - an interface's parent version (`g_type_interface_peek_parent`): a
-    subclass re-implementing an interface cannot call its parent's yet
-  - interfaces other than GListModel whose functions C calls unchecked:
-    `tapi.class`'s `required-functions` lists only GListModel
-  - enum, flags and boxed properties; read-only and construct-only
-    properties
-- **Actions, the rest:**
-  - class shortcuts: `gtk_widget_class_add_shortcut` for class actions
-  - accels for an action with a parameter (one shortcut per target:
-    `{"<Control>1" 100}`)
-  - accels for a widget's group (a GtkShortcutController with named
-    actions)
-- **Non-GObject fundamental types** (`GParamSpec`, `GdkEvent`,
-  `GskRenderNode`, `GtkExpression`) are raw pointers with no lifetime
-  management. They need handles that use their own ref/unref functions
-  (`glib:ref-func` in the GIR).
-- **Objects returned from signal handlers** are passed back as borrowed
-  pointers; a signal whose return is transfer=full would need `own/ref!`.
-- **Object data.** `g_object_set_data` is withheld. If Clojure values need
-  to ride on an object, store them on the handle (like signal handlers),
-  not in C.
-- **Constants.** Not generated yet. Whole namespaces are done
-  (`generate all`).
-- **`:blocking` calls with string arguments.** Jolt refuses the
-  combination, so synchronous calls such as `g_dbus_connection_call_sync`
-  hold up other threads' garbage collection. The generator could pass the
-  string as C memory of its own.
-- **Sugar layer.** Conveniences over the generated layer, which stays a
-  plain mirror of C. First candidate: a `run` that adds the program name to
-  `-main`'s args itself (the generated `run` takes argv as C does).
+Grouped by area. Within a group, what an application is likelier to need
+comes first.
+
+### Threads and the main loop
+
 - **Running code on GTK's thread (`tapi.main`), research.**
   `examples/hello_repl.clj` queues functions for GTK's thread with
   `g_idle_add`, as an experiment. An application does not need it (inside
@@ -125,8 +72,105 @@ behaviour; judge memory by malloc in use).
     caller where it is)
   - does it share tapi.ownership's main-thread release queue?
   - are application helpers needed beyond the generated Gtk.Application?
+- **`:blocking` calls with string arguments.** Jolt refuses the
+  combination, so synchronous calls such as `g_dbus_connection_call_sync`
+  hold up other threads' garbage collection. The generator could pass the
+  string as C memory of its own.
+- **Releases off GTK's thread, under load.** Every release goes through
+  the queue and the main loop (see DONE.md, Releases between events), so
+  the stress application runs the queue constantly; no section drops
+  handles on another thread yet. Add one.
 
-## Open questions and known limitations
+### Classes defined in Clojure
+
+- **Virtual functions, the rest:** those that report a GError (70, nearly
+  all Gio's), take arrays or lists, or answer a string, record, variant
+  or list; each generated file lists its own. SUPPORT.md does not count
+  virtual functions yet.
+- **Default handlers for their signals** (Vala's `virtual signal`), and
+  detailed signals of their own.
+- **Enum, flags and boxed properties; read-only and construct-only
+  properties.**
+- **An interface's parent version** (`g_type_interface_peek_parent`): a
+  subclass re-implementing an interface cannot call its parent's yet.
+- **Interfaces other than GListModel whose functions C calls unchecked:**
+  `tapi.class`'s `required-functions` lists only GListModel.
+
+### Actions
+
+- Class shortcuts: `gtk_widget_class_add_shortcut` for class actions.
+- Accels for an action with a parameter (one shortcut per target:
+  `{"<Control>1" 100}`).
+- Accels for a widget's group (a GtkShortcutController with named
+  actions).
+
+### Callbacks
+
+- **Arguments or results Tapi cannot convert yet:**
+  - an out argument (`gdk_cursor_new_from_callback`'s size and hotspot)
+  - a string result (`g_option_*_set_translate_func`, which C does not free)
+  - an array argument (`g_log_set_writer_func`'s fields,
+    `gsk_path_foreach`'s points, `g_signal_add_emission_hook`'s values)
+  - a fundamental-type result (`gsk_render_replay_set_node_filter`)
+- **The 10 callbacks without user_data still listed** wait on other work:
+  - classes defined in Clojure, the rest: `g_signal_override_class_handler`
+    (default handlers, above), `gtk_custom_layout_new`,
+    `gtk_builder_cscope_add_callback_symbol` (not needed for templates,
+    which have :callbacks)
+  - a thread question: `g_task_run_in_thread`
+  - user data handed over another way: `gdk_content_register_serializer`
+    and deserializer (through `get_user_data`), the `g_test_add_*`
+    functions
+
+  `g_signal_group_connect_data` and `_swapped` are covered by
+  `connect_closure`.
+
+### Values and types
+
+- **Non-GObject fundamental types** (`GParamSpec`, `GdkEvent`,
+  `GskRenderNode`, `GtkExpression`) are raw pointers with no lifetime
+  management. They need handles that use their own ref/unref functions
+  (`glib:ref-func` in the GIR).
+- **ParamSpec values.** One property still throws
+  `:tapi/unsupported-property-type`.
+- **Objects returned from signal handlers** are passed back as borrowed
+  pointers; a signal whose return is transfer=full would need `own/ref!`.
+- **Object data.** `g_object_set_data` is withheld. If Clojure values need
+  to ride on an object, store them on the handle (like signal handlers),
+  not in C.
+- **`inout` parameters.** Rejected for now.
+- **Constants.** Not generated yet.
+### Arrays and containers
+
+- **Arrays, the rest.** Arrays of structs and of objects, fixed-size ones,
+  buffers C fills for the caller (`g_input_stream_read`; use `read-bytes`),
+  arrays in callbacks, a signal's arrays of numbers, and GLib.ByteArray
+  and PtrArray.
+- **GLib containers, the rest.** None common in applications:
+  - a returned GHashTable of strings (`g_uri_parse_params`)
+  - lists of raw pointers or ParamSpecs
+  - a list of Pango items as an argument
+  - out parameters and properties holding a list
+
+### Sugar layer
+
+Conveniences over the generated layer, which stays a plain mirror of C.
+First candidate: a `run` that adds the program name to `-main`'s args
+itself (the generated `run` takes argv as C does).
+
+### Project
+
+- **Packaging.** Meson, Flatpak and gresource notes are in the
+  conversation history, not here yet. The Flatpak build is the riskiest
+  part (offline dependency resolution for `jolt build`).
+- **Signal cost.** Each emission looks up the handle once with
+  `own/acquire`. Cheap, but not measured on high-frequency signals
+  (motion, draw).
+- **The core package calls GTK.** `tapi.action` (in core) calls GTK
+  functions directly, so core is not GTK-free. Otherwise each package
+  (core, gtk, adw) declares only the libraries its own bindings call.
+
+## Known limitations
 
 ### Lifetimes
 
@@ -152,10 +196,6 @@ behaviour; judge memory by malloc in use).
   handle for the life of the process (a raw pointer carries no lifetime).
 - **Class state off GTK's thread.** A class's state should change on
   GTK's thread: notify handlers run where the `swap!` runs.
-- **Releases off GTK's thread, under load.** Every release now goes
-  through the queue and the main loop (see DONE.md, Releases between
-  events), so the stress application runs the queue constantly; no
-  section drops handles on another thread yet.
 
 ### Types
 
@@ -169,50 +209,11 @@ behaviour; judge memory by malloc in use).
   value from a map.
 - **`filename` strings** are treated as UTF-8; GLib's filename encoding can
   differ.
-- **Deprecated callables are skipped**, so `widget/show!` and `hide!`
-  (GTK 4.10) do not exist; use `set-visible!`. Generate them behind a flag?
 
-### GTK and GLib behaviour
-
-- **GTK keeps a text buffer alive once a range was selected in it** (GTK
-  4.24 and main; the same in plain C, with or without a view). Since GTK
-  commit f53848c360 the buffer's selection content holds a reference on
-  the buffer that is never dropped, so each select-and-clear leaks one,
-  and every Ctrl+C/Ctrl+X in a text view leaks the copied text and its
-  source buffer. Reported upstream with a C reproduction; a fix with a test
-  is ready for a merge request. Until a GTK release has it, the stress
-  application edits through iterators, not selections.
-- **GTK 4.24 leaks 80 bytes per style computed while the desktop sets an
-  accent colour.** GtkSettings answers the transfer-none `get_color` for
-  `accent_color` with a new reference; plain C leaks the same. Fixed
-  upstream in GTK commit 0cc3f783 (4.25.0 on), not on the gtk-4-24
-  branch. `GDK_DEBUG=no-portals` leaves the setting out; the stress
-  application's runs use it.
-- **A main loop with a timer always due starves idle callbacks**, and
-  GtkTextView lays its text out in idles: replacing a shown buffer's text
-  on every 2 ms tick grows memory steadily (plain C does the same). The
-  stress application edits a buffer no view shows.
-
-### Project
+### Platform
 
 - **Linux, tested on x86-64 only.** No other architecture has run the
   tests, and `deps.edn` names Linux libraries only.
-- **Signal cost.** Each emission looks up the handle once with
-  `own/acquire`. Cheap, but not measured on high-frequency signals
-  (motion, draw).
-- **XML.** `tapi.xml` is hand-written and parses every system GIR file
-  tried. `jolt-lang/xml` (libxml2-based) is an alternative: less code, one
-  more native dependency. Undecided.
-- **Relationship to glimmer / glimmer-gtk / glitter.** They appear to
-  hand-write their own GTK bindings and add reactive UI on top. Tapi aims
-  to be the broad, generated low-level layer underneath; not yet verified
-  against their code.
-- **The core package calls GTK.** `tapi.action` (in core) calls GTK
-  functions directly, so core is not GTK-free. Otherwise each package
-  (core, gtk, adw) declares only the libraries its own bindings call.
-- **Packaging.** Meson, Flatpak and gresource notes are in the
-  conversation history, not here yet. The Flatpak build is the riskiest
-  part (offline dependency resolution for `jolt build`).
 
 ## Conventions worth keeping
 
