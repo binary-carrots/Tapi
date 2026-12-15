@@ -20,8 +20,9 @@ Linux ones only.
 
 ## Layout
 
-One repository, four folders, each with its own `deps.edn`. `adw` depends on
-`gtk`, `gtk` on `core`; a project depends on the one it needs (see
+One repository, five folders, each with its own `deps.edn`. `adw` depends on
+`gtk`, `gtk` on `core`, and `soup` on `core` alone; a project depends on the
+ones it needs (see
 [Using Tapi from a project](#using-tapi-from-a-project)). `generator` stands
 alone: it needs neither the runtime nor any native library. It reads GIR
 files with [Giran](https://github.com/binary-carrots/Giran), a library of its
@@ -51,6 +52,8 @@ gtk/                      GTK, Gdk, Pango, PangoCairo, cairo, Graphene
   generated/              gtk.*, gdk.*, pango.*, pangocairo.*, cairo.enums, graphene.*
 adw/                      libadwaita
   generated/              adw.*
+soup/                     libsoup 3: HTTP, on Gio's main loop; needs no GTK
+  generated/              soup.*
 generator/                GIR files -> the generated/ folders above, which are committed
                                (GIR XML -> plain Clojure data is Giran's: giran.xml, giran.gir)
   src/tapi/names.clj           gtk_window_set_title -> set-title!                        (done)
@@ -128,6 +131,7 @@ xvfb-run -a jolt -A:dev run -m it.gtk-vfuncs       # virtual functions: measurin
 xvfb-run -a jolt -A:dev run -m it.gtk-actions      # actions declared as data (87 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-structs      # structs: text iterators, bounds, colours, maps (28 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-cairo        # drawing: cairo, Pango text, a drawing area (43 checks)
+jolt -A:dev run -m it.soup                         # libsoup against a local server of Gio's: async GET, status, headers, errors (8 checks)
 xvfb-run -a jolt -A:dev run -m it.late-gtk         # GTK loaded after the first GObjects (6 checks)
 xvfb-run -a jolt -A:dev run -m it.make-all         # makes and frees one of each Gtk and Adw type (145 checks)
 xvfb-run -a jolt -A:dev run -m it.background       # a future working while the application runs
@@ -726,7 +730,8 @@ GObject; an integer below 64 KiB is never taken for one.
 
 Depend on one package in the project's `deps.edn`: `adw` for a libadwaita
 app, `gtk` for a GTK one, `core` for GLib and Gio alone. Each brings the
-ones it builds on, from the same checkout, so their versions always match:
+ones it builds on, from the same checkout, so their versions always match.
+Add `soup` for HTTP (libsoup 3), next to any of them:
 
 ```clojure
 {:paths ["src"]

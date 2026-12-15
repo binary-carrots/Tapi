@@ -1,7 +1,8 @@
 # Tapi roadmap
 
-Status as of 2026-12-15: deprecated bindings are generated and warn; next
-is a real application, which orders the Backlog. What is left comes first;
+Status as of 2026-12-15: libsoup is a package of its own (`soup`), and the
+real application has begun: Govar, a feed reader, in its own repository.
+What it runs into orders the Backlog. What is left comes first;
 what is done is summed up at the end, with the details (how, what was
 measured, what was rejected) in [DONE.md](DONE.md). Coverage numbers are in
 [SUPPORT.md](SUPPORT.md).
@@ -13,7 +14,7 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 133 tests, 6950 assertions | no |
+| `jolt -A:dev run -m runner` | 133 tests, 7056 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 48 | yes |
@@ -29,16 +30,27 @@ need a display when there is none.
 | `jolt -A:dev run -m it.gtk-cairo` | 43 | yes |
 | `jolt -A:dev run -m it.late-gtk` | 6 | yes |
 | `jolt -A:dev run -m it.make-all` | 145 | yes |
+| `jolt -A:dev run -m it.soup` | 8 | no |
 | `jolt -A:dev run -m it.background` | 1 | yes |
 | `jolt -A:dev run -m load-check` | every generated namespace and C function | no |
 | `jolt -A:dev run -m stress [seconds] [section]` | stress application | yes |
 
 ## Next: a real application
 
-Build a real libadwaita application (a notes app or a feed reader: list
-views, templates, async I/O, settings) and let what it runs into order the
-Backlog. Nothing in the Backlog is known to
-block an application; an item moves up when one needs it.
+Govar (`~/Projects/Govar`), a libadwaita feed reader: list views with
+builder factories and a list model of its own, templates, libsoup, libxml2
+by hand, a future handing back to GTK with `idle-add`. Let what it runs
+into order the Backlog; an item moves up when it needs one.
+
+What it has run into so far:
+
+- **`g_list_store_splice`** is not generated (an array of objects, see
+  Arrays and containers). Replacing a list's items one append at a time
+  emits a signal per item; Govar implements GListModel itself instead.
+  Worth doing when the next application needs it.
+- **libsoup** was not packaged: done, `soup/`. Its server side is mostly
+  out (`soup_server_new` takes varargs, `soup_server_add_handler` a
+  callback with a GHashTable argument); a client needs neither.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
@@ -362,3 +374,5 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
   toasts.
 - Cairo (`tapi.cairo`, by hand) and drawing areas.
 - PangoCairo, and Pango layouts.
+- libsoup 3, a package of its own (`soup`); its async calls take
+  `:io-priority` and `:cancellable` as options.

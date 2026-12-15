@@ -1,0 +1,5 @@
+;; libsoup 3: HTTP client and server, on Gio's main loop. Needs no GTK.
+{:paths ["generated"]
+ :deps  {tapi/core {:local/root "../core"}}
+ :jolt/native
+ [{:name "soup" :linux ["libsoup-3.0.so.0"]}]}

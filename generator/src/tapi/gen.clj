@@ -896,7 +896,8 @@
    "Gdk"     "https://docs.gtk.org/gdk4/"
    "Gsk"     "https://docs.gtk.org/gsk4/"
    "Pango"   "https://docs.gtk.org/Pango/"
-   "Adw"     "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/"})
+   "Adw"     "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/"
+   "Soup"    "https://libsoup.gnome.org/libsoup-3.0/"})
 
 (defn- doc-url
   "Link `url` of library `current`'s documentation, made absolute; nil when

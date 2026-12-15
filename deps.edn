@@ -1,7 +1,8 @@
 ;; The whole of Tapi, for working on it. A project depends on one package
 ;; (core, gtk or adw) instead; see "Use it in a project" in README.md.
 {:paths []
- :deps  {tapi/adw {:local/root "adw"}}   ; and through it gtk and core
+ :deps  {tapi/adw  {:local/root "adw"}    ; and through it gtk and core
+         tapi/soup {:local/root "soup"}}
 
  ;; Tools, tests and examples: jolt -A:dev run -m runner
  :aliases {:dev {:extra-paths ["generator/src" "generator/dev" "generator/test"
@@ -20,4 +21,5 @@
                   "pangocairo" "gtk/generated"
                   "cairo"      "gtk/generated"
                   "graphene"   "gtk/generated"
-                  "adw"        "adw/generated"}}
+                  "adw"        "adw/generated"
+                  "soup"       "soup/generated"}}

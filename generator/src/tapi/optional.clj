@@ -387,7 +387,18 @@
    "gtk_print_dialog_print_file" [["cancellable" "nil" nil]]
    "gtk_print_dialog_setup" [["cancellable" "nil" nil]]
    "gtk_show_uri_full" [["cancellable" "nil" nil]]
-   "gtk_uri_launcher_launch" [["cancellable" "nil" nil]]})
+   "gtk_uri_launcher_launch" [["cancellable" "nil" nil]]
+   ;; Soup
+   "soup_multipart_input_stream_next_part" [["cancellable" "nil" nil]]
+   "soup_multipart_input_stream_next_part_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
+   "soup_session_preconnect_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
+   "soup_session_send" [["cancellable" "nil" nil]]
+   "soup_session_send_and_read" [["cancellable" "nil" nil]]
+   "soup_session_send_and_read_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
+   "soup_session_send_and_splice" [["cancellable" "nil" nil]]
+   "soup_session_send_and_splice_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
+   "soup_session_send_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
+   "soup_session_websocket_connect_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]})
 
 (def params
   "The whole table: by-hand and io, merged."
