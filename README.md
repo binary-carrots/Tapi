@@ -23,7 +23,9 @@ Linux ones only.
 One repository, four folders, each with its own `deps.edn`. `adw` depends on
 `gtk`, `gtk` on `core`; a project depends on the one it needs (see
 [Using Tapi from a project](#using-tapi-from-a-project)). `generator` stands
-alone: it needs neither the runtime nor any native library.
+alone: it needs neither the runtime nor any native library. It reads GIR
+files with [Giran](https://github.com/ronniedroid/giran), a library of its
+own, which other tools that read GIR use too.
 
 ```
 core/                     the runtime, and GLib, GObject and Gio
@@ -50,8 +52,7 @@ gtk/                      GTK, Gdk, Pango, PangoCairo, cairo, Graphene
 adw/                      libadwaita
   generated/              adw.*
 generator/                GIR files -> the generated/ folders above, which are committed
-  src/tapi/xml.clj             dependency-free XML reader (Jolt has no clojure.xml)
-  src/tapi/gir.clj             GIR XML -> plain Clojure data                             (done)
+                               (GIR XML -> plain Clojure data is Giran's: giran.xml, giran.gir)
   src/tapi/names.clj           gtk_window_set_title -> set-title!                        (done)
   src/tapi/types.clj           GIR type -> FFI type + marshalling                        (done)
   src/tapi/layout.clj          C layouts of records and unions, computed from GIR fields (done)

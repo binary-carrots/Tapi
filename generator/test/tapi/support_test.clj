@@ -2,7 +2,7 @@
   (:require [clojure.test :refer [deftest is testing]]
             [clojure.string :as str]
             [tapi.gen :as gen]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.support :as support]
             [tapi.types :as types]))
 

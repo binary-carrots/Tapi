@@ -10,7 +10,7 @@
   (its doc, what C does with it) before adding it. A table entry no rule
   gives is one whose function changed or went away; the hand-written
   entries (tapi.optional/by-hand) are not compared."
-  (:require [tapi.gir :as gir]
+  (:require [giran.gir :as gir]
             [tapi.optional :as optional]
             [tapi.optional-rules :as rules]
             [tapi.types :as types]

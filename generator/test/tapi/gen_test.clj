@@ -1,7 +1,7 @@
 (ns tapi.gen-test
   (:require [clojure.test :refer [deftest is testing]]
             [clojure.string :as str]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.gen :as gen]
             [tapi.optional :as optional]
             [tapi.optional-rules :as rules]

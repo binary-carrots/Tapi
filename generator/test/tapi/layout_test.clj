@@ -11,7 +11,7 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [jolt.ffi :as ffi]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.layout :as layout]
             [tapi.typelib :as tl]
             [tapi.types :as types]))

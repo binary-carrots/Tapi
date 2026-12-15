@@ -24,7 +24,7 @@
   generator emits them."
   (:require [clojure.string :as str]
             [tapi.gen :as gen]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.types :as types]))
 
 (def statuses [:implemented :understood :unsupported :withheld])

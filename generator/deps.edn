@@ -1,4 +1,6 @@
 ;; The generator: GIR files in, Clojure source out. It needs no native
 ;; library and none of Tapi's runtime; it only writes the names of runtime
 ;; functions into the source it emits. Keep it that way: no :deps on core.
-{:paths ["src" "dev"]}
+{:paths ["src" "dev"]
+ ;; GIR parsing lives in Giran, shared with Rasma
+ :deps  {giran/giran {:local/root "../../giran"}}}

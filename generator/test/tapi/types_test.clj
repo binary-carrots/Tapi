@@ -1,6 +1,6 @@
 (ns tapi.types-test
   (:require [clojure.test :refer [deftest is testing]]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.types :as t]))
 
 (def sample

@@ -18,7 +18,7 @@
 
   `all` also lists the files it did not write: types a newer library no
   longer has, to delete by hand."
-  (:require [tapi.gir :as gir]
+  (:require [giran.gir :as gir]
             [tapi.gen :as gen]
             [tapi.names :as names]
             [tapi.output :as output]

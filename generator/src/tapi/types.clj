@@ -309,7 +309,7 @@
                 (:get-type entry) (assoc :get-type (:get-type entry))))))))))
 
 (defn describe-type
-  "Descriptor for a GIR type map (as produced by tapi.gir). `current-ns` is the
+  "Descriptor for a GIR type map (as produced by giran.gir). `current-ns` is the
   namespace the declaration appears in, for resolving unqualified names."
   ([reg current-ns t] (describe-type reg current-ns t 0))
   ([reg current-ns t depth]

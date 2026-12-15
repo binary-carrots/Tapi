@@ -7,7 +7,7 @@
       jolt -A:dev run -m support --stdout         # print instead of writing SUPPORT.md
 
   Rerun it after generating new namespaces or implementing a construct."
-  (:require [tapi.gir :as gir]
+  (:require [giran.gir :as gir]
             [tapi.output :as output]
             [tapi.support :as support]
             [tapi.types :as types]

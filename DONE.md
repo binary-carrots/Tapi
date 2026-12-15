@@ -1057,3 +1057,19 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   (malloc keeping freed memory). Run under Xvfb with
   `GDK_DEBUG=no-portals` (GTK 4.24's accent-colour leak, above), on two
   cores at nice 19: about 220,000 ticks.
+
+- GIR parsing moved to Giran (2026-12-15), a library of its own, so that
+  Rasma, a UI language that checks GTK types, properties and signals, can
+  share it. `tapi.xml` and `tapi.gir` became `giran.xml` and `giran.gir`,
+  unchanged except for their names, `:kind :giran/bad-xml` on XML errors,
+  and `parse-long`. Their tests moved too. Giran adds `giran.repo`:
+  - It loads namespaces through their includes, from GObject
+    Introspection's search path.
+  - It indexes types by qualified name and answers `is-a?`, parent
+    chains and interfaces.
+  - It finds properties and signals inherited from parents and
+    interfaces.
+
+  Tapi's generator uses only `giran.gir`. Regenerating every namespace
+  changed no file, and SUPPORT.md did not change. Giran's tests pass on
+  Jolt and on the JVM.

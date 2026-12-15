@@ -12,7 +12,7 @@
   (:require [clojure.java.shell :as sh]
             [clojure.string :as str]
             [jolt.ffi :as ffi]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.layout :as layout]
             [tapi.types :as types]))
 

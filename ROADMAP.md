@@ -13,7 +13,7 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 136 tests, 6994 assertions | no |
+| `jolt -A:dev run -m runner` | 133 tests, 6950 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 48 | yes |
@@ -239,7 +239,7 @@ itself (the generated `run` takes argv as C does).
 
 - Bind what a Clojure program can use, not everything C exports.
   Callables that are not introspectable, varargs forms and callables
-  another one shadows are not generated (`tapi.gir/usable?`). Callables
+  another one shadows are not generated (`giran.gir/usable?`). Callables
   only C can use (reference counting by hand, raw memory handed over with
   the GDestroyNotify that frees it, a callback C calls with no user_data)
   are listed in `tapi.gen`'s `withheld` table, with a reason that names
@@ -263,7 +263,8 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
 
 ### Foundations
 
-- GIR parsing (`tapi.xml`, `tapi.gir`), verified on 18 system GIR files.
+- GIR parsing, verified on 18 system GIR files; since 2026-12-15 in
+  Giran, a library of its own (`giran.xml`, `giran.gir`).
 - Naming rules (`tapi.names`): `x?`, `x`, `verb!`, `new`, kebab-case.
 - Type descriptors and FFI signatures (`tapi.types`).
 - The generator (`tapi.gen`), one type per namespace, committed under

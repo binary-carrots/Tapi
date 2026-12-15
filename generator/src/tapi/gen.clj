@@ -67,7 +67,7 @@
       by value."
   (:require [clojure.set]
             [jolt.ffi :as ffi]
-            [tapi.gir :as gir]
+            [giran.gir :as gir]
             [tapi.layout :as layout]
             [tapi.names :as names]
             [tapi.optional :as optional]

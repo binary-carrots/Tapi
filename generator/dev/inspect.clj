@@ -3,7 +3,7 @@
 
       jolt -A:dev run -m inspect /usr/share/gir-1.0/Gtk-4.0.gir
       jolt -A:dev run -m inspect /usr/share/gir-1.0/Gtk-4.0.gir Window"
-  (:require [tapi.gir :as gir]
+  (:require [giran.gir :as gir]
             [tapi.names :as names]
             [clojure.string :as str]))
 
