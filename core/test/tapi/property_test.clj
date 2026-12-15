@@ -11,6 +11,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.property :as p]
+            [tapi.value :as value]
             [tapi.variant :as variant]
             [gobject.enums]))
 
@@ -232,7 +233,7 @@
     (is (every? (set ns) [:family :timeout :proxy-resolver :enable-proxy]))))
 
 (deftest runtime-tables-match-generated-ones
-  (let [t (p/table (binding-flags-type))]
+  (let [t (value/table (binding-flags-type))]
     (is (= "GBindingFlags" (:c-type t)))
     (is (= (:->c gobject.enums/binding-flags) (:->c t)))
     (is (= (:bits gobject.enums/binding-flags) (:bits t)))))

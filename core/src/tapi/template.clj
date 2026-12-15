@@ -23,7 +23,7 @@
             [tapi.callback :as callback]
             [tapi.core :as tapi]
             [tapi.ownership :as own]
-            [tapi.property :as prop]))
+            [tapi.value :as value]))
 
 (ffi/defcfn ^:private set-template "gtk_widget_class_set_template_from_resource" [:pointer :string] :void)
 (ffi/defcfn ^:private set-scope "gtk_widget_class_set_template_scope" [:pointer :pointer] :void)
@@ -90,14 +90,14 @@
          (let [f    (or (get @(:callbacks class) name)
                         (bad! class (str "no function " name " in :callbacks any more")))
                self (own/acquire (ffi/read closure :pointer abi/closure-data))
-               args (mapv #(prop/read-value (+ params (* % value-size))) (range n))
+               args (mapv #(value/read (+ params (* % value-size))) (range n))
                ;; swapped: the object first, the emitter last
                r    (apply f (if swapped?
                                (-> [self] (into (rest args)) (conj (first args)))
                                (conj args self)))]
            ;; a void signal's return value is NULL, or holds no type
            (when-not (or (ffi/null? ret) (zero? (ffi/read ret :size_t abi/value-type)))
-             (prop/write-value! ret r)))
+             (value/write! ret r)))
          (catch Exception e (report! (str (:type-name class) " " name) e))))
      nil)
    [:pointer :pointer :uint :pointer :pointer :pointer] :void :collect-safe))

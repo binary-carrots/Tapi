@@ -9,6 +9,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.property :as prop]
+            [tapi.value :as value]
             [tapi.signal :as signal]
             [tapi.variant :as variant]
             [adw.application :as adw-app]
@@ -355,7 +356,7 @@
 (let [tables  (for [[_ v] (ns-publics 'gtk.enums)
                     :let [tbl @v t (g-type-from-name (:c-type tbl))]
                     :when (pos? t)]
-                [tbl (prop/table t)])
+                [tbl (value/table t)])
       differ  (remove (fn [[a b]] (= (select-keys a [:->c :bits]) (select-keys b [:->c :bits]))) tables)]
   (check (str "runtime enum tables match gtk.enums (" (count tables) " registered types)")
          (and (< 20 (count tables)) (empty? differ))

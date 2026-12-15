@@ -31,7 +31,7 @@
             [tapi.core :as tapi]
             [tapi.object :as obj]
             [tapi.ownership :as own]
-            [tapi.property :as prop]
+            [tapi.value :as value]
             [tapi.variant :as variant]))
 
 (ffi/defcfn ^:private g-signal-connect-data
@@ -271,7 +271,7 @@
       (connect! row :saved (fn [row path] ...))
 
   f gets the instance's handle and the signal's arguments, converted as
-  tapi.property converts values; what f returns goes back to the emitter,
+  tapi.value converts values; what f returns goes back to the emitter,
   checked against the signal's return type. An exception, or a result that
   does not suit, goes to `on-error`, and the emitter gets 0. Returns GLib's
   handler id. Works for any signal; the generated `connect-x!` functions
@@ -359,7 +359,7 @@
   (let [t (cond (keyword? x) (type-keywords x)
                 (map? x)     (:gtype x)
                 (pos-int? x) x)]
-    (when-not (and t (prop/convertible? t))
+    (when-not (and t (value/convertible? t))
       (bad-signal! (str tn "::" nm ": " (pr-str x) " is not a type a signal can take; expected one of "
                         (str/join " " (sort (keys type-keywords)))
                         ", or a GType ((file/gtype)) or a class made with defclass")
@@ -473,15 +473,15 @@
   [h signal f]
   (fn [ret n params]
     (try
-      (let [args (mapv #(prop/read-value (+ params (* % value-size))) (range 1 n))
+      (let [args (mapv #(value/read (+ params (* % value-size))) (range 1 n))
             r    (apply f h args)]
         ;; a void signal's return value is NULL, or holds no type
         (when-not (ffi/null? ret)
           (let [t (ffi/read ret :size_t abi/value-type)]
             (when-not (zero? t)
-              (prop/check-type! t r (fn [expected & _]
+              (value/check! t r (fn [expected & _]
                                       (bad-return! signal expected r)))
-              (prop/write-value! ret r)))))
+              (value/write! ret r)))))
       (catch Exception e
         (try (@on-error signal e) (catch Exception _ nil))))
     nil))
@@ -528,7 +528,7 @@
                         (describe q n-params) ", got " (count args))
                    {:type :tapi/bad-signal-arguments :signal signal :args args}))
     (doseq [i (range n-params)]
-      (prop/check-type! (param-type q i) (nth args i)
+      (value/check! (param-type q i) (nth args i)
                         (fn [expected & [data got]]
                           (throw (ex-info (str "Cannot emit " sname ": argument " (inc i)
                                                " must be " expected ", got "
@@ -541,13 +541,13 @@
           at  #(+ vs (* % value-size))]
       (try
         (value-init (at 0) (obj/instance-gtype p))
-        (prop/write-value! (at 0) obj)
+        (value/write! (at 0) obj)
         (doseq [i (range n-params)]
           (value-init (at (inc i)) (param-type q i))
-          (prop/write-value! (at (inc i)) (nth args i)))
+          (value/write! (at (inc i)) (nth args i)))
         (when ret (value-init ret return-type))
         (signal-emitv vs sid detail (or ret 0))
-        (when ret (prop/read-value ret))
+        (when ret (value/read ret))
         (finally
           (doseq [i (range (inc n-params))]
             (when-not (zero? (ffi/read (at i) :size_t abi/value-type))

@@ -98,6 +98,7 @@
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [tapi.property :as prop]
+            [tapi.value :as value]
             [tapi.signal :as signal]
             [tapi.template :as template]
             [tapi.vfunc :as vfunc]))
@@ -222,7 +223,7 @@
 
 (defn- check-value! [type-name p x]
   (if (= :interface (:kind p))
-    (prop/check-type! (:value-type p) x
+    (value/check! (:value-type p) x
                       (fn [expected & _]
                         (throw (ex-info (str "Cannot set " type-name ":" (:name p) ": expected "
                                              expected ", got " (pr-str x))
@@ -316,7 +317,7 @@
      (try
        (let [h (own/acquire o)
              p (prop-of ps id)]
-         (swap! (state h) assoc (:key p) (prop/read-value v)))
+         (swap! (state h) assoc (:key p) (value/read v)))
        (catch Exception e (report! (str (type-name-of (obj/instance-gtype o)) " set_property") e)))
      nil)
    [:pointer :uint :pointer :pointer] :void :collect-safe))
@@ -327,7 +328,7 @@
      (try
        (let [h (own/acquire o)
              p (prop-of ps id)]
-         (prop/write-value! v (get @(state h) (:key p))))
+         (value/write! v (get @(state h) (:key p))))
        (catch Exception e (report! (str (type-name-of (obj/instance-gtype o)) " get_property") e)))
      nil)
    [:pointer :uint :pointer :pointer] :void :collect-safe))
@@ -418,7 +419,7 @@
                          :name       n
                          :kind       :interface
                          :value-type (ffi/read ps :size_t abi/param-spec-value-type)
-                         :default    (prop/read-value (param-spec-default ps))
+                         :default    (value/read (param-spec-default ps))
                          :pspec      (atom nil)}]
                   (override-property klass (property-id! p) n)
                   (reset! (:pspec p) (find-property klass n))
