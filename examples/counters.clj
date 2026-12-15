@@ -85,7 +85,7 @@
 
 (defn- show!
   "Brings the counter's labels and actions in line with its state `s`."
-  [c title-label count-label {:keys [title count starred goal] :as s}]
+  [c title-label count-label {:keys [title count starred goal]}]
   (label/set-label! title-label title)
   (if starred
     (widget/add-css-class! title-label "accent")
