@@ -17,6 +17,7 @@
 (ffi/defcfn ^:private g-strfreev "g_strfreev" [:pointer] :void)
 (ffi/defcfn ^:private g-error-free "g_error_free" [:pointer] :void)
 (ffi/defcfn ^:private g-quark-to-string "g_quark_to_string" [:uint32] :string)
+(ffi/defcfn ^:private g-strdup "g_strdup" [:string] :pointer)
 
 ;; ---------------------------------------------------------------------------
 ;; Values
@@ -302,6 +303,23 @@
             (let [x (at i)]
               (if (zero? x) acc (recur (inc i) (conj acc (convert x)))))))
         (finally (when-not (= :none transfer) (g-free p)))))))
+
+;; ---------------------------------------------------------------------------
+;; Strings C keeps without owning
+
+(defonce ^:private interned (atom {}))
+
+(defn intern-string
+  "A C copy of string `s` that lives as long as the process, the same one
+  for equal strings; nil answers NULL. For a string result C neither frees
+  nor copies (a GTranslateFunc's): there is no moment at which it could be
+  freed, and the set of such strings (translations) is small."
+  [s]
+  (cond
+    (nil? s) 0
+    :else    (or (get @interned s)
+                 (let [p (g-strdup s)]
+                   (get (swap! interned #(if (contains? % s) % (assoc % s p))) s)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Deprecated functions

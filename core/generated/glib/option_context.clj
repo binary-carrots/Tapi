@@ -8,6 +8,7 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
+            [tapi.callback :as callback]
             [tapi.object :as obj]))
 
 (ffi/defcfn ^:private c-g-option-group-get-type "g_option_group_get_type" [] :size_t)
@@ -26,7 +27,14 @@
 (ffi/defcfn ^:private c-g-option-context-set-main-group "g_option_context_set_main_group" [:pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-option-context-set-strict-posix "g_option_context_set_strict_posix" [:pointer :int] :void)
 (ffi/defcfn ^:private c-g-option-context-set-summary "g_option_context_set_summary" [:pointer :pointer] :void)
+(ffi/defcfn ^:private c-g-option-context-set-translate-func "g_option_context_set_translate_func" [:pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-option-context-set-translation-domain "g_option_context_set_translation_domain" [:pointer :string] :void)
+
+(def ^:private cb-g-lib-translate-func
+  (callback/cb {:type "GLib.TranslateFunc"
+                :args [{:ffi :string :marshal :string}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :pointer :marshal :string}}))
 
 (defn add-group!
   "g_option_context_add_group
@@ -179,6 +187,18 @@
   (tapi/call-with-cstring summary (fn [summary-p] (c-g-option-context-set-summary (boxed/ptr self) summary-p)))
   self)
 
+(defn set-translate-func!
+  "g_option_context_set_translate_func
+
+  (self, func: TranslateFunc, data: gpointer, destroy_notify: DestroyNotify) -> none"
+  [self func]
+  (when (nil? self)
+    (tapi/bad-argument! "glib.option-context/set-translate-func!" "self" :not-nil "GLib.OptionContext" self))
+  (when-not (or (nil? func) (fn? func))
+    (tapi/bad-argument! "glib.option-context/set-translate-func!" "func" :function-or-nil "TranslateFunc" func))
+  (callback/with-callback cb-g-lib-translate-func :notified func nil (fn [func-id] (c-g-option-context-set-translate-func (boxed/ptr self) (callback/pointer cb-g-lib-translate-func func) func-id (callback/destroy func))))
+  self)
+
 (defn set-translation-domain!
   "g_option_context_set_translation_domain
 
@@ -195,4 +215,3 @@
 ;;   g_option_context_add_main_entries -- marshalling not implemented: array
 ;;   g_option_context_parse -- out parameter not supported: argv
 ;;   g_option_context_parse_strv -- out parameter not supported: arguments
-;;   g_option_context_set_translate_func -- callback marshalling not implemented: GLib.TranslateFunc result kind string

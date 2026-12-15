@@ -8,11 +8,19 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
+            [tapi.callback :as callback]
             [tapi.object :as obj]))
 
 (ffi/defcfn ^:private c-g-option-group-get-type "g_option_group_get_type" [] :size_t)
 (ffi/defcfn ^:private c-g-option-group-ref "g_option_group_ref" [:pointer] :pointer)
+(ffi/defcfn ^:private c-g-option-group-set-translate-func "g_option_group_set_translate_func" [:pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-option-group-set-translation-domain "g_option_group_set_translation_domain" [:pointer :string] :void)
+
+(def ^:private cb-g-lib-translate-func
+  (callback/cb {:type "GLib.TranslateFunc"
+                :args [{:ffi :string :marshal :string}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :pointer :marshal :string}}))
 
 (defn gtype
   "The GType of GOptionGroup (g_option_group_get_type),
@@ -28,6 +36,18 @@
   (when (nil? self)
     (tapi/bad-argument! "glib.option-group/ref" "self" :not-nil "GLib.OptionGroup" self))
   (boxed/adopt (c-g-option-group-get-type) (obj/keep-alive (c-g-option-group-ref (boxed/ptr self)) self)))
+
+(defn set-translate-func!
+  "g_option_group_set_translate_func
+
+  (self, func: TranslateFunc, data: gpointer, destroy_notify: DestroyNotify) -> none"
+  [self func]
+  (when (nil? self)
+    (tapi/bad-argument! "glib.option-group/set-translate-func!" "self" :not-nil "GLib.OptionGroup" self))
+  (when-not (or (nil? func) (fn? func))
+    (tapi/bad-argument! "glib.option-group/set-translate-func!" "func" :function-or-nil "TranslateFunc" func))
+  (callback/with-callback cb-g-lib-translate-func :notified func nil (fn [func-id] (c-g-option-group-set-translate-func (boxed/ptr self) (callback/pointer cb-g-lib-translate-func func) func-id (callback/destroy func))))
+  self)
 
 (defn set-translation-domain!
   "g_option_group_set_translation_domain
@@ -45,5 +65,4 @@
 ;;   g_option_group_new -- takes raw C memory and its GDestroyNotify
 ;;   g_option_group_add_entries -- marshalling not implemented: array
 ;;   g_option_group_free -- the tapi.boxed handle frees its value when collected
-;;   g_option_group_set_translate_func -- callback marshalling not implemented: GLib.TranslateFunc result kind string
 ;;   g_option_group_unref -- the tapi.boxed handle frees its value when collected

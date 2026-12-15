@@ -8,6 +8,7 @@
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
             [tapi.boxed :as boxed]
+            [tapi.callback :as callback]
             [tapi.object :as obj]
             [gobject.enums]))
 
@@ -15,6 +16,7 @@
 (ffi/defcfn ^:private c-g-clear-signal-handler "g_clear_signal_handler" [:ulong :pointer] :void)
 (ffi/defcfn ^:private c-g-signal-accumulator-first-wins "g_signal_accumulator_first_wins" [:pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-g-signal-accumulator-true-handled "g_signal_accumulator_true_handled" [:pointer :pointer :pointer :pointer] :int)
+(ffi/defcfn ^:private c-g-signal-add-emission-hook "g_signal_add_emission_hook" [:uint :uint32 :pointer :pointer :pointer] :ulong)
 (ffi/defcfn ^:private c-g-signal-connect-closure "g_signal_connect_closure" [:pointer :string :pointer :int] :ulong)
 (ffi/defcfn ^:private c-g-signal-connect-closure-by-id "g_signal_connect_closure_by_id" [:pointer :uint :uint32 :pointer :int] :ulong)
 (ffi/defcfn ^:private c-g-signal-get-invocation-hint "g_signal_get_invocation_hint" [:pointer] :pointer)
@@ -64,6 +66,14 @@
                       :return-type {:kind :number :ffi :size_t :path :return-type :writable? true}
                       :n-params {:kind :number :ffi :uint :path :n-params :writable? true}}))
 
+(def ^:private cb-g-object-signal-emission-hook
+  (callback/cb {:type "GObject.SignalEmissionHook"
+                :args [{:ffi :pointer :marshal :record}
+                       {:ffi :uint :marshal :hidden}
+                       {:ffi :pointer :marshal :array :elem {:ffi :pointer :marshal :value} :length 1}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :int :marshal :boolean}}))
+
 (defn clear-signal-handler!
   "g_clear_signal_handler
 
@@ -102,6 +112,19 @@
   (when (nil? handler-return)
     (tapi/bad-argument! "gobject.functions.signal/signal-accumulator-true-handled" "handler-return" :not-nil "GObject.Value" handler-return))
   (tapi/gboolean->bool (obj/keep-alive (boxed/call-with rec-g-object-signal-invocation-hint ihint (fn [ihint-p] (c-g-signal-accumulator-true-handled ihint-p (boxed/ptr return-accu) (boxed/ptr handler-return) dummy))) ihint return-accu handler-return)))
+
+(defn signal-add-emission-hook
+  "g_signal_add_emission_hook
+
+  (signal_id: guint, detail: GLib.Quark, hook_func: SignalEmissionHook, hook_data: gpointer, data_destroy: GLib.DestroyNotify) -> gulong"
+  [signal-id detail hook-func]
+  (when-not (and (integer? signal-id) (<= 0 signal-id 4294967295))
+    (tapi/bad-argument! "gobject.functions.signal/signal-add-emission-hook" "signal-id" :integer "guint" signal-id 0 4294967295))
+  (when-not (and (integer? detail) (<= 0 detail 4294967295))
+    (tapi/bad-argument! "gobject.functions.signal/signal-add-emission-hook" "detail" :integer "GLib.Quark" detail 0 4294967295))
+  (when-not (fn? hook-func)
+    (tapi/bad-argument! "gobject.functions.signal/signal-add-emission-hook" "hook-func" :function "SignalEmissionHook" hook-func))
+  (callback/with-callback cb-g-object-signal-emission-hook :notified hook-func nil (fn [hook-func-id] (c-g-signal-add-emission-hook signal-id detail (callback/pointer cb-g-object-signal-emission-hook hook-func) hook-func-id (callback/destroy hook-func)))))
 
 (defn signal-connect-closure
   "g_signal_connect_closure
@@ -402,7 +425,6 @@
     nil))
 
 ;; Skipped (not generated yet):
-;;   g_signal_add_emission_hook -- callback marshalling not implemented: GObject.SignalEmissionHook argument kind array
 ;;   g_signal_chain_from_overridden -- marshalling not implemented: array
 ;;   g_signal_emitv -- marshalling not implemented: array
 ;;   g_signal_override_class_handler -- callback marshalling not implemented: no user_data

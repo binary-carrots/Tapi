@@ -84,9 +84,17 @@
   #{:none :boolean :string :object :fundamental :record :enum :flags :user-data :variant})
 
 (def ^:private callback-ret-marshals
-  "What a callback can hand back: tapi.signal/result-converter. A string only
-  with transfer=full (C frees it), an object either way."
+  "What a callback or a virtual function can hand back:
+  tapi.signal/result-converter. A string only with transfer=full (C frees
+  it), an object either way."
   #{:none :boolean :enum :flags :object :string-owned})
+
+(def ^:private callback-only-ret-marshals
+  "What a callback can hand back besides: a string C does not free, interned
+  (tapi.core/intern-string), which suits a callback's few strings (a
+  GTranslateFunc's) but not a virtual function's (a text buffer's text);
+  a fundamental-type instance (callback-ret-ok?)."
+  #{:string :fundamental})
 
 (def ^:private supported-out-inner
   #{:array :none :boolean :enum :flags :object :fundamental :record :string :variant})
@@ -505,6 +513,49 @@
   [sig]
   (filter #(and (= :callback (:marshal %)) (not (:hidden %))) (:args sig)))
 
+(defn- ref-func
+  "The C function that takes a reference on an instance of fundamental type
+  `qn` (glib:ref-func), from it or its nearest ancestor that names one."
+  [reg qn]
+  (loop [n qn, seen #{}]
+    (let [e (get reg n)]
+      (cond
+        (or (nil? e) (seen n)) nil
+        (:ref-func e)          (:ref-func e)
+        :else                  (recur (:parent e) (conj seen n))))))
+
+(defn- gvalue? [d] (= "GObject.Value" (:type d)))
+
+(defn- callback-arg-ok?
+  "Whether a callback can be given argument `d`: what tapi.signal's
+  arg-converter takes, an array C lends (tapi.callback/element-reader) with
+  a length or a NULL at the end, or an out argument f answers: a number,
+  boolean, enum or flags, or a GValue C allocated."
+  [reg d]
+  (case (:marshal d)
+    :array (let [e (:elem d)]
+             (and (not (:garray d)) (not (:fixed-size d)) (= :none (:transfer d))
+                  (cond
+                    (:by-value? e) (and (:length-param d)
+                                        (or (gvalue? e) (some? (struct-layout reg e))))
+                    :else          (and (#{:object :string} (:marshal e))
+                                        (or (:length-param d) (:zero-terminated? d))))))
+    :out   (let [i (:inner d)]
+             (if (:caller-allocates? d)
+               (gvalue? i)
+               (contains? #{:none :boolean :enum :flags} (:marshal i))))
+    (and (callback-arg-marshals (:marshal d)) (not (:by-value? d)))))
+
+(defn- callback-ret-ok?
+  "Whether a callback can hand back result `r` (callback-ret-marshals); a
+  fundamental-type instance C takes needs its type's ref function."
+  [reg r]
+  (and (or (callback-ret-marshals (:marshal r)) (callback-only-ret-marshals (:marshal r)))
+       (not (:by-value? r))
+       (or (not= :fundamental (:marshal r))
+           (not= :full (:transfer r))
+           (some? (ref-func reg (:type r))))))
+
 (defn- callback-reason
   "Why a callback parameter of `sig` can't be marshalled yet, or nil. Each
   callback needs a user_data of its own: that is how its pointer finds the
@@ -514,7 +565,7 @@
         no  #(str "callback marshalling not implemented: " %)
         one (fn [a]
               (let [csig (types/callback-signature reg (:type a))
-                    bad  (fn [d] (or (not (callback-arg-marshals (:marshal d))) (:by-value? d)))]
+                    bad  (fn [d] (not (callback-arg-ok? reg d)))]
                 (cond
                   (nil? (:closure a))     (no "no user_data")
                   (nil? csig)             (no (str (:type a) " is not a callback type"))
@@ -522,7 +573,7 @@
                   (nil? (:user-data csig)) (no (str (:type a) " has no user_data argument"))
                   (some bad (:args csig)) (no (str (:type a) " argument kind "
                                                    (name (:marshal (first (filter bad (:args csig)))))))
-                  (or (not (callback-ret-marshals (:marshal (:ret csig)))) (:by-value? (:ret csig)))
+                  (not (callback-ret-ok? reg (:ret csig)))
                   (no (str (:type a) " result kind " (name (:marshal (:ret csig))))))))]
     (or (some one cbs)
         (when (not= (count cbs) (count (distinct (map :closure cbs))))
@@ -971,13 +1022,65 @@
   (let [[q t] (str/split qn #"\." 2)]
     (str "cb-" (names/camel->kebab q) "-" (names/camel->kebab t))))
 
+(defn- ref-cfn
+  "The private var of a ref function `c-name` in a generated file."
+  [c-name]
+  (str "c-ref-" (str/replace (names/snake->kebab c-name) #"-ref$" "")))
+
+(defn- cb-ret-src
+  "Source of the descriptor of a callback's result `r`: descr-src's, and
+  the results only a callback hands back (callback-only-ret-marshals)."
+  [reg r]
+  (case (:marshal r)
+    ;; a string C neither frees nor copies: a pointer to an interned copy
+    :string      "{:ffi :pointer :marshal :string}"
+    :fundamental (if (= :full (:transfer r))
+                   (str "{:ffi :pointer :marshal :fundamental :transfer :full :ref "
+                        (ref-cfn (ref-func reg (:type r))) "}")
+                   (descr-src r))
+    (descr-src r)))
+
+(defn- cb-descr-src
+  "Source of the descriptor of one argument `a` of a callback
+  (tapi.callback): descr-src's, and arrays' elements and out arguments,
+  which descr-src does not describe."
+  [a]
+  (case (:marshal a)
+    :array (let [e (:elem a)]
+             (str "{:ffi :pointer :marshal :array :elem "
+                  (cond
+                    (gvalue? e)    "{:ffi :pointer :marshal :value}"
+                    (:by-value? e) (str "{:ffi :pointer :marshal :record :rec " (rec-sym (:type e)) "}")
+                    :else          (str "{:ffi :pointer :marshal " (:marshal e) "}"))
+                  (when (:length-param a) (str " :length " (:length-param a)))
+                  "}"))
+    :out   (str "{:ffi :pointer :marshal :out :inner "
+                (if (gvalue? (:inner a)) "{:ffi :pointer :marshal :value}" (descr-src (:inner a)))
+                "}")
+    (descr-src a)))
+
+(defn- callback-recs
+  "The struct types (qualified names) whose description callback signature
+  `csig` needs: those of arrays of structs it is lent."
+  [reg csig]
+  (set (for [a (:args csig)
+             :let [e (:elem a)]
+             :when (and (= :array (:marshal a)) (:by-value? e) (not (gvalue? e))
+                        (struct-layout reg e))]
+         (:type e))))
+
 (defn- callback-def
-  "Source of the def of callback signature `csig`'s descriptor."
-  [csig]
-  (str "(def ^:private " (callback-sym (:type csig)) "\n"
-       "  (callback/cb {:type \"" (:type csig) "\"\n"
-       "                :args [" (str/join "\n                       " (map descr-src (:args csig))) "]\n"
-       "                :ret " (descr-src (:ret csig)) "}))"))
+  "Source of the def of callback signature `csig`'s descriptor, after that
+  of the ref function its result needs, if any."
+  [reg csig]
+  (let [r (:ret csig)]
+    (str (when (and (= :fundamental (:marshal r)) (= :full (:transfer r)))
+           (let [f (ref-func reg (:type r))]
+             (str "(ffi/defcfn ^:private " (ref-cfn f) " \"" f "\" [:pointer] :pointer)\n\n")))
+         "(def ^:private " (callback-sym (:type csig)) "\n"
+         "  (callback/cb {:type \"" (:type csig) "\"\n"
+         "                :args [" (str/join "\n                       " (map cb-descr-src (:args csig))) "]\n"
+         "                :ret " (cb-ret-src reg r) "}))")))
 
 (defn- by-value-reason
   "Why a struct `sig` passes by value can't be: it needs a layout, for the
@@ -1372,12 +1475,17 @@
                            (when (blocking? callable (map ffi-type-of args)) " :blocking")
                            ")")]
         {:name clj-name :cfn cfn-src :defn defn-src :c-name (:c-name callable)
-         :recs (rec-types (cons ret args))
+         :recs (into (rec-types (cons ret args)) (mapcat #(callback-recs reg %) cb-sigs))
          :gtypes (-> (gtype-fns ret args)
                      (into (mapcat (fn [cs] (keep #(when (= :record (:marshal %)) (:get-type %)) (:args cs))) cb-sigs))
+                     ;; the structs of an array a callback is lent
+                     (into (mapcat (fn [cs] (keep #(get-in % [:elem :get-type])
+                                                  (filter #(contains? (callback-recs reg cs) (get-in % [:elem :type]))
+                                                          (:args cs))))
+                                   cb-sigs))
                      (into (keep #(when (:rec %) (:get-type %)) (map record-d (cons ret args)))))
          :callbacks (when (seq cb-sigs)
-                      (into {} (map (fn [cs] [(callback-sym (:type cs)) (callback-def cs)])) cb-sigs))
+                      (into {} (map (fn [cs] [(callback-sym (:type cs)) (callback-def reg cs)])) cb-sigs))
          :checks (into {} (concat (for [[_ a] checked] [(check-sym a) a])
                                   ;; the elements of an object list
                                   (for [a ins :when (and (list-arg? a) (checked-object? (:elem a)))]

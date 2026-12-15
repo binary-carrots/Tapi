@@ -86,12 +86,21 @@
     type-name
     (str current-ns "." type-name)))
 
+(def pointer-gtype-records
+  "Records whose GType is a pointer type (G_DEFINE_POINTER_TYPE), not a
+  boxed one: g_boxed_copy and g_boxed_free refuse them. GIR describes them
+  as it does boxed types, so they are listed by hand (a survey of the
+  shipped libraries' get-type functions found these). They are handled as
+  plain structs: borrowed as raw pointers, freed with their own `free`."
+  #{"Gdk.DragSurfaceSize" "Gdk.ToplevelSize" "Gsk.RenderReplay"})
+
 (defn- boxed-get-type
-  "The C function answering a record's boxed GType, or nil for a plain struct.
-  \"intern\" marks a type GLib registers itself (GVariant), which is not boxed."
-  [t]
+  "The C function answering record `t`'s boxed GType (`qn` its qualified
+  name), or nil for a plain struct. \"intern\" marks a type GLib registers
+  itself (GVariant), which is not boxed; nor are pointer-gtype-records."
+  [qn t]
   (let [g (:get-type t)]
-    (when-not (or (nil? g) (= "intern" g)) g)))
+    (when-not (or (nil? g) (= "intern" g) (pointer-gtype-records qn)) g)))
 
 (defn- register-ns [gir]
   (let [ns-name (:name gir)
@@ -101,16 +110,17 @@
                                                 :type-name (or (:type-name t) (:c-type t))
                                                 :parent (some->> (:parent t) (qualify ns-name))
                                                 :fundamental? (:fundamental? t)
+                                                :ref-func (:ref-func t)
                                                 :fields (:fields t) :ns ns-name}])
      (for [t (:interfaces gir)] [(q (:name t)) {:kind :interface :c-type (:c-type t)
                                                 :type-name (or (:type-name t) (:c-type t))}])
      (for [t (:records gir)]    [(q (:name t)) {:kind :record    :c-type (:c-type t)
                                                 :disguised? (:disguised? t)
                                                 :opaque? (:opaque? t)
-                                                :get-type (boxed-get-type t)
+                                                :get-type (boxed-get-type (q (:name t)) t)
                                                 :fields (:fields t) :ns ns-name}])
      (for [t (:unions gir)]     [(q (:name t)) {:kind :union     :c-type (:c-type t)
-                                                :get-type (boxed-get-type t)
+                                                :get-type (boxed-get-type (q (:name t)) t)
                                                 :fields (:fields t) :ns ns-name}])
      (for [t (:enums gir)]      [(q (:name t)) {:kind :enum      :c-type (:c-type t)}])
      (for [t (:bitfields gir)]  [(q (:name t)) {:kind :bitfield  :c-type (:c-type t)}])
@@ -382,14 +392,20 @@
   generated wrapper fills them in. Indices count <parameter>s only, not the
   instance parameter."
   [args]
-  (let [hidden-by (into {}
-                        (for [[i a] (map-indexed vector args)
-                              [k what] [[:closure :user-data]
-                                        [:destroy :destroy-notify]
-                                        [:length-param :array-length]]
-                              :let [idx (get a k)]
-                              :when (some? idx)]
-                          [idx {:hidden what :for i}]))]
+  (let [marks     (for [[i a] (map-indexed vector args)
+                        [k what] [[:closure :user-data]
+                                  [:destroy :destroy-notify]
+                                  [:length-param :array-length]]
+                        :let [idx (get a k)]
+                        :when (some? idx)]
+                    [idx {:hidden what :for i}])
+        ;; a destroy notify names no destroy notify of its own:
+        ;; g_signal_add_emission_hook's data_destroy, hook_func's, says
+        ;; destroy="3" of hook_func's user_data
+        notifies  (set (for [[idx h] marks :when (= :destroy-notify (:hidden h))] idx))
+        hidden-by (into {} (remove (fn [[_ h]] (and (= :destroy-notify (:hidden h))
+                                                    (notifies (:for h)))))
+                        marks)]
     (vec (map-indexed
           (fn [i a]
             (if-let [h (get hidden-by i)]

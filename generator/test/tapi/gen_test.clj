@@ -1055,3 +1055,58 @@
         (is (= "https://docs.gtk.org/gtk4/class.GLArea.html" (doc-url "Gsk" "../gtk4/class.GLArea.html")))
         (is (= "https://example.org/a" (doc-url "Dep" "https://example.org/a")))
         (is (nil? (doc-url "Dep" "guide.html")))))))
+
+(def cb-gir
+  "<repository xmlns=\"x\" xmlns:c=\"y\" xmlns:glib=\"z\">
+  <namespace name=\"Cb\" version=\"1.0\" shared-library=\"libcb.so.1\">
+    <callback name=\"TranslateFunc\" c:type=\"CbTranslateFunc\">
+      <return-value transfer-ownership=\"none\"><type name=\"utf8\" c:type=\"const gchar*\"/></return-value>
+      <parameters>
+        <parameter name=\"str\" transfer-ownership=\"none\"><type name=\"utf8\" c:type=\"const gchar*\"/></parameter>
+        <parameter name=\"data\" closure=\"1\"><type name=\"gpointer\"/></parameter>
+      </parameters>
+    </callback>
+    <callback name=\"SizeFunc\" c:type=\"CbSizeFunc\">
+      <return-value><type name=\"gboolean\"/></return-value>
+      <parameters>
+        <parameter name=\"size\"><type name=\"gint\"/></parameter>
+        <parameter name=\"width\" direction=\"out\" caller-allocates=\"0\" transfer-ownership=\"full\"><type name=\"gint\" c:type=\"int*\"/></parameter>
+        <parameter name=\"names\" transfer-ownership=\"none\">
+          <array length=\"3\" c:type=\"char**\"><type name=\"utf8\"/></array>
+        </parameter>
+        <parameter name=\"n_names\"><type name=\"gsize\"/></parameter>
+        <parameter name=\"data\" closure=\"4\"><type name=\"gpointer\"/></parameter>
+      </parameters>
+    </callback>
+    <function name=\"set_translate\" c:identifier=\"cb_set_translate\">
+      <return-value><type name=\"none\"/></return-value>
+      <parameters>
+        <parameter name=\"func\" scope=\"notified\" closure=\"1\" destroy=\"2\"><type name=\"TranslateFunc\"/></parameter>
+        <parameter name=\"data\"><type name=\"gpointer\"/></parameter>
+        <parameter name=\"notify\" scope=\"async\"><type name=\"GLib.DestroyNotify\"/></parameter>
+      </parameters>
+    </function>
+    <function name=\"measure\" c:identifier=\"cb_measure\">
+      <return-value><type name=\"none\"/></return-value>
+      <parameters>
+        <parameter name=\"func\" scope=\"call\" closure=\"1\"><type name=\"SizeFunc\"/></parameter>
+        <parameter name=\"data\"><type name=\"gpointer\"/></parameter>
+      </parameters>
+    </function>
+  </namespace>
+</repository>")
+
+(deftest callbacks-with-outs-arrays-and-kept-strings
+  (let [g   (gir/parse-string cb-gir)
+        reg (types/registry [g])
+        src (gen/functions-source g reg "other" {})]
+    (is (seq (read-all src)))
+    (is (not (str/includes? src ";; Skipped")) "both functions generated")
+    (testing "a string result C keeps: a pointer to an interned copy"
+      (is (str/includes? src ":ret {:ffi :pointer :marshal :string}")))
+    (testing "an out argument, and an array whose length f does not get"
+      (is (str/includes? src "{:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}"))
+      (is (str/includes? src "{:ffi :pointer :marshal :array :elem {:ffi :pointer :marshal :string} :length 3}"))
+      (is (str/includes? src "{:ffi :size_t :marshal :hidden}")))
+    (testing "a string argument stays a string"
+      (is (str/includes? src ":args [{:ffi :string :marshal :string}")))))

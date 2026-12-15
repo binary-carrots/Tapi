@@ -16,7 +16,6 @@
             [gdk.enums]))
 
 (ffi/defcfn ^:private c-gdk-toplevel-get-type "gdk_toplevel_get_type" [] :size_t)
-(ffi/defcfn ^:private c-gdk-toplevel-size-get-type "gdk_toplevel_size_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-toplevel-begin-move "gdk_toplevel_begin_move" [:pointer :pointer :int :double :double :uint32] :void)
 (ffi/defcfn ^:private c-gdk-toplevel-begin-resize "gdk_toplevel_begin_resize" [:pointer :int :pointer :int :double :double :uint32] :void)
 (ffi/defcfn ^:private c-gdk-toplevel-focus "gdk_toplevel_focus" [:pointer :uint32] :void)
@@ -325,7 +324,7 @@
   instance followed by the signal's arguments. Returns the handler id."
   [self f]
   (signal/connect! self "compute-size"
-                   (signal/sig {:args [{:ffi :pointer :marshal :record :gtype (c-gdk-toplevel-size-get-type)}]
+                   (signal/sig {:args [{:ffi :pointer :marshal :record}]
                                 :ret {:ffi :void :marshal :none}})
                    f))
 

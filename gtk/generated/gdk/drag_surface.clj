@@ -14,7 +14,6 @@
             [tapi.signal :as signal]))
 
 (ffi/defcfn ^:private c-gdk-drag-surface-get-type "gdk_drag_surface_get_type" [] :size_t)
-(ffi/defcfn ^:private c-gdk-drag-surface-size-get-type "gdk_drag_surface_size_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gdk-drag-surface-present "gdk_drag_surface_present" [:pointer :int :int] :int)
 
 (def ^:private tc-gdk-drag-surface (obj/type-check :GdkDragSurface "Gdk.DragSurface"))
@@ -44,7 +43,7 @@
   instance followed by the signal's arguments. Returns the handler id."
   [self f]
   (signal/connect! self "compute-size"
-                   (signal/sig {:args [{:ffi :pointer :marshal :record :gtype (c-gdk-drag-surface-size-get-type)}]
+                   (signal/sig {:args [{:ffi :pointer :marshal :record}]
                                 :ret {:ffi :void :marshal :none}})
                    f))
 

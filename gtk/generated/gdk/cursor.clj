@@ -10,10 +10,12 @@
   (:refer-clojure :exclude [name])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
+            [tapi.callback :as callback]
             [tapi.object :as obj]
             [tapi.ownership :as own]))
 
 (ffi/defcfn ^:private c-gdk-cursor-get-type "gdk_cursor_get_type" [] :size_t)
+(ffi/defcfn ^:private c-gdk-cursor-new-from-callback "gdk_cursor_new_from_callback" [:pointer :pointer :pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-cursor-new-from-name "gdk_cursor_new_from_name" [:string :pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-cursor-new-from-texture "gdk_cursor_new_from_texture" [:pointer :int :int :pointer] :pointer)
 (ffi/defcfn ^:private c-gdk-cursor-get-fallback "gdk_cursor_get_fallback" [:pointer] :pointer)
@@ -25,11 +27,35 @@
 (def ^:private tc-gdk-cursor (obj/type-check :GdkCursor "Gdk.Cursor"))
 (def ^:private tc-gdk-texture (obj/type-check :GdkTexture "Gdk.Texture"))
 
+(def ^:private cb-gdk-cursor-get-texture-callback
+  (callback/cb {:type "Gdk.CursorGetTextureCallback"
+                :args [{:ffi :pointer :marshal :object}
+                       {:ffi :int :marshal :none}
+                       {:ffi :double :marshal :none}
+                       {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}
+                       {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}
+                       {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}
+                       {:ffi :pointer :marshal :out :inner {:ffi :int :marshal :none}}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :pointer :marshal :object :transfer :full}}))
+
 (defn gtype
   "The GType of GdkCursor (gdk_cursor_get_type),
   for functions that take one, e.g. gio.list-store/new."
   []
   (c-gdk-cursor-get-type))
+
+(defn new-from-callback
+  "gdk_cursor_new_from_callback
+
+  (callback: CursorGetTextureCallback, data: gpointer, destroy: GLib.DestroyNotify, fallback: Cursor) -> Cursor"
+  [callback fallback]
+  (let [fallback-ptr (obj/checked-ptr fallback tc-gdk-cursor)]
+    (when-not (fn? callback)
+      (tapi/bad-argument! "gdk.cursor/new-from-callback" "callback" :function "CursorGetTextureCallback" callback))
+    (when (and (some? fallback) (nil? fallback-ptr))
+      (tapi/bad-argument! "gdk.cursor/new-from-callback" "fallback" :type "GdkCursor" fallback))
+    (own/adopt (obj/keep-alive (callback/with-callback cb-gdk-cursor-get-texture-callback :notified callback nil (fn [callback-id] (c-gdk-cursor-new-from-callback (callback/pointer cb-gdk-cursor-get-texture-callback callback) callback-id (callback/destroy callback) (tapi/->ptr fallback-ptr)))) fallback))))
 
 (defn new-from-name
   "gdk_cursor_new_from_name
@@ -110,5 +136,3 @@
       (tapi/bad-argument! "gdk.cursor/texture" "self" :type "GdkCursor" self))
     (own/acquire (c-gdk-cursor-get-texture self-ptr))))
 
-;; Skipped (not generated yet):
-;;   gdk_cursor_new_from_callback -- callback marshalling not implemented: Gdk.CursorGetTextureCallback argument kind out

@@ -146,6 +146,8 @@
             [gtk.string-object :as string-object]
             [gio.application :as gio-app]
             [gobject.object :as gobject]
+            [gobject.functions.signal :as gsignal]
+            [gsk.path :as gsk-path]
             [gtk.application :as gtk-app]
             [gtk.box :as box]
             [gtk.button :as button]
@@ -429,6 +431,24 @@
       ;; factory on store changes and get NULL (see tapi.callback)
       (doseq [c (children bound)] (list-box/bind-model! c nil nil) (box/remove! bound c))
       (box/append! bound lst))
+    ;; an array of structs C lends: a path's points, a handle each
+    (gsk-path/foreach (gsk-path/parse "M 0 0 L 10 0 L 10 10 Z") #{}
+                      (fn [_op points _weight]
+                        (count! :expected-points (if (seq points) 1 0))
+                        (when (every? #(= 2 (count (boxed/fields %))) points)
+                          (count! :points))
+                        true))
+    ;; an array of GValues: an emission hook, added and removed again
+    ;; (not notify: GObject's notify takes no emission hooks)
+    (let [b    (tracked (button/new))
+          id   (gsignal/signal-lookup "clicked" (button/gtype))
+          hook (gsignal/signal-add-emission-hook
+                id 0 (fn [_ values]
+                       (when (= b (first values)) (count! :hooked))
+                       true))]
+      (count! :expected-hooked)
+      (signal/emit! b :clicked)
+      (gsignal/signal-remove-emission-hook! id hook))
     ;; async: once a cycle, answered from the main loop later
     (when (zero? tick)
       (swap! async-pending inc)
@@ -914,8 +934,10 @@
         {:keys [clicks expected-clicks notifies expected-notifies async expected-async
                 states expected-states activations expected-activations
                 targets expected-targets structs expected-structs
-                class-actions expected-class-actions toggles expected-toggles]
+                class-actions expected-class-actions toggles expected-toggles
+                points expected-points hooked expected-hooked]
          :or {clicks 0 expected-clicks 0 notifies 0 expected-notifies 0
+              points 0 expected-points 0 hooked 0 expected-hooked 0
               async 0 expected-async 0 states 0 expected-states 0
               activations 0 expected-activations 0 targets 0 expected-targets 0
               structs 0 expected-structs 0 class-actions 0 expected-class-actions 0
@@ -939,6 +961,10 @@
     ;; counts), so at least the ones the handlers expected
     (check (format "property changes were notified (%d)" notifies)
            (>= notifies expected-notifies) [notifies expected-notifies])
+    (check (format "every path's points arrived as handles (%d)" expected-points)
+           (= points expected-points) [points expected-points])
+    (check (format "every emission hook got its instance (%d)" expected-hooked)
+           (= hooked expected-hooked) [hooked expected-hooked])
     (check (format "every async call was answered (%d)" expected-async)
            (= async expected-async) [async expected-async])
     (check (format "every state change reached its handler as a tuple (%d)" expected-states)

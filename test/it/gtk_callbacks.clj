@@ -9,8 +9,19 @@
   in one call (g_vfs_register_uri_scheme), plus what a callback
   can hand back, errors, nil callbacks, and that the callback registry and
   the widgets are freed afterwards."
-  (:require [jolt.ffi :as ffi]
+  (:require [clojure.string :as str]
+            [jolt.ffi :as ffi]
+            [tapi.boxed :as boxed]
             [tapi.callback :as callback]
+            [tapi.signal :as signal]
+            [tapi.variant :as variant]
+            [glib.functions.messages :as messages]
+            [glib.option-context :as option-context]
+            [gobject.functions.signal :as gsignal]
+            [gsk.color-node :as color-node]
+            [gsk.path :as path]
+            [gsk.render-replay :as render-replay]
+            [gtk.button :as button]
             [tapi.object :as obj]
             [tapi.ownership :as own]
             [glib.functions.main :as main]
@@ -30,6 +41,8 @@
             [gtk.window :as window]))
 
 (ffi/defcfn g-weak "g_object_add_weak_pointer" [:pointer :pointer] :void)
+;; not introspectable, so not generated: an option context comes from C
+(ffi/defcfn g-option-context-new "g_option_context_new" [:string] :pointer)
 
 (def results (atom []))
 (defn check [label ok? & [detail]]
@@ -229,6 +242,68 @@
                               (timeouts! app)))
     (check "async: registered until it runs" (= (inc baseline) (callback/callback-count)))))
 
+(defn- lent-and-kept!
+  "Callbacks C lends arrays to, and whose results C keeps or takes."
+  [baseline]
+  (let [seen (atom [])
+        pts  (fn [ps] (mapv #(mapv (boxed/fields %) [:x :y]) ps))]
+    ;; graphene_point_t structs stored in an array, copied into handles
+    (path/foreach (path/parse "M 0 0 L 10 0 L 10 10 Z") #{}
+                  (fn [op points _weight] (swap! seen conj [op (pts points)]) true))
+    (check "an array of structs: a path's points, one handle each"
+           (= [[:move [[0.0 0.0]]] [:line [[0.0 0.0] [10.0 0.0]]]
+               [:line [[10.0 0.0] [10.0 10.0]]] [:close [[10.0 10.0] [0.0 0.0]]]]
+              @seen)
+           @seen))
+  ;; an array of GValues: the emission's instance and arguments
+  (let [b    (button/new-with-label "hooked")
+        seen (atom [])
+        id   (gsignal/signal-lookup "clicked" (button/gtype))
+        hook (gsignal/signal-add-emission-hook id 0 (fn [_ihint values] (swap! seen conj values) true))]
+    (signal/emit! b :clicked)
+    (gsignal/signal-remove-emission-hook! id hook)
+    (signal/emit! b :clicked)
+    (check "an array of GValues: an emission hook gets the instance as its handle"
+           (= [[b]] @seen) @seen))
+  ;; a string result C neither frees nor copies
+  (let [ctx (g-option-context-new "FILES")]
+    (option-context/set-summary! ctx "Opens files.")
+    (option-context/set-translate-func! ctx #(str "[" (str/upper-case %) "]"))
+    (let [help (option-context/get-help ctx true nil)]
+      (check "a string result C keeps: --help in the translate function's words"
+             (str/includes? help "[OPENS FILES.]") help))
+    (option-context/free! ctx))
+  ;; a fundamental-type instance C takes: a reference of its own
+  (let [node   (color-node/new {:red 1.0 :green 0.0 :blue 0.0 :alpha 1.0}
+                               {:origin {:x 0 :y 0} :size {:width 10 :height 10}})
+        replay (render-replay/new)
+        seen   (atom 0)]
+    (render-replay/set-node-filter! replay (fn [_replay n] (swap! seen inc) n))
+    (check "a fundamental result: the node filter's node, referenced for C"
+           (= node (render-replay/filter-node replay node)) node)
+    (render-replay/set-node-filter! replay (fn [_ _] nil))
+    (check "a fundamental result: nil drops the node"
+           (nil? (render-replay/filter-node replay node)))
+    (check "the node filter ran" (= 1 @seen) @seen))
+  ;; structs without a GType: the log writer's fields. Set once per process;
+  ;; it hands the rest back to GLib. A field's value is a gconstpointer,
+  ;; which handles do not read: here a string (its length is -1), read at
+  ;; its offset
+  (let [seen  (atom nil)
+        value (fn [f] (ffi/ptr->string (ffi/read (boxed/ptr f) :pointer 8)))]
+    (messages/log-set-writer-func!
+     (fn [level fields]
+       (let [fs (into {} (map (juxt (comp :key boxed/fields) value)) fields)]
+         (if (= "tapi-test" (fs "GLIB_DOMAIN"))
+           (do (reset! seen [level (fs "MESSAGE")]) :handled)
+           :unhandled))))
+    (messages/log-variant! "tapi-test" #{:level-message}
+                           (variant/new "a{sv}" {"MESSAGE" (variant/new "s" "hello")}))
+    (check "an array of structs without a GType: the log writer's fields"
+           (= [#{:level-message} "hello"] @seen) @seen))
+  (check "lent and kept: callbacks of :call scope unregistered"
+         (<= (callback/callback-count) (+ baseline 3)) [baseline (callback/callback-count)]))
+
 (defn -main [& _]
   (let [status (atom nil)
         after  (atom nil)]
@@ -249,6 +324,7 @@
               (cancelled! baseline)
               (several! baseline)
               (nil-callback! baseline)
+              (lent-and-kept! (callback/callback-count))
               (ticks! w (fn [base]
                           ;; the tick callback is removed after this frame;
                           ;; check from an async callback, a later iteration

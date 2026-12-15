@@ -7,6 +7,7 @@
   (:refer-clojure :exclude [])
   (:require [jolt.ffi :as ffi]
             [tapi.core :as tapi]
+            [tapi.boxed :as boxed]
             [tapi.callback :as callback]
             [tapi.variant :as variant]
             [glib.enums]))
@@ -20,12 +21,19 @@
 (ffi/defcfn ^:private c-g-log-set-debug-enabled "g_log_set_debug_enabled" [:int] :void)
 (ffi/defcfn ^:private c-g-log-set-fatal-mask "g_log_set_fatal_mask" [:string :uint] :uint)
 (ffi/defcfn ^:private c-g-log-set-handler-full "g_log_set_handler_full" [:pointer :uint :pointer :pointer :pointer] :uint)
+(ffi/defcfn ^:private c-g-log-set-writer-func "g_log_set_writer_func" [:pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-g-log-variant "g_log_variant" [:pointer :uint :pointer] :void)
 (ffi/defcfn ^:private c-g-log-writer-default-set-debug-domains "g_log_writer_default_set_debug_domains" [:pointer] :void)
 (ffi/defcfn ^:private c-g-log-writer-default-set-use-stderr "g_log_writer_default_set_use_stderr" [:int] :void)
 (ffi/defcfn ^:private c-g-log-writer-default-would-drop "g_log_writer_default_would_drop" [:uint :pointer] :int)
 (ffi/defcfn ^:private c-g-log-writer-is-journald "g_log_writer_is_journald" [:int] :int)
 (ffi/defcfn ^:private c-g-log-writer-supports-color "g_log_writer_supports_color" [:int] :int)
+
+(def ^:private rec-g-lib-log-field
+  (boxed/record-type "GLogField" 0
+                     (ffi/layout [:struct [[:key :pointer] [:value :pointer] [:length :ssize_t]]])
+                     {:key {:kind :string :ffi :pointer :path :key :writable? false}
+                      :length {:kind :number :ffi :ssize_t :path :length :writable? true}}))
 
 (def ^:private cb-g-lib-log-func
   (callback/cb {:type "GLib.LogFunc"
@@ -34,6 +42,14 @@
                        {:ffi :string :marshal :string}
                        {:ffi :pointer :marshal :user-data}]
                 :ret {:ffi :void :marshal :none}}))
+
+(def ^:private cb-g-lib-log-writer-func
+  (callback/cb {:type "GLib.LogWriterFunc"
+                :args [{:ffi :uint :marshal :flags :table glib.enums/log-level-flags}
+                       {:ffi :pointer :marshal :array :elem {:ffi :pointer :marshal :record :rec rec-g-lib-log-field} :length 2}
+                       {:ffi :size_t :marshal :hidden}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :int :marshal :enum :table glib.enums/log-writer-output}}))
 
 (defn assert-warning!
   "g_assert_warning
@@ -126,6 +142,16 @@
     (tapi/bad-argument! "glib.functions.messages/log-set-handler" "log-func" :function "LogFunc" log-func))
   (callback/with-callback cb-g-lib-log-func :notified log-func nil (fn [log-func-id] (tapi/call-with-cstring log-domain (fn [log-domain-p] (c-g-log-set-handler-full log-domain-p (tapi/->flags glib.enums/log-level-flags log-levels) (callback/pointer cb-g-lib-log-func log-func) log-func-id (callback/destroy log-func)))))))
 
+(defn log-set-writer-func!
+  "g_log_set_writer_func
+
+  (func: LogWriterFunc, user_data: gpointer, user_data_free: DestroyNotify) -> none"
+  [func]
+  (when-not (fn? func)
+    (tapi/bad-argument! "glib.functions.messages/log-set-writer-func!" "func" :function "LogWriterFunc" func))
+  (callback/with-callback cb-g-lib-log-writer-func :notified func nil (fn [func-id] (c-g-log-set-writer-func (callback/pointer cb-g-lib-log-writer-func func) func-id (callback/destroy func))))
+  nil)
+
 (defn log-variant!
   "g_log_variant
 
@@ -184,7 +210,6 @@
   (tapi/gboolean->bool (c-g-log-writer-supports-color output-fd)))
 
 ;; Skipped (not generated yet):
-;;   g_log_set_writer_func -- callback marshalling not implemented: GLib.LogWriterFunc argument kind array
 ;;   g_log_structured_array -- marshalling not implemented: array
 ;;   g_log_writer_default -- marshalling not implemented: array
 ;;   g_log_writer_format_fields -- marshalling not implemented: array

@@ -173,7 +173,7 @@
   `signal` names the signal or callback type in error messages. An object
   or string C takes ownership of (`:transfer :full`) gets a reference or a
   copy of its own."
-  [signal {:keys [marshal table ffi transfer]}]
+  [signal {:keys [marshal table ffi transfer ref]}]
   (case marshal
     :boolean tapi/->gboolean
     :enum    #(tapi/->enum table %)
@@ -192,7 +192,13 @@
     (:string :string-owned)
     (if (= :full transfer)
       #(if (or (nil? %) (string? %)) (tapi/->ptr (some-> % g-strdup)) (bad-return! signal "a string or nil" %))
-      #(bad-return! signal "nothing: C would not free the string" %))
+      ;; C neither frees nor copies it: a copy that lives on
+      #(if (or (nil? %) (string? %)) (tapi/intern-string %) (bad-return! signal "a string or nil" %)))
+    ;; a raw pointer (GskRenderNode, GParamSpec); C taking ownership gets a
+    ;; reference of its own, from the type's ref function
+    :fundamental (if (= :full transfer)
+                   #(if (nil? %) 0 (ref %))
+                   tapi/->ptr)
     ;; a plain number, or nothing for void: the handler's own value is ignored
     :none    (case ffi
                :void (constantly nil)

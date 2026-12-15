@@ -178,3 +178,43 @@
     (let [real {:name "cairo" :enums []}]
       (is (= [real] (t/with-cairo [real])))
       (is (nil? ((t/registry [real]) "cairo.FontType"))))))
+
+(def hooks-gir
+  "<repository xmlns=\"x\" xmlns:c=\"y\" xmlns:glib=\"z\">
+  <namespace name=\"Hk\" version=\"1.0\" shared-library=\"libhk.so.1\">
+    <callback name=\"Hook\" c:type=\"HkHook\">
+      <return-value><type name=\"gboolean\"/></return-value>
+      <parameters>
+        <parameter name=\"n\"><type name=\"guint\"/></parameter>
+        <parameter name=\"data\" closure=\"1\"><type name=\"gpointer\"/></parameter>
+      </parameters>
+    </callback>
+    <record name=\"Thing\" c:type=\"HkThing\" glib:get-type=\"hk_thing_get_type\"/>
+    <function name=\"add_hook\" c:identifier=\"hk_add_hook\">
+      <return-value><type name=\"gulong\"/></return-value>
+      <parameters>
+        <parameter name=\"id\"><type name=\"guint\"/></parameter>
+        <parameter name=\"hook_func\" scope=\"notified\" closure=\"2\" destroy=\"3\"><type name=\"Hook\"/></parameter>
+        <parameter name=\"hook_data\" scope=\"notified\"><type name=\"gpointer\"/></parameter>
+        <parameter name=\"data_destroy\" scope=\"async\" destroy=\"2\"><type name=\"GLib.DestroyNotify\"/></parameter>
+      </parameters>
+    </function>
+  </namespace>
+</repository>")
+
+(deftest hidden-parameters
+  (testing "a destroy notify's own destroy= names nothing (g_signal_add_emission_hook)"
+    (let [g   (gir/parse-string hooks-gir)
+          reg (t/registry [g])
+          sig (t/signature reg "Hk" (first (:functions g)))]
+      (is (= [nil nil :user-data :destroy-notify] (mapv :hidden (:args sig))))
+      (is (= [1 1] (mapv :for (drop 2 (:args sig)))) "both for hook_func"))))
+
+(deftest pointer-gtype-records
+  (testing "a record whose GType is a pointer type is a plain struct"
+    (let [g   (gir/parse-string (clojure.string/replace hooks-gir "\"Thing\"" "\"RenderReplay\""))
+          reg (t/registry [(assoc g :name "Gsk")])]
+      (is (nil? (:get-type (get reg "Gsk.RenderReplay")))))
+    (let [g   (gir/parse-string hooks-gir)
+          reg (t/registry [g])]
+      (is (= "hk_thing_get_type" (:get-type (get reg "Hk.Thing")))))))

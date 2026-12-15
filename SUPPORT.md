@@ -22,12 +22,12 @@ have nothing that can be bound yet.
 
 | Namespace | Callables implemented | understood | unsupported | withheld | Expressible | Signals implemented | Properties implemented | Types generated |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gtk-4.0 | 3715 / 3769 (98.6%) | 40 | 0 | 14 | 100.0% | 348 / 352 (98.9%) | 1313 / 1318 (99.6%) | 317 / 317 |
-| Gdk-4.0 | 553 / 580 (95.3%) | 13 | 0 | 14 | 100.0% | 35 / 35 (100.0%) | 129 / 129 (100.0%) | 62 / 62 |
-| Gsk-4.0 | 312 / 348 (89.7%) | 26 | 1 | 9 | 99.7% | - | 4 / 4 (100.0%) | 53 / 53 |
+| Gtk-4.0 | 3716 / 3769 (98.6%) | 39 | 0 | 14 | 100.0% | 348 / 352 (98.9%) | 1313 / 1318 (99.6%) | 317 / 317 |
+| Gdk-4.0 | 554 / 580 (95.5%) | 12 | 0 | 14 | 100.0% | 35 / 35 (100.0%) | 129 / 129 (100.0%) | 62 / 62 |
+| Gsk-4.0 | 315 / 348 (90.5%) | 24 | 1 | 8 | 99.7% | - | 4 / 4 (100.0%) | 53 / 53 |
 | Gio-2.0 | 1720 / 1795 (95.8%) | 49 | 0 | 26 | 100.0% | 77 / 79 (97.5%) | 267 / 275 (97.1%) | 156 / 156 |
-| GObject-2.0 | 322 / 356 (90.4%) | 20 | 0 | 14 | 100.0% | 3 / 3 (100.0%) | 8 / 8 (100.0%) | 9 / 32 |
-| GLib-2.0 | 1446 / 1625 (89.0%) | 77 | 0 | 102 | 100.0% | - | - | 33 / 33 |
+| GObject-2.0 | 323 / 356 (90.7%) | 19 | 0 | 14 | 100.0% | 3 / 3 (100.0%) | 8 / 8 (100.0%) | 9 / 32 |
+| GLib-2.0 | 1449 / 1625 (89.2%) | 74 | 0 | 102 | 100.0% | - | - | 33 / 33 |
 | Adw-1 | 1306 / 1310 (99.7%) | 2 | 0 | 2 | 100.0% | 54 / 55 (98.2%) | 533 / 535 (99.6%) | 94 / 94 |
 | Pango-1.0 | 417 / 464 (89.9%) | 32 | 0 | 15 | 100.0% | - | 7 / 7 (100.0%) | 31 / 31 |
 | PangoCairo-1.0 | 30 / 30 (100.0%) | 0 | 0 | 0 | 100.0% | - | - | 2 / 2 |
@@ -57,7 +57,6 @@ columns count items (callables, signals and properties together).
 | string array passed with transfer | understood | 4 |  |  |  |  |  | 4 |  |  |  |  | Backlog: arrays, the rest |
 | array held in a GLib.PtrArray | understood | 3 | 1 |  |  | 2 |  |  |  |  |  |  | Backlog: arrays, the rest |
 | array of enums or flags | understood | 3 | 3 |  |  |  |  |  |  |  |  |  | Backlog: arrays, the rest |
-| callback type: argument array | understood | 3 |  |  | 1 |  | 1 | 1 |  |  |  |  | Backlog: callbacks |
 | fixed-size array | understood | 3 | 1 |  | 2 |  |  |  |  |  |  |  | Backlog: arrays, the rest |
 | out parameter holding array of numbers or pointers | understood | 3 |  |  |  |  |  | 2 |  | 1 |  |  | Backlog: arrays, the rest |
 | out parameter holding array of objects | understood | 3 |  |  |  |  |  |  |  | 3 |  |  | Backlog: arrays, the rest |
@@ -65,20 +64,17 @@ columns count items (callables, signals and properties together).
 | GLib container (HashTable) | understood | 2 |  |  |  |  |  | 2 |  |  |  |  | Backlog: GLib containers, the rest |
 | GLib container (Tree) | understood | 2 |  |  |  | 2 |  |  |  |  |  |  | Backlog: GLib containers, the rest |
 | array of variant values | understood | 2 |  |  |  |  |  | 2 |  |  |  |  | Backlog: arrays, the rest |
-| callback type: argument out | understood | 2 | 1 | 1 |  |  |  |  |  |  |  |  | Backlog: callbacks |
-| callback type: result string | understood | 2 |  |  |  |  |  | 2 |  |  |  |  | Backlog: callbacks |
 | property: GLib container (List) | understood | 2 |  |  |  | 2 |  |  |  |  |  |  |  |
 | signal argument: array of numbers or pointers | understood | 2 |  |  |  | 2 |  |  |  |  |  |  | Backlog: arrays, the rest |
 | array of strings | understood | 1 |  |  |  |  | 1 |  |  |  |  |  | Backlog: arrays, the rest |
 | array whose length is not an argument of its own | understood | 1 |  |  |  |  |  | 1 |  |  |  |  | Backlog: arrays, the rest |
-| callback type: result fundamental | understood | 1 |  |  | 1 |  |  |  |  |  |  |  | Backlog: callbacks |
 | out parameter holding GLib container (SList) | understood | 1 |  |  |  |  |  |  |  | 1 |  |  | Backlog: GLib containers, the rest |
 | property: ParamSpec | understood | 1 |  |  |  |  |  |  | 1 |  |  |  | Backlog: ParamSpec values |
 | signal argument: out parameter holding struct | understood | 1 | 1 |  |  |  |  |  |  |  |  |  |  |
 | signal argument: string | understood | 1 | 1 |  |  |  |  |  |  |  |  |  |  |
 | string array returned with its length | understood | 1 |  |  |  |  |  |  |  | 1 |  |  | Backlog: arrays, the rest |
 | type unknown to Tapi | unsupported | 1 |  |  | 1 |  |  |  |  |  |  | cairo.Path |  |
-| the tapi.boxed handle frees its value when collected | withheld | 93 | 13 | 9 | 9 | 14 | 1 | 32 | 2 | 13 |  |  |  |
+| the tapi.boxed handle frees its value when collected | withheld | 92 | 13 | 9 | 8 | 14 | 1 | 32 | 2 | 13 |  |  |  |
 | GHashTable's own API, for raw C pointers | withheld | 46 |  |  |  |  |  | 46 |  |  |  |  |  |
 | takes raw C memory and its GDestroyNotify | withheld | 23 |  | 4 |  | 6 |  | 11 |  | 2 |  |  |  |
 | its callback gets no user_data | withheld | 5 |  |  |  | 1 |  | 4 |  |  |  |  |  |

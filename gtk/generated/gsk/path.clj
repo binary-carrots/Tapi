@@ -18,6 +18,7 @@
 (ffi/defcfn ^:private c-gsk-path-get-type "gsk_path_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gsk-path-point-get-type "gsk_path_point_get_type" [] :size_t)
 (ffi/defcfn ^:private c-gsk-path-equal "gsk_path_equal" [:pointer :pointer] :int)
+(ffi/defcfn ^:private c-gsk-path-foreach "gsk_path_foreach" [:pointer :uint :pointer :pointer] :int)
 (ffi/defcfn ^:private c-gsk-path-foreach-intersection "gsk_path_foreach_intersection" [:pointer :pointer :pointer :pointer] :int)
 (ffi/defcfn ^:private c-gsk-path-get-bounds "gsk_path_get_bounds" [:pointer :pointer] :int)
 (ffi/defcfn ^:private c-gsk-path-get-stroke-bounds "gsk_path_get_stroke_bounds" [:pointer :pointer :pointer] :int)
@@ -50,6 +51,15 @@
                      {:origin {:kind :struct :path :origin :writable? true :fields {:x {:kind :number :ffi :float :path [:origin :x] :writable? true} :y {:kind :number :ffi :float :path [:origin :y] :writable? true}}}
                       :size {:kind :struct :path :size :writable? true :fields {:width {:kind :number :ffi :float :path [:size :width] :writable? true} :height {:kind :number :ffi :float :path [:size :height] :writable? true}}}}))
 
+(def ^:private cb-gsk-path-foreach-func
+  (callback/cb {:type "Gsk.PathForeachFunc"
+                :args [{:ffi :int :marshal :enum :table gsk.enums/path-operation}
+                       {:ffi :pointer :marshal :array :elem {:ffi :pointer :marshal :record :rec rec-graphene-point} :length 2}
+                       {:ffi :size_t :marshal :hidden}
+                       {:ffi :float :marshal :none}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :int :marshal :boolean}}))
+
 (def ^:private cb-gsk-path-intersection-func
   (callback/cb {:type "Gsk.PathIntersectionFunc"
                 :args [{:ffi :pointer :marshal :record :gtype (c-gsk-path-get-type)}
@@ -76,6 +86,17 @@
   (when (nil? path2)
     (tapi/bad-argument! "gsk.path/equal" "path2" :not-nil "Gsk.Path" path2))
   (tapi/gboolean->bool (obj/keep-alive (c-gsk-path-equal (boxed/ptr self) (boxed/ptr path2)) self path2)))
+
+(defn foreach
+  "gsk_path_foreach
+
+  (self, flags: PathForeachFlags, func: PathForeachFunc, user_data: gpointer) -> gboolean"
+  [self flags func]
+  (when (nil? self)
+    (tapi/bad-argument! "gsk.path/foreach" "self" :not-nil "Gsk.Path" self))
+  (when-not (fn? func)
+    (tapi/bad-argument! "gsk.path/foreach" "func" :function "PathForeachFunc" func))
+  (tapi/gboolean->bool (obj/keep-alive (callback/with-callback cb-gsk-path-foreach-func :call func nil (fn [func-id] (c-gsk-path-foreach (boxed/ptr self) (tapi/->flags gsk.enums/path-foreach-flags flags) (callback/pointer cb-gsk-path-foreach-func func) func-id))) self)))
 
 (defn foreach-intersection
   "gsk_path_foreach_intersection
@@ -204,7 +225,6 @@
   (boxed/adopt (c-gsk-path-get-type) (c-gsk-path-parse string)))
 
 ;; Skipped (not generated yet):
-;;   gsk_path_foreach -- callback marshalling not implemented: Gsk.PathForeachFunc argument kind array
 ;;   gsk_path_get_closest_point -- caller-allocated out parameter not supported: result (Gsk.PathPoint: Graphene.Vec4: Graphene.Simd4F: a SIMD vector, 16-byte aligned (a Jolt layout aligns to its fields))
 ;;   gsk_path_get_end_point -- caller-allocated out parameter not supported: result (Gsk.PathPoint: Graphene.Vec4: Graphene.Simd4F: a SIMD vector, 16-byte aligned (a Jolt layout aligns to its fields))
 ;;   gsk_path_get_next -- out parameter not supported: point

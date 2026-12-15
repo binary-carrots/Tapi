@@ -505,6 +505,54 @@ entry can supersede an earlier one. SUPPORT.md has today's numbers.
   raw pointer). `gtk_custom_layout_new` passes its three callbacks no
   user_data and stays out. Regenerating every existing namespace with the
   change gave no diff.
+- Callbacks with out arguments, arrays, and results C keeps (2026-12-15).
+  When a callback has an out argument, an array or an array's length, the
+  handler takes a slower general path (`general-handler-fn`); every other
+  callback keeps the fast one.
+  - Arrays arrive as vectors. GValues are read as values. A struct
+    without a GType (GLogField) is copied into a handle of its own;
+    one with a GType is copied as boxed. Objects and strings are borrowed
+    from C. The length argument is not passed. Some arrays have no
+    length and end in NULL instead.
+  - With out arguments, f answers a vector: C's result first, unless it
+    is void, then one value per out argument. A GValue that the caller
+    allocates is written with `tapi.value/write!`. After a throw, the
+    number and pointer outs are zeroed.
+  - When C keeps a string result without owning it (a translate func),
+    the string is copied with `g_strdup` once per distinct string and
+    kept for the rest of the process (`tapi.core/intern-string`).
+  - A fundamental-type result with transfer full (GskRenderNode) is
+    referenced through GIR's `ref-func` of the type or of a parent.
+  - Two generator fixes came out of the live tests:
+    - `g_signal_add_emission_hook`'s `data_destroy` says `destroy="3"`
+      of itself, so the user_data parameter was taken for a second
+      destroy notify. A destroy notify's own `destroy` is now ignored.
+    - Three records with a GType are pointer types, not boxed:
+      GdkToplevelSize, GdkDragSurfaceSize and GskRenderReplay.
+      `g_boxed_copy` refused them with a critical. They are now plain
+      structs (`tapi.types/pointer-gtype-records`). `compute-size`
+      handlers get the size borrowed, and `gsk.render-replay` gains
+      `free!`.
+  - Newly generated: `gdk.cursor/new-from-callback`,
+    `glib.option-context/set-translate-func!` (and OptionGroup's),
+    `log-set-writer-func!`, `signal-add-emission-hook`,
+    `gsk.path/foreach`, `gsk.render-replay/set-node-filter!`, and
+    `gtk.tree-model-filter/set-modify-func!`.
+  - SUPPORT.md: Gsk 89.7% -> 90.5%, GLib 89.0% -> 89.2%, Gdk 95.3% ->
+    95.5%, GObject 90.4% -> 90.7%. The only callbacks still listed are
+    those without user_data, plus Content(De)SerializeFunc.
+  - Tests:
+    - `tapi.callback-test`: out arguments, GValue outs, arrays of
+      GValues, structs, NULL and NULL-terminated arrays, interned and
+      referenced results.
+    - `tapi.gen-test` and `tapi.types-test`: the descriptors, the
+      emission hook's annotations, pointer-type records.
+    - `it.gtk-callbacks`, 48 checks: path points, an emission hook on a
+      real `clicked`, `--help` text through a translate func, a node
+      filter on a render replay, the log writer's fields.
+    - The stress callbacks section foreaches a path and adds and removes
+      an emission hook each tick. Over 60 s that was about 24,000 hooks
+      and 97,000 points, with the callback registry and memory flat.
 
 ## Values
 

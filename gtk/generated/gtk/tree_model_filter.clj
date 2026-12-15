@@ -33,6 +33,7 @@
 (ffi/defcfn ^:private c-gtk-tree-model-filter-convert-path-to-child-path "gtk_tree_model_filter_convert_path_to_child_path" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-tree-model-filter-get-model "gtk_tree_model_filter_get_model" [:pointer] :pointer)
 (ffi/defcfn ^:private c-gtk-tree-model-filter-refilter "gtk_tree_model_filter_refilter" [:pointer] :void)
+(ffi/defcfn ^:private c-gtk-tree-model-filter-set-modify-func "gtk_tree_model_filter_set_modify_func" [:pointer :int :pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-gtk-tree-model-filter-set-visible-column "gtk_tree_model_filter_set_visible_column" [:pointer :int] :void)
 (ffi/defcfn ^:private c-gtk-tree-model-filter-set-visible-func "gtk_tree_model_filter_set_visible_func" [:pointer :pointer :pointer :pointer] :void)
 (def ^:private c-parent-gtk-tree-model-filter-modify (vfunc/parent-fn "Gtk.TreeModelFilter.modify" 144 [:pointer :pointer :pointer :pointer :int] :void))
@@ -45,6 +46,15 @@
   (boxed/record-type "GtkTreeIter" (c-gtk-tree-iter-get-type)
                      (ffi/layout [:struct [[:stamp :int] [:user-data :pointer] [:user-data2 :pointer] [:user-data3 :pointer]]])
                      {:stamp {:kind :number :ffi :int :path :stamp :writable? true}}))
+
+(def ^:private cb-gtk-tree-model-filter-modify-func
+  (callback/cb {:type "Gtk.TreeModelFilterModifyFunc"
+                :args [{:ffi :pointer :marshal :object}
+                       {:ffi :pointer :marshal :record :gtype (c-gtk-tree-iter-get-type)}
+                       {:ffi :pointer :marshal :out :inner {:ffi :pointer :marshal :value}}
+                       {:ffi :int :marshal :none}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :void :marshal :none}}))
 
 (def ^:private cb-gtk-tree-model-filter-visible-func
   (callback/cb {:type "Gtk.TreeModelFilterVisibleFunc"
@@ -171,6 +181,25 @@
     (c-gtk-tree-model-filter-refilter self-ptr)
     self))
 
+(defn set-modify-func!
+  "gtk_tree_model_filter_set_modify_func
+
+  (self, n_columns: gint, types: GType[], func: TreeModelFilterModifyFunc, data: gpointer, destroy: GLib.DestroyNotify) -> none
+
+  Deprecated since Gtk 4.10."
+  {:deprecated "4.10"}
+  [self types func]
+  (tapi/deprecated! "gtk.tree-model-filter/set-modify-func! (gtk_tree_model_filter_set_modify_func) is deprecated since Gtk 4.10.")
+  (let [self-ptr (obj/checked-ptr self tc-gtk-tree-model-filter)]
+    (when (nil? self-ptr)
+      (tapi/bad-argument! "gtk.tree-model-filter/set-modify-func!" "self" :type "GtkTreeModelFilter" self))
+    (when-not (tapi/integers? types 0 18446744073709551615)
+      (tapi/bad-argument! "gtk.tree-model-filter/set-modify-func!" "types" :elements "integers from 0 to 18446744073709551615" types))
+    (when-not (fn? func)
+      (tapi/bad-argument! "gtk.tree-model-filter/set-modify-func!" "func" :function "TreeModelFilterModifyFunc" func))
+    (callback/with-callback cb-gtk-tree-model-filter-modify-func :notified func self (fn [func-id] (tapi/call-with-array :size_t identity types (fn [types-p types-n] (c-gtk-tree-model-filter-set-modify-func self-ptr types-n types-p (callback/pointer cb-gtk-tree-model-filter-modify-func func) func-id (callback/destroy func))))))
+    self))
+
 (defn set-visible-column!
   "gtk_tree_model_filter_set_visible_column
 
@@ -286,5 +315,3 @@
       (tapi/bad-argument! "gtk.tree-model-filter/parent-visible" "iter" :not-nil "Gtk.TreeIter" iter))
     (tapi/gboolean->bool (obj/keep-alive (c-parent-gtk-tree-model-filter-visible cls self-ptr child-model-ptr (boxed/ptr iter)) self child-model iter))))
 
-;; Skipped (not generated yet):
-;;   gtk_tree_model_filter_set_modify_func -- callback marshalling not implemented: Gtk.TreeModelFilterModifyFunc argument kind out

@@ -18,7 +18,9 @@
 (ffi/defcfn ^:private c-gsk-render-replay-filter-font "gsk_render_replay_filter_font" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gsk-render-replay-filter-node "gsk_render_replay_filter_node" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private c-gsk-render-replay-filter-texture "gsk_render_replay_filter_texture" [:pointer :pointer] :pointer)
+(ffi/defcfn ^:private c-gsk-render-replay-free "gsk_render_replay_free" [:pointer] :void)
 (ffi/defcfn ^:private c-gsk-render-replay-set-font-filter "gsk_render_replay_set_font_filter" [:pointer :pointer :pointer :pointer] :void)
+(ffi/defcfn ^:private c-gsk-render-replay-set-node-filter "gsk_render_replay_set_node_filter" [:pointer :pointer :pointer :pointer] :void)
 (ffi/defcfn ^:private c-gsk-render-replay-set-texture-filter "gsk_render_replay_set_texture_filter" [:pointer :pointer :pointer :pointer] :void)
 
 (def ^:private tc-gdk-texture (obj/type-check :GdkTexture "Gdk.Texture"))
@@ -26,14 +28,23 @@
 
 (def ^:private cb-gsk-render-replay-font-filter
   (callback/cb {:type "Gsk.RenderReplayFontFilter"
-                :args [{:ffi :pointer :marshal :record :gtype (c-gsk-render-replay-get-type)}
+                :args [{:ffi :pointer :marshal :record}
                        {:ffi :pointer :marshal :object}
                        {:ffi :pointer :marshal :user-data}]
                 :ret {:ffi :pointer :marshal :object :transfer :full}}))
 
+(ffi/defcfn ^:private c-ref-gsk-render-node "gsk_render_node_ref" [:pointer] :pointer)
+
+(def ^:private cb-gsk-render-replay-node-filter
+  (callback/cb {:type "Gsk.RenderReplayNodeFilter"
+                :args [{:ffi :pointer :marshal :record}
+                       {:ffi :pointer :marshal :fundamental}
+                       {:ffi :pointer :marshal :user-data}]
+                :ret {:ffi :pointer :marshal :fundamental :transfer :full :ref c-ref-gsk-render-node}}))
+
 (def ^:private cb-gsk-render-replay-texture-filter
   (callback/cb {:type "Gsk.RenderReplayTextureFilter"
-                :args [{:ffi :pointer :marshal :record :gtype (c-gsk-render-replay-get-type)}
+                :args [{:ffi :pointer :marshal :record}
                        {:ffi :pointer :marshal :object}
                        {:ffi :pointer :marshal :user-data}]
                 :ret {:ffi :pointer :marshal :object :transfer :full}}))
@@ -49,7 +60,7 @@
 
   () -> RenderReplay"
   []
-  (boxed/adopt (c-gsk-render-replay-get-type) (c-gsk-render-replay-new)))
+  (c-gsk-render-replay-new))
 
 (defn default
   "gsk_render_replay_default
@@ -97,6 +108,16 @@
       (tapi/bad-argument! "gsk.render-replay/filter-texture" "texture" :type "GdkTexture" texture))
     (own/adopt (obj/keep-alive (c-gsk-render-replay-filter-texture (boxed/ptr self) texture-ptr) self texture))))
 
+(defn free!
+  "gsk_render_replay_free
+
+  (self) -> none"
+  [self]
+  (when (nil? self)
+    (tapi/bad-argument! "gsk.render-replay/free!" "self" :not-nil "Gsk.RenderReplay" self))
+  (c-gsk-render-replay-free (boxed/ptr self))
+  self)
+
 (defn set-font-filter!
   "gsk_render_replay_set_font_filter
 
@@ -107,6 +128,18 @@
   (when-not (or (nil? filter) (fn? filter))
     (tapi/bad-argument! "gsk.render-replay/set-font-filter!" "filter" :function-or-nil "RenderReplayFontFilter" filter))
   (callback/with-callback cb-gsk-render-replay-font-filter :notified filter nil (fn [filter-id] (c-gsk-render-replay-set-font-filter (boxed/ptr self) (callback/pointer cb-gsk-render-replay-font-filter filter) filter-id (callback/destroy filter))))
+  self)
+
+(defn set-node-filter!
+  "gsk_render_replay_set_node_filter
+
+  (self, filter: RenderReplayNodeFilter, user_data: gpointer, user_destroy: GLib.DestroyNotify) -> none"
+  [self filter]
+  (when (nil? self)
+    (tapi/bad-argument! "gsk.render-replay/set-node-filter!" "self" :not-nil "Gsk.RenderReplay" self))
+  (when-not (or (nil? filter) (fn? filter))
+    (tapi/bad-argument! "gsk.render-replay/set-node-filter!" "filter" :function-or-nil "RenderReplayNodeFilter" filter))
+  (callback/with-callback cb-gsk-render-replay-node-filter :notified filter nil (fn [filter-id] (c-gsk-render-replay-set-node-filter (boxed/ptr self) (callback/pointer cb-gsk-render-replay-node-filter filter) filter-id (callback/destroy filter))))
   self)
 
 (defn set-texture-filter!
@@ -121,6 +154,3 @@
   (callback/with-callback cb-gsk-render-replay-texture-filter :notified filter nil (fn [filter-id] (c-gsk-render-replay-set-texture-filter (boxed/ptr self) (callback/pointer cb-gsk-render-replay-texture-filter filter) filter-id (callback/destroy filter))))
   self)
 
-;; Skipped (not generated yet):
-;;   gsk_render_replay_free -- the tapi.boxed handle frees its value when collected
-;;   gsk_render_replay_set_node_filter -- callback marshalling not implemented: Gsk.RenderReplayNodeFilter result kind fundamental

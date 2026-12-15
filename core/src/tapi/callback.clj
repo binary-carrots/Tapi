@@ -39,8 +39,12 @@
 
   Needs libglib-2.0 declared under :jolt/native in deps.edn."
   (:require [jolt.ffi :as ffi]
+            [tapi.abi :as abi]
+            [tapi.boxed :as boxed]
+            [tapi.core :as tapi]
             [tapi.object :as obj]
-            [tapi.signal :as signal]))
+            [tapi.signal :as signal]
+            [tapi.value :as value]))
 
 ;; id -> {:fn f} (held here) or {:ref WeakReference<{:fn f}> :owner WeakReference<handle>}
 (defonce ^:private registry (atom {}))
@@ -130,31 +134,146 @@
                 ~c-args ~ret-ffi :collect-safe))))))
 
 ;; ---------------------------------------------------------------------------
+;; Arrays and out arguments
+
+(def ^:private value-size (ffi/sizeof abi/value))
+(def ^:private pointer-size (ffi/sizeof :pointer))
+
+(defn- element-reader
+  "For array element descriptor `elem`: (fn [p i]) answering element i of
+  the C array at p, which C lends for the call. Structs stored in the
+  array are copied into handles of their own (:rec, their description),
+  GValues read as Clojure values; other elements are pointers, converted
+  as arguments are."
+  [{:keys [marshal rec] :as elem}]
+  (case marshal
+    :value  (fn [p i] (value/read (+ p (* i value-size))))
+    :string (fn [p i] (tapi/peek-string (ffi/read p :pointer (* i pointer-size))))
+    (if rec
+      (let [size (:size rec)]
+        (if (pos? (:gtype rec))
+          (fn [p i] (boxed/copy rec (+ p (* i size))))
+          (fn [p i]
+            (let [b (boxed/alloc rec)]
+              (ffi/copy (+ p (* i size)) (boxed/ptr b) size)
+              b))))
+      (let [c (signal/arg-converter elem)]
+        (fn [p i] (c (ffi/read p :pointer (* i pointer-size))))))))
+
+(defn- array-reader
+  "For :array argument descriptor `d` at position `i` of the arguments the
+  handler gets: a function of those arguments answering a vector. Its
+  length is the argument at position `n`; without one, the array ends in
+  NULL (pointer elements only)."
+  [i n {:keys [elem]}]
+  (let [el (element-reader elem)]
+    (fn [cargs]
+      (let [p (nth cargs i)]
+        (cond
+          (ffi/null? p) []
+          n             (mapv #(el p %) (range (nth cargs n)))
+          :else         (loop [k 0 acc []]
+                          (if (ffi/null? (ffi/read p :pointer (* k pointer-size)))
+                            acc
+                            (recur (inc k) (conj acc (el p k))))))))))
+
+(defn- out-writer
+  "For out argument descriptor `d` of callback type `type`: a function of
+  the value f answers for it, converting it at once, that answers a
+  function writing it to the pointer C passed (unless NULL). A GValue
+  (:value) C allocated and initialised takes the value by its type."
+  [type {:keys [inner]}]
+  (if (= :value (:marshal inner))
+    (fn [x] (fn [q] (when-not (ffi/null? q) (value/write! q x))))
+    (let [c (signal/result-converter type inner)
+          t (:ffi inner)]
+      (fn [x]
+        (let [v (c x)]
+          (fn [q] (when-not (ffi/null? q) (ffi/write q t v))))))))
+
+(defn- general-handler-fn
+  "handler-fn for a callback with arrays (and their :hidden lengths) or out
+  arguments. f gets the other arguments, an array as a vector; with out
+  arguments, f answers a vector: C's result first unless void, then one
+  value per out argument, in order."
+  [{:keys [type args ret]} f once-id]
+  (let [ud     (first (keep-indexed (fn [i a] (when (= :user-data (:marshal a)) i)) args))
+        ;; positions in the arguments the handler gets, user_data left out
+        pos    #(if (and ud (> % ud)) (dec %) %)
+        descrs (vec (remove #(= :user-data (:marshal %)) args))
+        reads  (into [] (keep-indexed
+                         (fn [i d]
+                           (case (:marshal d)
+                             (:hidden :out) nil
+                             :array (array-reader i (some-> (:length d) pos) d)
+                             (let [c (signal/arg-converter d)] (fn [cargs] (c (nth cargs i)))))))
+                     descrs)
+        outs   (into [] (keep-indexed (fn [i d] (when (= :out (:marshal d)) [i (out-writer type d)])))
+                     descrs)
+        ;; numbers and pointers C reads after a failure: zeroed
+        zeros  (into [] (keep-indexed (fn [i d] (when (and (= :out (:marshal d))
+                                                           (not= :value (get-in d [:inner :marshal])))
+                                                  [i (get-in d [:inner :ffi])])))
+                     descrs)
+        out    (signal/result-converter type ret)
+        zero   (signal/zero-for (:ffi ret))
+        void?  (= :void (:ffi ret))
+        n      (+ (count outs) (if void? 0 1))
+        fail   (fn [e]
+                 (try (@on-error type e) (catch Exception _ nil))
+                 zero)
+        done   (if once-id #(unregister! once-id) (fn []))]
+    (fn [& more]
+      (let [cargs (vec more)]
+        (try
+          (let [r (apply f (mapv #(% cargs) reads))]
+            (if (empty? outs)
+              (out r)
+              (let [rs (if (= 1 n) [r] r)]
+                (when-not (and (sequential? rs) (= n (count rs)))
+                  (throw (ex-info (str "the " type " callback must return a vector of " n
+                                       " values, got " (pr-str r))
+                                  {:type :tapi/bad-return :callback type :value r})))
+                ;; all converted before any is written
+                (let [ws (mapv (fn [[i w] x] [i (w x)]) outs (if void? rs (rest rs)))
+                      rv (if void? nil (out (first rs)))]
+                  (doseq [[i write] ws] (write (nth cargs i)))
+                  rv))))
+          (catch Exception e
+            (doseq [[i t] zeros]
+              (let [q (nth cargs i)]
+                (when-not (ffi/null? q) (ffi/write q t (signal/zero-for t)))))
+            (fail e))
+          (finally (done)))))))
+
+;; ---------------------------------------------------------------------------
 ;; Registration
 
 (defn- handler-fn
   "The function the pointer calls with the C arguments other than
   user_data: converts them, calls `f`, converts its result. An :async
   callback unregisters itself after its one call."
-  [{:keys [type args ret]} f once-id]
-  (let [descrs (vec (remove #(= :user-data (:marshal %)) args))
-        [c0 c1 c2 c3 :as cs] (mapv signal/arg-converter descrs)
-        out    (signal/result-converter type ret)
-        zero   (signal/zero-for (:ffi ret))
-        fail   (fn [e]
-                 (try (@on-error type e) (catch Exception _ nil))
-                 zero)
-        done   (if once-id #(unregister! once-id) (fn []))]
-    (case (count cs)
-      0 (fn [] (try (out (f)) (catch Exception e (fail e)) (finally (done))))
-      1 (fn [a] (try (out (f (c0 a))) (catch Exception e (fail e)) (finally (done))))
-      2 (fn [a b] (try (out (f (c0 a) (c1 b))) (catch Exception e (fail e)) (finally (done))))
-      3 (fn [a b c] (try (out (f (c0 a) (c1 b) (c2 c))) (catch Exception e (fail e)) (finally (done))))
-      4 (fn [a b c d] (try (out (f (c0 a) (c1 b) (c2 c) (c3 d))) (catch Exception e (fail e)) (finally (done))))
-      (fn [& more]
-        (try (out (apply f (map #(%1 %2) cs more)))
-             (catch Exception e (fail e))
-             (finally (done)))))))
+  [{:keys [type args ret] :as d} f once-id]
+  (if (some #(#{:array :out :hidden} (:marshal %)) args)
+    (general-handler-fn d f once-id)
+    (let [descrs (vec (remove #(= :user-data (:marshal %)) args))
+          [c0 c1 c2 c3 :as cs] (mapv signal/arg-converter descrs)
+          out    (signal/result-converter type ret)
+          zero   (signal/zero-for (:ffi ret))
+          fail   (fn [e]
+                   (try (@on-error type e) (catch Exception _ nil))
+                   zero)
+          done   (if once-id #(unregister! once-id) (fn []))]
+      (case (count cs)
+        0 (fn [] (try (out (f)) (catch Exception e (fail e)) (finally (done))))
+        1 (fn [a] (try (out (f (c0 a))) (catch Exception e (fail e)) (finally (done))))
+        2 (fn [a b] (try (out (f (c0 a) (c1 b))) (catch Exception e (fail e)) (finally (done))))
+        3 (fn [a b c] (try (out (f (c0 a) (c1 b) (c2 c))) (catch Exception e (fail e)) (finally (done))))
+        4 (fn [a b c d] (try (out (f (c0 a) (c1 b) (c2 c) (c3 d))) (catch Exception e (fail e)) (finally (done))))
+        (fn [& more]
+          (try (out (apply f (map #(%1 %2) cs more)))
+               (catch Exception e (fail e))
+               (finally (done))))))))
 
 (defn register!
   "Registers Clojure function `f` for descriptor `d` (built with `cb`) with

@@ -13,10 +13,10 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 129 tests, 6953 assertions | no |
+| `jolt -A:dev run -m runner` | 136 tests, 6994 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
-| `jolt -A:dev run -m it.gtk-callbacks` | 40 | yes |
+| `jolt -A:dev run -m it.gtk-callbacks` | 48 | yes |
 | `jolt -A:dev run -m it.gtk-classes` | 33 | yes |
 | `jolt -A:dev run -m it.editor` | 31 | yes |
 | `jolt -A:dev run -m it.gtk-templates` | 43 | yes |
@@ -97,12 +97,6 @@ comes first.
 
 ### Callbacks
 
-- **Arguments or results Tapi cannot convert yet:**
-  - an out argument (`gdk_cursor_new_from_callback`'s size and hotspot)
-  - a string result (`g_option_*_set_translate_func`, which C does not free)
-  - an array argument (`g_log_set_writer_func`'s fields,
-    `gsk_path_foreach`'s points, `g_signal_add_emission_hook`'s values)
-  - a fundamental-type result (`gsk_render_replay_set_node_filter`)
 - **The 10 callbacks without user_data still listed** wait on other work:
   - classes defined in Clojure, the rest: `g_signal_override_class_handler`
     (default handlers, above), `gtk_custom_layout_new`,
@@ -135,7 +129,7 @@ comes first.
 
 - **Arrays, the rest.** Arrays of structs and of objects, fixed-size ones,
   buffers C fills for the caller (`g_input_stream_read`; use `read-bytes`),
-  arrays in callbacks, a signal's arrays of numbers, and GLib.ByteArray
+  a signal's arrays of numbers, and GLib.ByteArray
   and PtrArray.
 - **GLib containers, the rest.** None common in applications:
   - a returned GHashTable of strings (`g_uri_parse_params`)

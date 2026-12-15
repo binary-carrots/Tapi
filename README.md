@@ -117,7 +117,7 @@ jolt -A:dev run -m generate Gtk all                # one library
 jolt -A:dev run -m generate GLib functions.main    # free functions of gmain.h -> glib.functions.main
 xvfb-run -a jolt -A:dev run -m it.gtk-smoke        # 158 checks against real GTK
 xvfb-run -a jolt -A:dev run -m it.gtk-leaks        # object lifetime with real widgets, also inside an Application (42 checks)
-xvfb-run -a jolt -A:dev run -m it.gtk-callbacks    # callbacks: sort, bind-model!, tick, async Gio, timeouts (40 checks)
+xvfb-run -a jolt -A:dev run -m it.gtk-callbacks    # callbacks: sort, bind-model!, tick, async Gio, timeouts, arrays, outs (48 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-classes      # classes defined in Clojure: binding, list store, lifetime (33 checks)
 xvfb-run -a jolt -A:dev run -m it.editor           # the editor example, driven step by step (31 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-templates    # widget classes with a UI file (43 checks)
@@ -484,6 +484,24 @@ would add:
 
 A callback that throws reports through `tapi.callback/on-error` and C gets a
 zero result (false, NULL): an exception never unwinds into C.
+
+A callback with out arguments answers a vector: C's result first, unless
+it is void, then one value per out argument, in order. An array argument
+arrives as a vector, and its length is not passed:
+
+```clojure
+;; GdkCursorGetTextureCallback: a texture, then width, height and hotspot
+(cursor/new-from-callback (fn [_cursor size _scale] [(texture-for size) size size 0 0])
+                          nil)
+;; GskPathForeachFunc: the points are graphene points, one handle each
+(gsk-path/foreach path #{} (fn [op points weight] (count points) true))
+```
+
+Tapi writes each answered value through the pointer C passed for it. A
+string result that C keeps without
+owning, such as a translate function's, is copied once per distinct
+string and kept for the rest of the process, as C's own `g_intern_string`
+does.
 
 A GObject class can be defined in Clojure, with its state in an atom.
 GTK sees real properties it can bind, sort and show; Clojure sees a map:
