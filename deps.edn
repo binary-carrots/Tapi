@@ -2,7 +2,8 @@
 ;; (core, gtk or adw) instead; see "Use it in a project" in README.md.
 {:paths []
  :deps  {tapi/adw  {:local/root "adw"}    ; and through it gtk and core
-         tapi/soup {:local/root "soup"}}
+         tapi/soup {:local/root "soup"}
+         tapi/webkit {:local/root "webkit"}}   ; and through it soup
 
  ;; Tools, tests and examples: jolt -A:dev run -m runner
  :aliases {:dev {:extra-paths ["generator/src" "generator/dev" "generator/test"
@@ -22,4 +23,6 @@
                   "cairo"      "gtk/generated"
                   "graphene"   "gtk/generated"
                   "adw"        "adw/generated"
-                  "soup"       "soup/generated"}}
+                  "soup"       "soup/generated"
+                  "webkit"     "webkit/generated"
+                  "javascriptcore" "webkit/generated"}}

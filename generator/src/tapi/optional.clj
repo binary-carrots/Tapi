@@ -398,7 +398,34 @@
    "soup_session_send_and_splice" [["cancellable" "nil" nil]]
    "soup_session_send_and_splice_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
    "soup_session_send_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
-   "soup_session_websocket_connect_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]})
+   "soup_session_websocket_connect_async" [["io_priority" "0" "G_PRIORITY_DEFAULT"] ["cancellable" "nil" nil]]
+   ;; WebKit
+   "webkit_cookie_manager_add_cookie" [["cancellable" "nil" nil]]
+   "webkit_cookie_manager_delete_cookie" [["cancellable" "nil" nil]]
+   "webkit_cookie_manager_get_accept_policy" [["cancellable" "nil" nil]]
+   "webkit_cookie_manager_get_all_cookies" [["cancellable" "nil" nil]]
+   "webkit_cookie_manager_get_cookies" [["cancellable" "nil" nil]]
+   "webkit_cookie_manager_replace_cookies" [["cancellable" "nil" nil]]
+   "webkit_favicon_database_get_favicon" [["cancellable" "nil" nil]]
+   "webkit_favicon_database_get_page_icons" [["cancellable" "nil" nil]]
+   "webkit_network_session_get_itp_summary" [["cancellable" "nil" nil]]
+   "webkit_user_content_filter_store_fetch_identifiers" [["cancellable" "nil" nil]]
+   "webkit_user_content_filter_store_load" [["cancellable" "nil" nil]]
+   "webkit_user_content_filter_store_remove" [["cancellable" "nil" nil]]
+   "webkit_user_content_filter_store_save" [["cancellable" "nil" nil]]
+   "webkit_user_content_filter_store_save_from_file" [["cancellable" "nil" nil]]
+   "webkit_web_resource_get_data" [["cancellable" "nil" nil]]
+   "webkit_web_view_call_async_javascript_function" [["cancellable" "nil" nil]]
+   "webkit_web_view_can_execute_editing_command" [["cancellable" "nil" nil]]
+   "webkit_web_view_evaluate_javascript" [["cancellable" "nil" nil]]
+   "webkit_web_view_get_snapshot" [["cancellable" "nil" nil]]
+   "webkit_web_view_save" [["cancellable" "nil" nil]]
+   "webkit_web_view_save_to_file" [["cancellable" "nil" nil]]
+   "webkit_web_view_send_message_to_page" [["cancellable" "nil" nil]]
+   "webkit_website_data_manager_clear" [["cancellable" "nil" nil]]
+   "webkit_website_data_manager_fetch" [["cancellable" "nil" nil]]
+   "webkit_website_data_manager_get_itp_summary" [["cancellable" "nil" nil]]
+   "webkit_website_data_manager_remove" [["cancellable" "nil" nil]]})
 
 (def params
   "The whole table: by-hand and io, merged."

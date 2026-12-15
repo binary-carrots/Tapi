@@ -1,0 +1,7 @@
+;; WebKitGTK 6 (GTK 4) and JavaScriptCore, whose values its scripts answer.
+{:paths ["generated"]
+ :deps  {tapi/gtk  {:local/root "../gtk"}
+         tapi/soup {:local/root "../soup"}}
+ :jolt/native
+ [{:name "javascriptcoregtk" :linux ["libjavascriptcoregtk-6.0.so.1"]}
+  {:name "webkitgtk"         :linux ["libwebkitgtk-6.0.so.4"]}]}

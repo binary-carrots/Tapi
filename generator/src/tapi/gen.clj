@@ -435,7 +435,10 @@
        "g_error_domain_register_static" c
        "gtk_cclosure_expression_new"    "takes a C marshaller and a C function"
        "g_tree_new_full"                "takes raw C memory and its GDestroyNotify"
-       "g_settings_get_mapped"          "its mapping answers a raw pointer; use g_settings_get_value"}))))
+       "g_settings_get_mapped"          "its mapping answers a raw pointer; use g_settings_get_value"})
+    ;; The GIR file names a symbol the library does not export
+    {"webkit_web_extension_match_pattern_register_custom_URL_scheme"
+     "WebKit's GIR misspells it: the library exports ..._custom_url_scheme (2.54)"})))
 
 (def ^:private withheld-prefixes
   "Whole C APIs that only C can use, by the prefix of their callables' names."
@@ -897,7 +900,9 @@
    "Gsk"     "https://docs.gtk.org/gsk4/"
    "Pango"   "https://docs.gtk.org/Pango/"
    "Adw"     "https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1-latest/"
-   "Soup"    "https://libsoup.gnome.org/libsoup-3.0/"})
+   "Soup"    "https://libsoup.gnome.org/libsoup-3.0/"
+   "WebKit"  "https://webkitgtk.org/reference/webkitgtk/stable/"
+   "JavaScriptCore" "https://webkitgtk.org/reference/jsc-glib/stable/"})
 
 (defn- doc-url
   "Link `url` of library `current`'s documentation, made absolute; nil when

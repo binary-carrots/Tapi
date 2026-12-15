@@ -7,13 +7,17 @@
   Exits 1 if a namespace does not load or a function is missing. Run it
   after `generate all`. A function missing here but present in the GIR
   files is usually inline in C, or belongs to another library version."
-  (:require [clojure.java.io :as io]
+  (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]
             [clojure.string :as str]
             [jolt.ffi :as ffi]))
 
-(defn- generated-files []
-  (for [d ["core" "gtk" "adw"]
-        f (file-seq (io/file d "generated"))
+(defn- generated-files
+  "The source of every generated namespace, in the folders deps.edn's
+  :tapi/generated names."
+  []
+  (for [d (distinct (vals (:tapi/generated (edn/read-string (slurp "deps.edn")))))
+        f (file-seq (io/file d))
         :when (str/ends-with? (str f) ".clj")]
     (slurp f)))
 

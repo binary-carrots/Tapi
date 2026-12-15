@@ -20,7 +20,7 @@
 
 (def dependencies
   ["GLib-2.0" "GObject-2.0" "Gio-2.0" "GModule-2.0" "cairo-1.0" "Graphene-1.0"
-   "HarfBuzz-0.0" "Pango-1.0" "GdkPixbuf-2.0" "PangoCairo-1.0" "Gdk-4.0" "Gsk-4.0" "Gtk-4.0" "Adw-1" "Soup-3.0"])
+   "HarfBuzz-0.0" "Pango-1.0" "GdkPixbuf-2.0" "PangoCairo-1.0" "Gdk-4.0" "Gsk-4.0" "Gtk-4.0" "Adw-1" "Soup-3.0" "JavaScriptCore-6.0" "WebKit-6.0"])
 
 (defn- load-gir [n]
   (some (fn [d] (try (gir/parse-file (str d n ".gir")) (catch Exception _ nil))) dirs))

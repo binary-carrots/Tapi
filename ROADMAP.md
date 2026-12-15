@@ -1,7 +1,8 @@
 # Tapi roadmap
 
-Status as of 2026-12-15: libsoup is a package of its own (`soup`), and the
-real application has begun: Govar, a feed reader, in its own repository.
+Status as of 2026-12-15: libsoup and WebKitGTK are packages of their own
+(`soup`, `webkit`), and the real application has begun: Govar, a feed
+reader, in its own repository, reading articles in a web view.
 What it runs into orders the Backlog. What is left comes first;
 what is done is summed up at the end, with the details (how, what was
 measured, what was rejected) in [DONE.md](DONE.md). Coverage numbers are in
@@ -14,7 +15,7 @@ need a display when there is none.
 
 | Command | Checks | Display |
 | --- | --- | --- |
-| `jolt -A:dev run -m runner` | 133 tests, 7056 assertions | no |
+| `jolt -A:dev run -m runner` | 133 tests, 7238 assertions | no |
 | `jolt -A:dev run -m it.gtk-smoke` | 158 | yes |
 | `jolt -A:dev run -m it.gtk-leaks` | 42 | yes |
 | `jolt -A:dev run -m it.gtk-callbacks` | 48 | yes |
@@ -31,6 +32,7 @@ need a display when there is none.
 | `jolt -A:dev run -m it.late-gtk` | 6 | yes |
 | `jolt -A:dev run -m it.make-all` | 145 | yes |
 | `jolt -A:dev run -m it.soup` | 8 | no |
+| `jolt -A:dev run -m it.webkit` | 10 | yes |
 | `jolt -A:dev run -m it.background` | 1 | yes |
 | `jolt -A:dev run -m load-check` | every generated namespace and C function | no |
 | `jolt -A:dev run -m stress [seconds] [section]` | stress application | yes |
@@ -51,6 +53,12 @@ What it has run into so far:
 - **libsoup** was not packaged: done, `soup/`. Its server side is mostly
   out (`soup_server_new` takes varargs, `soup_server_add_handler` a
   callback with a GHashTable argument); a client needs neither.
+- **WebKitGTK** was not packaged: done, `webkit/`, with JavaScriptCore.
+  GtkBuilder cannot guess WebKit's `_get_type` names, so a UI file's
+  WebKit classes are registered first, by `:children` (README, Templates).
+  WebKit's GIR misspells one function (`..._register_custom_URL_scheme`),
+  withheld. JavaScriptCore's variadic and array calls (`jsc_value_function_callv`)
+  wait for arrays of objects, as `g_list_store_splice` does.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
@@ -376,3 +384,6 @@ One line each; [DONE.md](DONE.md) has the full notes, in the same groups.
 - PangoCairo, and Pango layouts.
 - libsoup 3, a package of its own (`soup`); its async calls take
   `:io-priority` and `:cancellable` as options.
+- WebKitGTK 6 and JavaScriptCore, a package (`webkit`): web views,
+  policy decisions, JavaScript and its values.
+- `load-check` covers every package `deps.edn` names (it had missed `soup`).

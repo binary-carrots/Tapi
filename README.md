@@ -20,9 +20,9 @@ Linux ones only.
 
 ## Layout
 
-One repository, five folders, each with its own `deps.edn`. `adw` depends on
-`gtk`, `gtk` on `core`, and `soup` on `core` alone; a project depends on the
-ones it needs (see
+One repository, six folders, each with its own `deps.edn`. `adw` depends on
+`gtk`, `gtk` on `core`, `soup` on `core` alone, and `webkit` on `gtk` and
+`soup`; a project depends on the ones it needs (see
 [Using Tapi from a project](#using-tapi-from-a-project)). `generator` stands
 alone: it needs neither the runtime nor any native library. It reads GIR
 files with [Giran](https://github.com/binary-carrots/Giran), a library of its
@@ -54,6 +54,8 @@ adw/                      libadwaita
   generated/              adw.*
 soup/                     libsoup 3: HTTP, on Gio's main loop; needs no GTK
   generated/              soup.*
+webkit/                   WebKitGTK 6 and JavaScriptCore
+  generated/              webkit.*, javascriptcore.*
 generator/                GIR files -> the generated/ folders above, which are committed
                                (GIR XML -> plain Clojure data is Giran's: giran.xml, giran.gir)
   src/tapi/names.clj           gtk_window_set_title -> set-title!                        (done)
@@ -132,6 +134,7 @@ xvfb-run -a jolt -A:dev run -m it.gtk-actions      # actions declared as data (8
 xvfb-run -a jolt -A:dev run -m it.gtk-structs      # structs: text iterators, bounds, colours, maps (28 checks)
 xvfb-run -a jolt -A:dev run -m it.gtk-cairo        # drawing: cairo, Pango text, a drawing area (43 checks)
 jolt -A:dev run -m it.soup                         # libsoup against a local server of Gio's: async GET, status, headers, errors (8 checks)
+jolt -A:dev run -m it.webkit                       # a web view: load-changed, JavaScript and its values, decide-policy (10 checks)
 xvfb-run -a jolt -A:dev run -m it.late-gtk         # GTK loaded after the first GObjects (6 checks)
 xvfb-run -a jolt -A:dev run -m it.make-all         # makes and frees one of each Gtk and Adw type (145 checks)
 xvfb-run -a jolt -A:dev run -m it.background       # a future working while the application runs
@@ -702,6 +705,12 @@ a class of its own is loaded with GTK's builder:
 `gtk.builder/new-from-resource` and `gtk.builder/get-object`.
 examples/editor.clj is a whole application with a template.
 
+GtkBuilder finds a class that is not registered yet by guessing its
+`_get_type` function from its name, and for WebKit it guesses wrong
+(`WebKitSettings` -> `web_kit_settings_get_type`). Register such a class
+first: name it in `:children`, or call its `gtype`, as C code calls
+`g_type_ensure`.
+
 Children given to a widget of yours with
 `widget/set-parent!` are unparented for you when it is disposed. Widgets GTK declares final (GtkLabel, GtkListBox: no
 public class structure) cannot be a `:parent`; wrap one in a box.
@@ -731,7 +740,8 @@ GObject; an integer below 64 KiB is never taken for one.
 Depend on one package in the project's `deps.edn`: `adw` for a libadwaita
 app, `gtk` for a GTK one, `core` for GLib and Gio alone. Each brings the
 ones it builds on, from the same checkout, so their versions always match.
-Add `soup` for HTTP (libsoup 3), next to any of them:
+Add `soup` for HTTP (libsoup 3), next to any of them, and `webkit` for web
+views (WebKitGTK 6, with JavaScriptCore):
 
 ```clojure
 {:paths ["src"]
