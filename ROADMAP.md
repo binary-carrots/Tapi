@@ -67,6 +67,19 @@ What it has run into so far:
   properties). C does `g_object_new (WEBKIT_TYPE_WEB_VIEW, "network-session",
   session, NULL)`; a C-shaped `gobject.object/new` taking a GType and a map
   of property names to values would be the same.
+- **A self-contained binary does not survive `strip`.** `jolt build` puts
+  the program after the ELF image; `strip` (and flatpak-builder's debuginfo
+  extraction, which runs `objcopy`) cut it off, and the binary says "boot
+  payload not found". Govar's Flatpak sets `strip: false` and
+  `no-debuginfo: true` on its module. Jolt's to fix or document (`--signable`
+  links a complete ELF, but needs a C compiler). Worth saying in Tapi's
+  README under packaging.
+
+Everything else Govar needed was there, from C's names: search
+(GtkSearchBar, GtkSearchEntry, `search-changed`), a GSettings action with
+targets in a menu, `g_file_replace_contents_async`, `GtkFileDialog:save`,
+`g_timeout_add_seconds` and `g_source_remove`, an icon from the resources.
+What it repeated is in the Sugar layer below.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
@@ -168,14 +181,41 @@ comes first.
 ### Sugar layer
 
 Conveniences over the generated layer, which stays a plain mirror of C.
-First candidate: a `run` that adds the program name to `-main`'s args
-itself (the generated `run` takes argv as C does).
+Ordered by how often Govar wrote the same thing:
+
+1. **An async call and its finish.** Every async call in Govar is the call,
+   a callback calling `-finish` inside `try`, and a message on failure (a
+   dismissed file dialog throws too). Eight times so far: soup's
+   `send-and-read`, WebKit's `evaluate-javascript`, the file dialog's
+   `open` and `save`, `load-contents`, `replace-contents`, an alert
+   dialog's `choose`, a URI launcher's `launch`. A form taking the call and two functions,
+   for the value and for the error, would hold the `try`.
+2. **Back to the main thread.** `(main/idle-add (fn [] (f) false))` is
+   written in two of Govar's namespaces, for a future's result. A
+   `tapi.main/on-main` (or `run-on-main`) in core would be the one.
+3. **Bytes to and from strings.** `(String. ^bytes b "UTF-8")` five times:
+   file contents, a response body, a resource. GBytes and `guint8*` with a
+   length come back as byte arrays, which is C-shaped; a `->string`
+   beside them would do.
+4. **A list model from a Clojure sequence.** A file dialog's filters need
+   `list-store/new` with a GType and an append per filter; Govar's own
+   GListModel stands in for `g_list_store_splice` (see above). A `list-store`
+   built from a sequence, splicing once, covers both.
+5. A `run` that adds the program name to `-main`'s args itself (the
+   generated `run` takes argv as C does).
 
 ### Project
 
-- **Packaging.** Meson, Flatpak and gresource notes are in the
-  conversation history, not here yet. The Flatpak build is the riskiest
-  part (offline dependency resolution for `jolt build`).
+- **Packaging.** Govar builds with Meson and as a Flatpak
+  (`build-aux/flatpak/` there): Meson runs `glib-compile-resources` and
+  `jolt build` in a custom target and installs the schema, desktop file,
+  metainfo and icon. Offline resolution was no problem: Tapi is a
+  `:local/root`, a git source in the manifest, so `jolt build` fetches
+  nothing. Open: Jolt itself comes from the builder's own file (there is no
+  release to download), the binary is 160 MB (GTK's bindings compiled in;
+  `--closed-world` or dropping unused namespaces are the levers), and the
+  strip problem above. A template (meson.build, manifest) belongs in
+  Tapi once a second application needs it.
 - **Signal cost.** Each emission looks up the handle once with
   `own/acquire`. Cheap, but not measured on high-frequency signals
   (motion, draw).
