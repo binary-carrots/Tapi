@@ -18,6 +18,8 @@
             [gio.errors]))
 
 (ffi/defcfn ^:private bytes-new "g_bytes_new" [:pointer :size_t] :pointer)
+(ffi/defcfn ^:private bytes-new-take "g_bytes_new_take" [:pointer :size_t] :pointer)
+(ffi/defcfn ^:private base64-decode "g_base64_decode" [:string :pointer] :pointer)
 (ffi/defcfn ^:private bytes-unref "g_bytes_unref" [:pointer] :void)
 (ffi/defcfn ^:private resource-new "g_resource_new_from_data" [:pointer :pointer] :pointer)
 (ffi/defcfn ^:private resource-unref "g_resource_unref" [:pointer] :void)
@@ -40,19 +42,16 @@
     (with-open [in (java.io.FileInputStream. f)]
       (.readAllBytes in))))
 
-(defn register-bytes!
-  "Registers the compiled GResource in byte-array `contents` under `path`,
-  in place of one registered under it before. Answers `path`."
-  [path contents]
-  (let [r (tapi/call-with-bytes contents
-            (fn [p n]
-              (let [bytes (bytes-new p n)          ; copies
-                    err   (ffi/alloc :pointer)]
-                (try
-                  (let [r (resource-new bytes err)]
-                    (tapi/check-error! err)
-                    r)
-                  (finally (bytes-unref bytes) (ffi/free err))))))
+(defn- register-gbytes!
+  "Registers the compiled GResource in GBytes `bytes` (a reference this
+  takes) under `path`, in place of one registered under it before."
+  [path bytes]
+  (let [err (ffi/alloc :pointer)
+        r   (try
+              (let [r (resource-new bytes err)]
+                (tapi/check-error! err)
+                r)
+              (finally (bytes-unref bytes) (ffi/free err)))
         [old _] (swap-vals! registered assoc path r)]
     (resources-register r)
     (when-let [o (get old path)]
@@ -60,15 +59,32 @@
       (resource-unref o))
     path))
 
+(defn register-bytes!
+  "Registers the compiled GResource in byte-array `contents` under `path`,
+  in place of one registered under it before. Answers `path`."
+  [path contents]
+  (register-gbytes! path (tapi/call-with-bytes contents bytes-new)))   ; copies
+
+(defn- register-base64!
+  "register-bytes! for contents in base64, decoded by GLib into memory the
+  GBytes then owns. Not by java.util.Base64: Jolt's decoder takes time
+  that grows with the square of the length (7 s for 118 KB)."
+  [path contents]
+  (let [n (ffi/alloc :size_t)]
+    (try
+      (let [p (base64-decode contents n)]
+        (register-gbytes! path (bytes-new-take p (ffi/read n :size_t 0))))
+      (finally (ffi/free n)))))
+
 (defn register-embedded!
   "What `register!` expands to: `builder` is the program that compiled the
   call. That is the one running when run from source, and then the file is
   read: Jolt keeps compiled code, with the contents the file had, and does
   not look at the file again."
   [path builder contents]
-  (register-bytes! path (if (= builder (program))
-                          (read-file path)
-                          (.decode (java.util.Base64/getDecoder) ^String contents))))
+  (if (= builder (program))
+    (register-bytes! path (read-file path))
+    (register-base64! path contents)))
 
 (defmacro register!
   "Registers the compiled GResource file at `path`, a literal string,
