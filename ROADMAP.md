@@ -59,6 +59,14 @@ What it has run into so far:
   WebKit's GIR misspells one function (`..._register_custom_URL_scheme`),
   withheld. JavaScriptCore's variadic and array calls (`jsc_value_function_callv`)
   wait for arrays of objects, as `g_list_store_splice` does.
+- **Construct-only properties of a library's classes** cannot be given from
+  Clojure: `g_object_new_with_properties` is used only by `tapi.class/new`,
+  for classes defined in Clojure, and `g_object_new` is skipped (varargs).
+  Govar's hidden web view needs `WebKitWebView:network-session`, which is
+  construct-only; a UI file gives it instead (GtkBuilder sets construct
+  properties). C does `g_object_new (WEBKIT_TYPE_WEB_VIEW, "network-session",
+  session, NULL)`; a C-shaped `gobject.object/new` taking a GType and a map
+  of property names to values would be the same.
 
 An item is done when it has tests and a section in the stress application
 (`examples/stress.clj`). Rerun `dev/BENCH_NOTES.md` after any change to
